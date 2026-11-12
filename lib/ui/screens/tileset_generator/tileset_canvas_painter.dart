@@ -53,7 +53,7 @@ class TilesetCanvasPainter extends CustomPainter {
       required this.showGrid,
       required this.colors,
       required this.atlas})
-      : super(_repaint: atlas);
+      : super(repaint: atlas);
   final TilesetCanvas canvas;
   final Map<String, TilesetEntry> entries;
   final int tileSize;
@@ -94,8 +94,8 @@ class TilesetCanvasPainter extends CustomPainter {
     final painter = TextPainter(
         text: TextSpan(text: text, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
         maxLines: 1,
-        _ellipsis: '…',
-        _textDirection: TextDirection.ltr)
+        ellipsis: '…',
+        textDirection: TextDirection.ltr)
       ..layout(maxWidth: math.max(maxWidth, 1));
     painter.paint(c, at);
     painter.dispose();
@@ -151,8 +151,8 @@ class TilesetCanvasPainter extends CustomPainter {
                     style: TextStyle(
                         color: item.text.isEmpty ? colors.textMuted : colors.text,
                         fontSize: math.max(9, math.min(15, zoom * 7)))),
-                _textDirection: TextDirection.ltr,
-                _ellipsis: '…')
+                textDirection: TextDirection.ltr,
+                ellipsis: '…')
               ..layout(maxWidth: math.max(rect.width - 16, 1));
             c.save();
             c.clipRRect(r);
@@ -197,7 +197,7 @@ class TilesetCanvasPainter extends CustomPainter {
 
 /// Paints one tile or a whole set's first tile into a small thumbnail.
 class TilesetThumbPainter extends CustomPainter {
-  TilesetThumbPainter(this.atlas, this.entry, this.tileId, this.background) : super(_repaint: atlas);
+  TilesetThumbPainter(this.atlas, this.entry, this.tileId, this.background) : super(repaint: atlas);
   final TilesetAtlasCache atlas;
   final TilesetEntry entry;
   final String? tileId;

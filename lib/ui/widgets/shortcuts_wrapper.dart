@@ -231,15 +231,15 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
         }
       },
       child: Shortcuts(
-        _shortcuts: _buildShortcuts(),
+        shortcuts: _buildShortcuts(),
         child: Actions(
           actions: _buildActions(),
           child: Focus(
             focusNode: _focusNode,
             autofocus: widget.enabled,
-            _canRequestFocus: widget.enabled,
-            _skipTraversal: false,
-            _onKeyEvent: (_, event) {
+            canRequestFocus: widget.enabled,
+            skipTraversal: false,
+            onKeyEvent: (_, event) {
               _handleKeyEvent(event);
               return KeyEventResult.ignored;
             },

@@ -1164,6 +1164,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.6"
+  mix:
+    dependency: "direct main"
+    description:
+      name: mix
+      sha256: "2a3b4398dfb6164ebc9dad3745503113c796ae1a68292f812076daa6432c1eff"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.0"
+  mix_annotations:
+    dependency: transitive
+    description:
+      name: mix_annotations
+      sha256: "13e574f43b98d38b6a94733b6222f2a5a26b0e00a8854dacb27fed1b2e9f2721"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.0"
   octo_image:
     dependency: transitive
     description:
@@ -1995,4 +2011,4 @@ packages:
     version: "3.1.4"
 sdks:
   dart: ">=3.13.0-0 <4.0.0"
-  flutter: ">=3.38.0"
+  flutter: ">=3.44.0"

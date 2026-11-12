@@ -180,7 +180,7 @@ class _ArtDecoPainter extends CustomPainter {
     required this.accentColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(_repaint: repaint);
+  }) : super(repaint: repaint);
 
   double get _slowTime => state.time / 20.0;
   double get _mediumTime => state.time / 10.0;

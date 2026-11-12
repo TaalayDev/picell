@@ -618,7 +618,7 @@ class _MotionPreviewPainter extends CustomPainter {
     required this.right,
     required this.centre,
     required this.ground,
-  }) : super(_repaint: clock);
+  }) : super(repaint: clock);
 
   final _MotionPreviewFrames frames;
   final int fps;
