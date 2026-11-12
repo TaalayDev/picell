@@ -473,7 +473,8 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
                                       border:
                                           Border(left: BorderSide(color: theme.dividerColor.withValues(alpha: 0.5))),
                                     ),
-                                    child: RigSidePanel(controller: _controller),
+                                    // Tiles in the panel paint on the nearest Material, which the fill above would hide.
+                                    child: Material(type: MaterialType.transparency, child: RigSidePanel(controller: _controller)),
                                   ),
                               ],
                             ),

@@ -3,6 +3,7 @@ import 'package:picell/data.dart';
 
 import 'app_theme_geometry.dart';
 import 'flagship/flagship_config.dart';
+import 'mix/pv_mix_tokens.dart';
 import 'pv_tokens.dart';
 import 'art_deco.dart';
 import 'art_nouevau.dart';
@@ -236,21 +237,29 @@ class AppTheme {
 
   ThemeData get themeData {
     final g = geometry;
-    final cardShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(g.cardRadius),
-      side: g.cardBorderWidth > 0
-          ? BorderSide(
-              color: primaryColor.withValues(alpha: 0.4),
-              width: g.cardBorderWidth,
-            )
-          : BorderSide.none,
-    );
+    final brightness = isDark ? Brightness.dark : Brightness.light;
 
-    var t = ThemeData(
+    RoundedRectangleBorder rounded(double radius) =>
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
+    OutlineInputBorder outline(BorderSide side) =>
+        OutlineInputBorder(borderSide: side, borderRadius: BorderRadius.circular(g.inputRadius));
+
+    // Checkbox, radio and switch share one rule: the primary color when
+    // selected, otherwise a quiet grey that suits the brightness.
+    WidgetStateProperty<Color> selectedOr(Color selected, Color idle) =>
+        WidgetStateProperty.resolveWith<Color>((states) => states.contains(WidgetState.selected) ? selected : idle);
+    final idleControl = isDark ? Colors.grey.shade800 : Colors.grey.shade200;
+
+    final buttonShape = rounded(g.buttonRadius);
+    final cardBorder = g.cardBorderWidth > 0
+        ? BorderSide(color: primaryColor.withValues(alpha: 0.4), width: g.cardBorderWidth)
+        : BorderSide.none;
+
+    return ThemeData(
       useMaterial3: true,
-      brightness: isDark ? Brightness.dark : Brightness.light,
+      brightness: brightness,
       colorScheme: ColorScheme(
-        brightness: isDark ? Brightness.dark : Brightness.light,
+        brightness: brightness,
         primary: primaryColor,
         onPrimary: onPrimary,
         secondary: accentColor,
@@ -267,43 +276,24 @@ class AppTheme {
       cardColor: surface,
       dividerColor: g.hasDividers ? divider : Colors.transparent,
       textTheme: textTheme,
-      iconTheme: IconThemeData(
-        color: activeIcon,
-        size: g.iconSize,
-      ),
+      iconTheme: IconThemeData(color: activeIcon, size: g.iconSize),
       appBarTheme: AppBarTheme(
         backgroundColor: toolbarColor,
         foregroundColor: textPrimary,
         centerTitle: true,
         elevation: g.appBarElevation,
-        titleTextStyle: textTheme.titleMedium?.copyWith(
-          color: textPrimary,
-          letterSpacing: g.titleLetterSpacing,
-        ),
+        titleTextStyle: textTheme.titleMedium?.copyWith(color: textPrimary, letterSpacing: g.titleLetterSpacing),
       ),
       dialogBackgroundColor: surface,
-      dialogTheme: DialogThemeData(
-        elevation: g.dialogElevation,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(g.dialogRadius),
-        ),
-      ),
+      dialogTheme: DialogThemeData(elevation: g.dialogElevation, shape: rounded(g.dialogRadius)),
       popupMenuTheme: PopupMenuThemeData(
         color: surface,
         textStyle: TextStyle(color: textPrimary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(g.dialogRadius),
-        ),
+        shape: rounded(g.dialogRadius),
       ),
-      bottomAppBarTheme: BottomAppBarThemeData(
-        color: toolbarColor,
-      ),
+      bottomAppBarTheme: BottomAppBarThemeData(color: toolbarColor),
       bottomSheetTheme: BottomSheetThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(g.bottomSheetRadius),
-          ),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(g.bottomSheetRadius))),
         backgroundColor: surface,
       ),
       tooltipTheme: TooltipThemeData(
@@ -318,56 +308,34 @@ class AppTheme {
         color: surface,
         shadowColor: g.shadowColor ?? (isDark ? Colors.black54 : Colors.black12),
         elevation: g.cardElevation,
-        shape: cardShape,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(g.cardRadius), side: cardBorder),
       ),
       inputDecorationTheme: InputDecorationTheme(
         fillColor: surfaceVariant,
         filled: true,
         labelStyle: TextStyle(color: textSecondary),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: divider),
-          borderRadius: BorderRadius.circular(g.inputRadius),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: primaryColor, width: 2),
-          borderRadius: BorderRadius.circular(g.inputRadius),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: error),
-          borderRadius: BorderRadius.circular(g.inputRadius),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: error, width: 2),
-          borderRadius: BorderRadius.circular(g.inputRadius),
-        ),
+        enabledBorder: outline(BorderSide(color: divider)),
+        focusedBorder: outline(BorderSide(color: primaryColor, width: 2)),
+        errorBorder: outline(BorderSide(color: error)),
+        focusedErrorBorder: outline(BorderSide(color: error, width: 2)),
         contentPadding: g.buttonPadding,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           foregroundColor: onPrimary,
           backgroundColor: primaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(g.buttonRadius),
-          ),
+          shape: buttonShape,
           padding: g.buttonPadding,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: primaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(g.buttonRadius),
-          ),
-          padding: g.buttonPadding,
-        ),
+        style: TextButton.styleFrom(foregroundColor: primaryColor, shape: buttonShape, padding: g.buttonPadding),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           foregroundColor: onPrimary,
           backgroundColor: primaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(g.buttonRadius),
-          ),
+          shape: buttonShape,
           padding: g.buttonPadding,
         ),
       ),
@@ -375,9 +343,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryColor,
           side: BorderSide(color: primaryColor),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(g.buttonRadius),
-          ),
+          shape: buttonShape,
           padding: g.buttonPadding,
         ),
       ),
@@ -387,46 +353,21 @@ class AppTheme {
         thumbColor: onPrimary,
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return primaryColor;
-          }
-          return isDark ? Colors.grey.shade800 : Colors.grey.shade200;
-        }),
+        fillColor: selectedOr(primaryColor, idleControl),
         checkColor: WidgetStateProperty.all(onPrimary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(g.buttonRadius * 0.25),
-        ),
+        shape: rounded(g.buttonRadius * 0.25),
       ),
-      radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return primaryColor;
-          }
-          return isDark ? Colors.grey.shade800 : Colors.grey.shade200;
-        }),
-      ),
+      radioTheme: RadioThemeData(fillColor: selectedOr(primaryColor, idleControl)),
       switchTheme: SwitchThemeData(
-        trackColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return primaryColor;
-          }
-          return isDark ? Colors.grey.shade800 : Colors.grey.shade300;
-        }),
-        thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return onPrimary;
-          }
-          return isDark ? Colors.grey.shade200 : Colors.white;
-        }),
+        trackColor: selectedOr(primaryColor, isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+        thumbColor: selectedOr(onPrimary, isDark ? Colors.grey.shade200 : Colors.white),
       ),
       extensions: <ThemeExtension<dynamic>>[
         if (flagship != null) flagship!,
         PvTokens.fromTheme(this),
+        PvMixTokenSet(this),
       ],
     );
-
-    return t;
   }
 
   Color shift(Color c, double amount) {

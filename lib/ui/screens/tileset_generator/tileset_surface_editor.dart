@@ -578,7 +578,7 @@ extension _SurfaceEditor on TilesetGeneratorScreenState {
       });
 
   Widget _creatorPropertiesDock({bool compact = false}) => LayoutBuilder(
-      builder: (context, bounds) => ColoredBox(
+      builder: (context, bounds) => Material(
             key: const ValueKey('creator-properties-dock'),
             color: _tg.panel,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1136,7 +1136,7 @@ extension _SurfaceEditor on TilesetGeneratorScreenState {
   Widget _surfacePanel() {
     final spec = _customSpec;
     final wide = _wideLayout;
-    return ColoredBox(
+    return Material(
         color: _tg.panel,
         child: Column(children: [
           if (!wide) _pinnedPreview(),

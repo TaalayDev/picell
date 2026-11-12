@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../data.dart';
 import '../../l10n/strings.dart';
+import '../../app/theme/theme.dart';
 import '../../pixel/image_painter.dart';
 import '../../pixel/services/pixel_transform_service.dart';
 import '../../providers/background_image_provider.dart';
@@ -245,42 +246,42 @@ class _ActionButtonsBar extends StatelessWidget {
           _ActionButton(
             icon: Icons.add,
             label: s.add,
-            color: Colors.green,
+            color: context.pv.ok,
             onPressed: () => onLayerAdded(s.defaultLayerName(layers.length + 1)),
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.copy,
             label: s.copy,
-            color: Colors.blue,
+            color: context.pv.primary,
             onPressed: hasSelectedLayer ? () => onLayersDuplicated(selectedLayerIndices) : null,
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.edit,
             label: s.edit,
-            color: Colors.orange,
+            color: context.pv.warn,
             onPressed: hasSelectedLayer ? () => _showEditLayerDialog(context, selectedLayer!) : null,
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.delete_outline,
             label: s.remove,
-            color: Colors.red,
+            color: context.pv.err,
             onPressed: hasSelectedLayer && layers.length > 1 ? () => _showDeleteConfirmation(context) : null,
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.select_all,
             label: s.select,
-            color: Colors.purple,
+            color: context.pv.accent,
             onPressed: hasSelectedLayer ? onAutoSelect : null,
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.more_vert,
             label: s.menu,
-            color: Colors.blue,
+            color: context.pv.primary,
             onPressed: hasSelectedLayer
                 ? () {
                     showDialog(
@@ -292,11 +293,11 @@ class _ActionButtonsBar extends StatelessWidget {
                           children: [
                             Text(
                               s.effectsPanelMoreActionsTitle,
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+                              style: TextStyle(fontWeight: FontWeight.bold, color: context.pv.err),
                             ),
                             const Divider(),
                             ListTile(
-                              leading: const Icon(Icons.opacity, color: Colors.blue, size: 18),
+                              leading: Icon(Icons.opacity, color: context.pv.primary, size: 18),
                               contentPadding: EdgeInsets.zero,
                               title: Text(s.adjustOpacity, style: const TextStyle(fontSize: 14)),
                               onTap: () {
@@ -362,9 +363,9 @@ class _ActionButtonsBar extends StatelessWidget {
                                   leading: transform == PixelTransform.flipVertical
                                       ? RotatedBox(
                                           quarterTurns: 1,
-                                          child: Icon(icon, color: Colors.deepPurple, size: 18),
+                                          child: Icon(icon, color: context.pv.accent, size: 18),
                                         )
-                                      : Icon(icon, color: Colors.deepPurple, size: 18),
+                                      : Icon(icon, color: context.pv.accent, size: 18),
                                   title: Text(label, style: const TextStyle(fontSize: 14)),
                                   contentPadding: EdgeInsets.zero,
                                   onTap: () {
@@ -375,7 +376,7 @@ class _ActionButtonsBar extends StatelessWidget {
                             if (onLayersMerged != null && selectedLayerIndices.length > 1)
                               ListTile(
                                 key: const ValueKey('merge-selected-layers'),
-                                leading: const Icon(Icons.layers, color: Colors.deepPurple, size: 18),
+                                leading: Icon(Icons.layers, color: context.pv.accent, size: 18),
                                 title: Text(
                                   'Merge ${selectedLayerIndices.length} layers',
                                   style: const TextStyle(fontSize: 14),
@@ -389,7 +390,7 @@ class _ActionButtonsBar extends StatelessWidget {
                             else if (onLayersMerged != null && activeLayerIndex > 0)
                               ListTile(
                                 key: const ValueKey('merge-layer-down'),
-                                leading: const Icon(Icons.vertical_align_bottom, color: Colors.deepPurple, size: 18),
+                                leading: Icon(Icons.vertical_align_bottom, color: context.pv.accent, size: 18),
                                 title: const Text('Merge down', style: TextStyle(fontSize: 14)),
                                 contentPadding: EdgeInsets.zero,
                                 onTap: () {
@@ -398,7 +399,7 @@ class _ActionButtonsBar extends StatelessWidget {
                                 },
                               ),
                             ListTile(
-                              leading: const Icon(Icons.checklist_outlined, color: Colors.green, size: 18),
+                              leading: Icon(Icons.checklist_outlined, color: context.pv.ok, size: 18),
                               title: Text(s.addToTemplate, style: const TextStyle(fontSize: 14)),
                               contentPadding: EdgeInsets.zero,
                               onTap: () {
@@ -431,7 +432,7 @@ class _ActionButtonsBar extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: context.pv.err),
               child: Text(Strings.of(context).delete),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -483,10 +484,10 @@ class _ActionButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isEnabled ? color.withValues(alpha: 0.3) : Colors.grey.withValues(alpha: 0.2),
+              color: isEnabled ? color.withValues(alpha: 0.3) : context.pv.textSecondary.withValues(alpha: 0.2),
               width: 1,
             ),
-            color: isEnabled ? color.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.05),
+            color: isEnabled ? color.withValues(alpha: 0.1) : context.pv.textSecondary.withValues(alpha: 0.05),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -494,7 +495,7 @@ class _ActionButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: isEnabled ? color : Colors.grey.shade400,
+                color: isEnabled ? color : context.pv.textSecondary,
               ),
             ],
           ),
@@ -604,20 +605,20 @@ class _LayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = isActive ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    final contentColor = isActive ? context.pv.ink : Theme.of(context).colorScheme.onSurface;
     return SizedBox(
       height: 40,
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         elevation: isActive ? 3 : 1,
         color: isActive
-            ? Colors.blue.withValues(alpha: 0.7)
+            ? context.pv.primary.withValues(alpha: 0.7)
             : isSelected
-                ? Colors.blue.withValues(alpha: 0.16)
+                ? context.pv.primary.withValues(alpha: 0.16)
                 : null,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: isSelected ? BorderSide(color: Colors.blue.shade300, width: isActive ? 2 : 1) : BorderSide.none,
+          side: isSelected ? BorderSide(color: context.pv.primary, width: isActive ? 2 : 1) : BorderSide.none,
         ),
         child: Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -782,7 +783,7 @@ class _BackgroundImageTile extends ConsumerWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(
-          color: Colors.amber.withValues(alpha: 0.5),
+          color: context.pv.warn.withValues(alpha: 0.5),
           width: 1,
         ),
       ),
@@ -799,7 +800,7 @@ class _BackgroundImageTile extends ConsumerWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade300),
+                      border: Border.all(color: context.pv.divider),
                       color: Colors.white,
                     ),
                     child: Image.memory(
@@ -823,12 +824,12 @@ class _BackgroundImageTile extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.amber.withValues(alpha: 0.2),
+                              color: context.pv.warn.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               Strings.of(context).reference,
-                              style: TextStyle(fontSize: 10, color: Colors.amber.shade800),
+                              style: TextStyle(fontSize: 10, color: context.pv.warn),
                             ),
                           ),
                         ],
@@ -841,12 +842,12 @@ class _BackgroundImageTile extends ConsumerWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.2),
+                                color: context.pv.textSecondary.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 Strings.of(context).reset,
-                                style: TextStyle(fontSize: 9, color: Colors.grey.shade700),
+                                style: TextStyle(fontSize: 9, color: context.pv.textSecondary),
                               ),
                             ),
                           ),
@@ -858,12 +859,12 @@ class _BackgroundImageTile extends ConsumerWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.2),
+                                color: context.pv.textSecondary.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 Strings.of(context).fit,
-                                style: TextStyle(fontSize: 9, color: Colors.grey.shade700),
+                                style: TextStyle(fontSize: 9, color: context.pv.textSecondary),
                               ),
                             ),
                           ),
@@ -873,7 +874,7 @@ class _BackgroundImageTile extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.delete_outline, size: 15, color: Colors.red.shade400),
+                  icon: Icon(Icons.delete_outline, size: 15, color: context.pv.err),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   onPressed: () => _showBackgroundDeleteConfirmation(context, ref),
@@ -888,7 +889,7 @@ class _BackgroundImageTile extends ConsumerWidget {
               value: backgroundImage.opacity,
               onChanged: (value) =>
                   ref.read(backgroundImageProvider.notifier).update((state) => state.copyWith(opacity: value)),
-              activeColor: Colors.amber,
+              activeColor: context.pv.warn,
               label: '${(backgroundImage.opacity * 100).toInt()}%',
             ),
             _buildSliderRow(
@@ -898,7 +899,7 @@ class _BackgroundImageTile extends ConsumerWidget {
               min: 0.1,
               max: 1,
               onChanged: (value) => ref.read(backgroundImageProvider.notifier).setScale(value),
-              activeColor: Colors.blue,
+              activeColor: context.pv.primary,
               label: '${(backgroundImage.scale * 100).toInt()}%',
             ),
           ],
@@ -919,7 +920,7 @@ class _BackgroundImageTile extends ConsumerWidget {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: Colors.grey.shade600),
+        Icon(icon, size: 14, color: context.pv.textSecondary),
         const SizedBox(width: 8),
         Expanded(
           child: SliderTheme(
@@ -928,7 +929,7 @@ class _BackgroundImageTile extends ConsumerWidget {
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
               activeTrackColor: activeColor.withValues(alpha: 0.7),
-              inactiveTrackColor: Colors.grey.shade300,
+              inactiveTrackColor: context.pv.divider,
               thumbColor: activeColor.withValues(alpha: 0.9),
             ),
             child: Slider(
@@ -941,7 +942,7 @@ class _BackgroundImageTile extends ConsumerWidget {
         ),
         SizedBox(
           width: 32,
-          child: Text(label, style: TextStyle(fontSize: 10, color: Colors.grey.shade700)),
+          child: Text(label, style: TextStyle(fontSize: 10, color: context.pv.textSecondary)),
         ),
       ],
     );
@@ -963,7 +964,7 @@ class _BackgroundImageTile extends ConsumerWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
+                foregroundColor: context.pv.err,
               ),
               child: Text(Strings.of(context).remove),
               onPressed: () {

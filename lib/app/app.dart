@@ -19,6 +19,7 @@ import '../providers/subscription_provider.dart';
 import '../ui/screens.dart';
 import '../ui/widgets/progression/progression_notifications.dart';
 import '../ui/widgets/theme_selector.dart';
+import 'theme/mix/pv_mix_tokens.dart';
 
 class PixelVerseApp extends ConsumerStatefulWidget {
   const PixelVerseApp({super.key});
@@ -95,7 +96,10 @@ class _PixelVerseAppState extends ConsumerState<PixelVerseApp> with WidgetsBindi
         home: const PushNotifications(child: ProgressionNotifications(child: ProjectsScreen())),
         builder: (context, child) {
           return IosDuoMediaQueryAdapter(
-            child: McpControl(navigatorKey: _navigatorKey, child: AdWrapper(child: child!)),
+            child: PvMixScope(
+              theme: appTheme,
+              child: McpControl(navigatorKey: _navigatorKey, child: AdWrapper(child: child!)),
+            ),
           );
         },
       ),

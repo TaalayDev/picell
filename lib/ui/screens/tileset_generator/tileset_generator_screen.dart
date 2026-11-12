@@ -873,7 +873,7 @@ class TilesetGeneratorScreenState extends State<TilesetGeneratorScreen> {
 
   Widget _classicSettings() => ColoredBox(
       color: _tg.panel,
-      child: Column(children: [
+      child: Material(type: MaterialType.transparency, child: Column(children: [
         Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), children: [
           if (widget.configuration == null) ...[
@@ -1096,7 +1096,7 @@ class TilesetGeneratorScreenState extends State<TilesetGeneratorScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, height: 1.4, color: _settingsStale ? _tg.amber : _tg.muted)),
             ])),
-      ]));
+      ])));
 
   Future<void> _choosePalette(int index) async {
     setState(() => _swatch = index);
@@ -1661,7 +1661,7 @@ class TilesetGeneratorScreenState extends State<TilesetGeneratorScreen> {
             (query.isEmpty || '${_tileName(tile)} ${_tileGroup(tile)} ${tile.mask}'.toLowerCase().contains(query)))
         .toList();
     return LayoutBuilder(
-        builder: (context, bounds) => ColoredBox(
+        builder: (context, bounds) => Material(
             color: _tg.panel,
             child: Column(children: [
               Container(

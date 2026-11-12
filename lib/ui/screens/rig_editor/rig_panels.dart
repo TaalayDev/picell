@@ -41,17 +41,21 @@ class _RigSidePanelState extends State<RigSidePanel> {
           borderRadius: BorderRadius.circular(pv.cardRadius),
           border: Border.all(color: pv.divider),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SectionHeader(
-              title,
-              count: count,
-              folded: _folded.contains(id),
-              onTap: () => setState(() => _folded.contains(id) ? _folded.remove(id) : _folded.add(id)),
-            ),
-            if (!_folded.contains(id)) body,
-          ],
+        // Tiles in [body] paint on the nearest Material, which the fill above would hide.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionHeader(
+                title,
+                count: count,
+                folded: _folded.contains(id),
+                onTap: () => setState(() => _folded.contains(id) ? _folded.remove(id) : _folded.add(id)),
+              ),
+              if (!_folded.contains(id)) body,
+            ],
+          ),
         ),
       ),
     ];

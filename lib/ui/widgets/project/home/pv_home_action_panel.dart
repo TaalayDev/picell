@@ -26,21 +26,26 @@ class PvHomeActionPanel extends StatelessWidget {
 
     final pv = context.pv;
     final strings = Strings.of(context);
-    Widget feature(IconData icon, String label) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              Icon(icon, color: pv.accent, size: 18),
-              const SizedBox(width: 10),
-              Expanded(child: Text(label, style: pv.body(size: 12))),
-            ],
+    Widget feature(int index, IconData icon, String label) => PvEntrance(
+          index: index + 2,
+          offset: const Offset(12, 0),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                Icon(icon, color: pv.accent, size: 18),
+                const SizedBox(width: 10),
+                Expanded(child: Text(label, style: pv.body(size: 12))),
+              ],
+            ),
           ),
         );
 
-    return Container(
+    return PvEntrance(
+      index: 1,
+      child: PvCard(
       key: const ValueKey('home-pro-preview'),
       padding: const EdgeInsets.all(16),
-      decoration: pv.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -52,10 +57,10 @@ class PvHomeActionPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          feature(Icons.account_tree_outlined, strings.whatsNewBoneRigTitle),
-          feature(Icons.aspect_ratio, strings.unlockLargerCanvasSizes),
-          feature(Icons.movie_outlined, strings.unlockAllExportFormats),
-          feature(Icons.palette_outlined, strings.featureAdvancedEffects),
+          feature(0, Icons.account_tree_outlined, strings.whatsNewBoneRigTitle),
+          feature(1, Icons.aspect_ratio, strings.unlockLargerCanvasSizes),
+          feature(2, Icons.movie_outlined, strings.unlockAllExportFormats),
+          feature(3, Icons.palette_outlined, strings.featureAdvancedEffects),
           const SizedBox(height: 4),
           PvPixelButton(
             label: strings.upgradeToPro,
@@ -64,6 +69,7 @@ class PvHomeActionPanel extends StatelessWidget {
             onPressed: onPreviewPro,
           ),
         ],
+      ),
       ),
     );
   }

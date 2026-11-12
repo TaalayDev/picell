@@ -138,7 +138,9 @@ class _EffectEditorDialogState extends State<EffectEditorDialog> {
             color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Column(
+          child: Material(
+            type: MaterialType.transparency, // lets tiles paint above the fill
+            child: Column(
             children: [
               // Header
               Row(
@@ -213,6 +215,7 @@ class _EffectEditorDialogState extends State<EffectEditorDialog> {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),

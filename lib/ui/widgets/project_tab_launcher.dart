@@ -33,12 +33,10 @@ class ProjectTabLauncher extends ConsumerStatefulWidget {
           ),
           child: FractionallySizedBox(
             heightFactor: 0.9,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
+            child: Material(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
               ),
               child: const ProjectTabLauncher(showDragHandle: true),
             ),

@@ -1,8 +1,11 @@
 export 'pixel_cut_border.dart';
+export 'pv_box.dart';
 export 'pv_card.dart';
 export 'pv_checkerboard.dart';
 export 'pv_chip.dart';
 export 'pv_empty_state.dart';
+export 'pv_icon_button.dart';
+export 'pv_entrance.dart';
 export 'pv_layout.dart';
 export 'pv_pixel_button.dart';
 export 'pv_pressable.dart';

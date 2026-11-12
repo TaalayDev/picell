@@ -51,6 +51,8 @@ import '../widgets/subscription/subscription_menu.dart';
 import '../widgets/theme_selector.dart';
 import '../widgets.dart';
 import '../widgets/theme_selector_sheet.dart';
+import 'package:mix/mix.dart' show BoxStyler, BorderRadiusGeometryMix, BoxShadowMix;
+import '../../app/theme/mix/pv_styles.dart';
 import 'feedback_screen.dart';
 import 'effect_store_screen.dart';
 import 'subscription_screen.dart';
@@ -151,7 +153,10 @@ class ProjectsScreen extends HookConsumerWidget with _ProjectsScreenActions {
             backgroundColor: Colors.transparent,
             body: Row(
               children: [
-                _DesktopSidebar(
+                PvEntrance(
+                  offset: const Offset(-24, 0),
+                  duration: const Duration(milliseconds: 380),
+                  child: _DesktopSidebar(
                   theme: currentTheme,
                   subscription: subscription,
                   onNewProject: () => _navigateToNewProject(context, ref, subscription),
@@ -159,6 +164,7 @@ class ProjectsScreen extends HookConsumerWidget with _ProjectsScreenActions {
                   onFeedback: () => _navigateToFeedback(context, ref),
                   onTheme: () => ThemeSelectorBottomSheet.show(context),
                   onPro: () => _showSubscriptionScreen(context),
+                ),
                 ),
                 Expanded(
                   child: Column(
@@ -302,7 +308,8 @@ class ProjectsScreen extends HookConsumerWidget with _ProjectsScreenActions {
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
+          floatingActionButton: PvPopIn(
+            child: FloatingActionButton.extended(
             onPressed: () => _navigateToNewProject(context, ref, subscription),
             backgroundColor: Theme.of(context).colorScheme.primary,
             foregroundColor: context.pv.ink,
@@ -311,6 +318,7 @@ class ProjectsScreen extends HookConsumerWidget with _ProjectsScreenActions {
             label: Text(Strings.of(context).newProject, style: context.pv.pixelLabel(size: 14, color: context.pv.ink)),
             icon: const Icon(Feather.plus),
             tooltip: Strings.of(context).createNewProjectTooltip,
+          ),
           ),
           body: Column(
             children: [

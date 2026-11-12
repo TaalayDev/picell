@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 
+import '../../../app/theme/theme.dart';
 import '../../../l10n/strings.dart';
 import '../../../providers/auth_provider.dart';
 import '../notifications/app_notification.dart';
@@ -97,8 +98,8 @@ class DeleteAccountDialog extends HookConsumerWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.red.shade50,
-                      Colors.red.shade100,
+                      context.pv.tint(context.pv.err, 0.10),
+                      context.pv.tint(context.pv.err, 0.18),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -121,11 +122,11 @@ class DeleteAccountDialog extends HookConsumerWidget {
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: Colors.red.shade500,
+                              color: context.pv.err,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.red.shade200,
+                                  color: context.pv.err.withValues(alpha: 0.4),
                                   blurRadius: 20,
                                   spreadRadius: 5,
                                 ),
@@ -148,7 +149,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.red.shade700,
+                                color: context.pv.err,
                               ),
                     ),
 
@@ -157,7 +158,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                     Text(
                       s.deleteAccountCannotBeUndone,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.red.shade600,
+                            color: context.pv.err,
                             fontWeight: FontWeight.w500,
                           ),
                     ),
@@ -176,10 +177,10 @@ class DeleteAccountDialog extends HookConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.orange.shade50,
+                        color: context.pv.tint(context.pv.warn, 0.10),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.orange.shade200,
+                          color: context.pv.warn.withValues(alpha: 0.4),
                           width: 1,
                         ),
                       ),
@@ -187,7 +188,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                         children: [
                           Icon(
                             Feather.info,
-                            color: Colors.orange.shade700,
+                            color: context.pv.warn,
                             size: 20,
                           ),
                           const SizedBox(width: 12),
@@ -198,7 +199,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                    color: Colors.orange.shade800,
+                                    color: context.pv.warn,
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
@@ -261,8 +262,8 @@ class DeleteAccountDialog extends HookConsumerWidget {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
                             color: isConfirmed.value
-                                ? Colors.red.shade400
-                                : Colors.grey.shade300,
+                                ? context.pv.err
+                                : context.pv.divider,
                             width: 2,
                           ),
                         ),
@@ -270,33 +271,33 @@ class DeleteAccountDialog extends HookConsumerWidget {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
                             color: isConfirmed.value
-                                ? Colors.red.shade400
-                                : Colors.grey.shade300,
+                                ? context.pv.err
+                                : context.pv.divider,
                             width: 2,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.red.shade500,
+                            color: context.pv.err,
                             width: 2,
                           ),
                         ),
                         prefixIcon: Icon(
                           isConfirmed.value ? Feather.check : Feather.type,
                           color: isConfirmed.value
-                              ? Colors.red.shade500
-                              : Colors.grey.shade500,
+                              ? context.pv.err
+                              : context.pv.textSecondary,
                         ),
                         fillColor: isConfirmed.value
-                            ? Colors.red.shade50
-                            : Colors.grey.shade50,
+                            ? context.pv.tint(context.pv.err, 0.10)
+                            : context.pv.surfaceHigh,
                         filled: true,
                       ),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: isConfirmed.value
-                            ? Colors.red.shade700
+                            ? context.pv.err
                             : Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
@@ -308,16 +309,16 @@ class DeleteAccountDialog extends HookConsumerWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.shade50,
+                          color: context.pv.tint(context.pv.err, 0.10),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red.shade200),
+                          border: Border.all(color: context.pv.err.withValues(alpha: 0.4)),
                         ),
                         child: Row(
                           children: [
                             Icon(
                               Feather.alert_circle,
                               size: 16,
-                              color: Colors.red.shade600,
+                              color: context.pv.err,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -327,7 +328,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                      color: Colors.red.shade700,
+                                      color: context.pv.err,
                                       fontWeight: FontWeight.w500,
                                     ),
                               ),
@@ -354,7 +355,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               side: BorderSide(
-                                color: Colors.grey.shade400,
+                                color: context.pv.textSecondary,
                                 width: 1.5,
                               ),
                             ),
@@ -363,7 +364,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 16,
-                                color: Colors.grey.shade700,
+                                color: context.pv.textSecondary,
                               ),
                             ),
                           ),
@@ -378,7 +379,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
                                 ? handleDeleteAccount
                                 : null,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.shade600,
+                              backgroundColor: context.pv.err,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
@@ -459,17 +460,17 @@ class DeleteAccountDialog extends HookConsumerWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.red.shade50,
+              color: context.pv.tint(context.pv.err, 0.10),
               shape: BoxShape.circle,
               border: Border.all(
-                color: Colors.red.shade200,
+                color: context.pv.err.withValues(alpha: 0.4),
                 width: 1,
               ),
             ),
             child: Icon(
               icon,
               size: 18,
-              color: Colors.red.shade600,
+              color: context.pv.err,
             ),
           ),
           const SizedBox(width: 12),
@@ -499,7 +500,7 @@ class DeleteAccountDialog extends HookConsumerWidget {
           Icon(
             Feather.x,
             size: 16,
-            color: Colors.red.shade400,
+            color: context.pv.err,
           ),
         ],
       ),
@@ -532,12 +533,12 @@ class QuickDeleteAccountDialog extends HookConsumerWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.red.shade100,
+              color: context.pv.tint(context.pv.err, 0.18),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Feather.alert_triangle,
-              color: Colors.red.shade600,
+              color: context.pv.err,
               size: 24,
             ),
           ),
@@ -545,7 +546,7 @@ class QuickDeleteAccountDialog extends HookConsumerWidget {
           Text(
             s.deleteAccount,
             style: TextStyle(
-              color: Colors.red.shade700,
+              color: context.pv.err,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -598,7 +599,7 @@ class QuickDeleteAccountDialog extends HookConsumerWidget {
                   }
                 },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red.shade600,
+            backgroundColor: context.pv.err,
             foregroundColor: Colors.white,
           ),
           child: isDeleting.value

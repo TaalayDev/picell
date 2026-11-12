@@ -187,19 +187,24 @@ class _NavItem extends StatelessWidget {
           )
         : iconWidget;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: selected ? activeColor.withValues(alpha: 0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
+    return SizedBox(
+      height: 44,
+      child: PvBox(
+        style: PvStyles.navItem(selected: selected),
+        onPress: onTap,
+        semanticsLabel: label,
+        padding: const EdgeInsets.only(right: 10),
         child: Row(
           children: [
+            // Marker that grows in on hover and stays for the selected row.
+            SizedBox(
+              width: 10,
+              height: 18,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(width: 3, height: 18, child: PvBox(style: PvStyles.navMarker(selected: selected), child: const SizedBox())),
+              ),
+            ),
             displayIcon,
             const SizedBox(width: 12),
             Expanded(
@@ -248,12 +253,10 @@ class _DesktopContentHeader extends ConsumerWidget {
     final claimable = ref.watch(progressionProvider.select((state) => state.claimableCount));
     final hasFlagshipGradient = flagship != null && flagship!.appBarGradient != null;
 
-    Widget action(IconData icon, String tooltip, VoidCallback onTap, {Widget? badge}) => IconButton(
+    Widget action(IconData icon, String tooltip, VoidCallback onTap, {Widget? badge}) => PvIconButton(
           tooltip: tooltip,
-          iconSize: 24,
-          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-          icon: badge ?? Icon(icon, color: pv.textSecondary),
           onPressed: onTap,
+          icon: badge ?? Icon(icon, size: 22, color: pv.textSecondary),
         );
 
     return Container(
@@ -266,25 +269,15 @@ class _DesktopContentHeader extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Text(strings.projects.toUpperCase(), style: pv.pixelLabel(size: 22).copyWith(letterSpacing: 1)),
+          PvEntrance(
+            offset: const Offset(-12, 0),
+            child: Text(strings.projects.toUpperCase(), style: pv.pixelLabel(size: 22).copyWith(letterSpacing: 1)),
+          ),
           const SizedBox(width: 32),
           Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: TextField(
-                style: pv.body(size: 14),
-                onSubmitted: (value) => ref.read(communityProjectsProvider.notifier).searchProjects(value),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: strings.searchProjectsAndCommunity,
-                  hintStyle: pv.body(size: 14, color: pv.textSecondary, weight: FontWeight.w400),
-                  prefixIcon: Icon(Icons.search, color: pv.textSecondary),
-                  filled: true,
-                  fillColor: pv.surfaceHigh,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 13),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
-                ),
-              ),
+            child: _HeaderSearch(
+              hint: strings.searchProjectsAndCommunity,
+              onSubmitted: (value) => ref.read(communityProjectsProvider.notifier).searchProjects(value),
             ),
           ),
           const Spacer(),
@@ -310,6 +303,63 @@ class _DesktopContentHeader extends ConsumerWidget {
           action(Icons.palette_outlined, strings.chooseTheme, onTheme),
           ProjectsAccountMenu(onPlans: onPro, onFeedback: onFeedback, onAbout: onAbout),
         ],
+      ),
+    );
+  }
+}
+
+/// The community search box. Grows a little and lights its outline while focused.
+class _HeaderSearch extends StatefulWidget {
+  const _HeaderSearch({required this.hint, required this.onSubmitted});
+
+  final String hint;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  State<_HeaderSearch> createState() => _HeaderSearchState();
+}
+
+class _HeaderSearchState extends State<_HeaderSearch> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pv = context.pv;
+    final focused = _focus.hasFocus;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      constraints: BoxConstraints(maxWidth: focused ? 480 : 420),
+      child: PvBox(
+        style: focused ? PvStyles.searchFieldFocused() : PvStyles.searchField(),
+        child: TextField(
+          focusNode: _focus,
+          style: pv.body(size: 14),
+          onSubmitted: widget.onSubmitted,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: widget.hint,
+            hintStyle: pv.body(size: 14, color: pv.textSecondary, weight: FontWeight.w400),
+            prefixIcon: Icon(Icons.search, color: focused ? pv.accent : pv.textSecondary),
+            filled: false,
+            contentPadding: const EdgeInsets.symmetric(vertical: 13),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
+        ),
       ),
     );
   }
@@ -459,45 +509,41 @@ class KofiSupportButton extends StatelessWidget {
       );
     }
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _open,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [_kofiRed, Color(0xFFFF8C69)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: _kofiRed.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+    return PvBox(
+      style: BoxStyler()
+          .borderRadius(BorderRadiusGeometryMix.circular(12))
+          .shadow(BoxShadowMix(color: _kofiRed.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 3)))
+          .onHovered(BoxStyler().translate(0, -2).shadow(
+              BoxShadowMix(color: _kofiRed.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 6))))
+          .onPressed(BoxStyler().scale(0.97)),
+      onPress: _open,
+      semanticsLabel: Strings.of(context).supportOnKofi,
+      clip: true,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [_kofiRed, Color(0xFFFF8C69)],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(MaterialCommunityIcons.coffee, size: 17, color: Colors.white),
+              SizedBox(width: 8),
+              Text(
+                'Support on Ko-fi',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                  letterSpacing: 0.2,
+                ),
               ),
             ],
-          ),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(MaterialCommunityIcons.coffee, size: 17, color: Colors.white),
-                SizedBox(width: 8),
-                Text(
-                  'Support on Ko-fi',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

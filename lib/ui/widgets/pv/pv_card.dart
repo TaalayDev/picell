@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:mix/mix.dart';
 
-import '../../../app/theme/theme.dart';
+import '../../../app/theme/mix/pv_mix_tokens.dart';
+import '../../../app/theme/mix/pv_styles.dart';
 import 'pv_layout.dart';
-import 'pv_pressable.dart';
 
 /// A themed surface card. With [onTap] it lifts on hover, shrinks on press
 /// and takes keyboard focus; [selected] outlines it in the accent.
+///
+/// Styled with [PvStyles.card], so the fill, radius, outline and shadow all
+/// come from the active theme's [PvMix] tokens.
 class PvCard extends StatelessWidget {
   const PvCard({
     super.key,
@@ -30,20 +34,21 @@ class PvCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pv = context.pv;
-    Widget card(bool hovered) {
-      final decoration = pv.cardDecoration(hovered: hovered || selected, color: color);
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-        decoration: decoration,
-        clipBehavior: clip ? Clip.antiAlias : Clip.none,
-        padding: padding,
-        child: child,
-      );
-    }
+    return PvMixBoundary(
+      child: Builder(builder: (context) {
+        final tappable = onTap != null;
+        var style = tappable
+            ? PvStyles.cardInteractive(selected: selected)
+            : (selected ? PvStyles.cardSelected() : PvStyles.card());
+        if (color != null) style = style.color(color!);
+        style = style
+            .padding(EdgeInsetsGeometryMix.value(padding))
+            .clipBehavior(clip ? Clip.antiAlias : Clip.none)
+            .animate(AnimationConfig.curve(duration: PvMix.hoverDuration.resolve(context), curve: Curves.easeOut));
 
-    if (onTap == null) return card(false);
-    return PvPressable(onTap: onTap, semanticLabel: semanticLabel, builder: (context, hovered) => card(hovered));
+        if (!tappable) return Box(style: style, child: child);
+        return PressableBox(style: style, onPress: onTap, semanticsLabel: semanticLabel, child: child);
+      }),
+    );
   }
 }
