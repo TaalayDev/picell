@@ -217,7 +217,7 @@ class _CandyCarnivalPainter extends CustomPainter {
     required this.backgroundColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {

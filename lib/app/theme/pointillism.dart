@@ -269,7 +269,7 @@ class _PointillismPainter extends CustomPainter {
     required this.accentColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   double _wave(double speed, [double offset = 0]) => math.sin(state.time * speed + offset);
   double _norm(double speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));

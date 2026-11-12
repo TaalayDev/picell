@@ -265,7 +265,7 @@ class _CoralReefPainter extends CustomPainter {
     required this.accentColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   // Helper methods using accumulated time from state
   double _wave(double speed, [double offset = 0]) => math.sin(state.time * speed + offset);

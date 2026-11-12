@@ -99,7 +99,7 @@ extension _CreatorCanvas on TilesetGeneratorScreenState {
       }
       return Focus(
         focusNode: _creatorFocus,
-        onKeyEvent: _creatorCanvasKey,
+        _onKeyEvent: _creatorCanvasKey,
         onFocusChange: (focused) {
           if (!focused && _creatorSpaceDown) _updateDraft(() => _creatorSpaceDown = false);
         },

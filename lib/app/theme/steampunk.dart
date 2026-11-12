@@ -188,7 +188,7 @@ class _SteampunkPainter extends CustomPainter {
     required this.surfaceColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   // Helper getters to map accumulated time to the original speeds
   // Slow: 60s cycle -> rate 1/60

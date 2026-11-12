@@ -169,7 +169,7 @@ class _BioluminescentBrutalismPainter extends CustomPainter {
     required this.accentColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {

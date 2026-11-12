@@ -277,7 +277,7 @@ class _DataStreamPainter extends CustomPainter {
     required this.accentColor,
     required this.intensity,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   // Scaled time to match original speed (original was 0-1 over 10s, so rate was 0.1/s)
   double get _phase => state.time * 0.1;
@@ -522,7 +522,7 @@ class _DataStreamPainter extends CustomPainter {
     }
 
     final textPainter = TextPainter(
-      textDirection: TextDirection.ltr,
+      _textDirection: TextDirection.ltr,
       text: TextSpan(
         text: char,
         style: TextStyle(

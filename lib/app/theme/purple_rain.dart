@@ -212,7 +212,7 @@ class _CalmPurpleRainPainter extends CustomPainter {
     required this.showLightning,
     required this.showSplashes,
     this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(_repaint: repaint);
 
   // Palette
   final Color _deepPurple = const Color(0xFF2D0A4B);

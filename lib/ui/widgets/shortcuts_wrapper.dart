@@ -215,9 +215,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
   }
 
   LogicalKeyboardKey get controlKey {
-    return defaultTargetPlatform == TargetPlatform.macOS
-        ? LogicalKeyboardKey.meta
-        : LogicalKeyboardKey.control;
+    return defaultTargetPlatform == TargetPlatform.macOS ? LogicalKeyboardKey.meta : LogicalKeyboardKey.control;
   }
 
   @override
@@ -233,15 +231,15 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
         }
       },
       child: Shortcuts(
-        shortcuts: _buildShortcuts(),
+        _shortcuts: _buildShortcuts(),
         child: Actions(
           actions: _buildActions(),
           child: Focus(
             focusNode: _focusNode,
             autofocus: widget.enabled,
-            canRequestFocus: widget.enabled,
-            skipTraversal: false,
-            onKeyEvent: (_, event) {
+            _canRequestFocus: widget.enabled,
+            _skipTraversal: false,
+            _onKeyEvent: (_, event) {
               _handleKeyEvent(event);
               return KeyEventResult.ignored;
             },
@@ -265,8 +263,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
     }
 
     // Handle Alt key for temporary pipette/eyedropper mode
-    if (event.logicalKey == LogicalKeyboardKey.altLeft ||
-        event.logicalKey == LogicalKeyboardKey.altRight) {
+    if (event.logicalKey == LogicalKeyboardKey.altLeft || event.logicalKey == LogicalKeyboardKey.altRight) {
       if (event is KeyDownEvent && !_isAltPressed) {
         _isAltPressed = true;
         widget.onPipetteStart?.call();
@@ -282,9 +279,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       // Basic editing
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyZ): const UndoIntent(),
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyY): const RedoIntent(),
-      LogicalKeySet(
-              controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyZ):
-          const RedoIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyZ): const RedoIntent(),
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyS): const SaveIntent(),
 
       // File operations
@@ -292,26 +287,18 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyO): const ImportIntent(),
 
       // Tools (Aseprite-like)
-      LogicalKeySet(LogicalKeyboardKey.keyB):
-          const ToolIntent(PixelTool.pencil),
-      LogicalKeySet(LogicalKeyboardKey.keyE):
-          const ToolIntent(PixelTool.eraser),
-      LogicalKeySet(LogicalKeyboardKey.keyI):
-          const ToolIntent(PixelTool.eyedropper),
+      LogicalKeySet(LogicalKeyboardKey.keyB): const ToolIntent(PixelTool.pencil),
+      LogicalKeySet(LogicalKeyboardKey.keyE): const ToolIntent(PixelTool.eraser),
+      LogicalKeySet(LogicalKeyboardKey.keyI): const ToolIntent(PixelTool.eyedropper),
       LogicalKeySet(LogicalKeyboardKey.keyG): const ToolIntent(PixelTool.fill),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyG):
-          const ToolIntent(PixelTool.gradient),
-      LogicalKeySet(LogicalKeyboardKey.keyM):
-          const ToolIntent(PixelTool.select),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyG): const ToolIntent(PixelTool.gradient),
+      LogicalKeySet(LogicalKeyboardKey.keyM): const ToolIntent(PixelTool.select),
       LogicalKeySet(LogicalKeyboardKey.keyL): const ToolIntent(PixelTool.line),
-      LogicalKeySet(LogicalKeyboardKey.keyU):
-          const ToolIntent(PixelTool.rectangle),
-      LogicalKeySet(LogicalKeyboardKey.keyO):
-          const ToolIntent(PixelTool.circle),
+      LogicalKeySet(LogicalKeyboardKey.keyU): const ToolIntent(PixelTool.rectangle),
+      LogicalKeySet(LogicalKeyboardKey.keyO): const ToolIntent(PixelTool.circle),
       LogicalKeySet(LogicalKeyboardKey.keyH): const ToolIntent(PixelTool.drag),
       LogicalKeySet(LogicalKeyboardKey.keyP): const ToolIntent(PixelTool.pen),
-      LogicalKeySet(LogicalKeyboardKey.keyS):
-          const ToolIntent(PixelTool.sprayPaint),
+      LogicalKeySet(LogicalKeyboardKey.keyS): const ToolIntent(PixelTool.sprayPaint),
 
       // Brush size
       LogicalKeySet(LogicalKeyboardKey.bracketLeft): const BrushSizeIntent(-1),
@@ -324,19 +311,14 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       LogicalKeySet(LogicalKeyboardKey.minus): const ZoomOutIntent(),
       LogicalKeySet(controlKey, LogicalKeyboardKey.minus): const ZoomOutIntent(),
       LogicalKeySet(LogicalKeyboardKey.digit0): const ZoomFitIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.digit0):
-          const ZoomFitIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.digit0): const ZoomFitIntent(),
       // Plain 1-9 pick layers.
-      LogicalKeySet(controlKey, LogicalKeyboardKey.digit1):
-          const Zoom100Intent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.digit1): const Zoom100Intent(),
 
       // View toggles
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyT):
-          const ToggleTileModeIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.quote):
-          const ToggleGridIntent(),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyO):
-          const ToggleOnionSkinIntent(),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyT): const ToggleTileModeIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.quote): const ToggleGridIntent(),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyO): const ToggleOnionSkinIntent(),
 
       // Colors
       LogicalKeySet(LogicalKeyboardKey.keyX): const SwapColorsIntent(),
@@ -359,56 +341,34 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       LogicalKeySet(LogicalKeyboardKey.digit9): const LayerIntent(8),
 
       // Layer management
-      LogicalKeySet(controlKey, LogicalKeyboardKey.keyN):
-          const NewLayerIntent(),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.bracketLeft):
-          const LayerStepIntent(-1),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.bracketRight):
-          const LayerStepIntent(1),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.bracketLeft):
-          const MoveLayersIntent(-1),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.bracketRight):
-          const MoveLayersIntent(1),
-      LogicalKeySet(
-              controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyE):
-          const MergeLayersIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.keyN): const NewLayerIntent(),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.bracketLeft): const LayerStepIntent(-1),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.bracketRight): const LayerStepIntent(1),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.bracketLeft): const MoveLayersIntent(-1),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.bracketRight): const MoveLayersIntent(1),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyE): const MergeLayersIntent(),
 
       // Frames
       LogicalKeySet(LogicalKeyboardKey.comma): const FrameStepIntent(-1),
       LogicalKeySet(LogicalKeyboardKey.period): const FrameStepIntent(1),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.comma):
-          const ExtendFrameSelectionIntent(-1),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.period):
-          const ExtendFrameSelectionIntent(1),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.arrowLeft):
-          const MoveFramesIntent(-1),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.arrowRight):
-          const MoveFramesIntent(1),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyN):
-          const NewFrameIntent(),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.comma): const ExtendFrameSelectionIntent(-1),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.period): const ExtendFrameSelectionIntent(1),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.arrowLeft): const MoveFramesIntent(-1),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.arrowRight): const MoveFramesIntent(1),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyN): const NewFrameIntent(),
 
       // Deletes the selected pixels, layers or frames
       LogicalKeySet(LogicalKeyboardKey.delete): const DeleteIntent(),
       LogicalKeySet(LogicalKeyboardKey.backspace): const DeleteIntent(),
 
       // Selection
-      LogicalKeySet(controlKey, LogicalKeyboardKey.keyA):
-          const SelectAllIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.keyD):
-          const DeselectAllIntent(),
-      LogicalKeySet(
-              controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyD):
-          const ReselectIntent(),
-      LogicalKeySet(
-              controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyC):
-          const CopyMergedIntent(),
-      LogicalKeySet(
-              controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyV):
-          const PasteInPlaceIntent(),
-      LogicalKeySet(LogicalKeyboardKey.alt, LogicalKeyboardKey.backspace):
-          const FillSelectionIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.keyT):
-          const OpenTransformIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.keyA): const SelectAllIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.keyD): const DeselectAllIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyD): const ReselectIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyC): const CopyMergedIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyV): const PasteInPlaceIntent(),
+      LogicalKeySet(LogicalKeyboardKey.alt, LogicalKeyboardKey.backspace): const FillSelectionIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.keyT): const OpenTransformIntent(),
       LogicalKeySet(LogicalKeyboardKey.escape): const CancelIntent(),
       LogicalKeySet(LogicalKeyboardKey.enter): const CommitIntent(),
       LogicalKeySet(LogicalKeyboardKey.numpadEnter): const CommitIntent(),
@@ -424,16 +384,11 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyC): const CopyIntent(),
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyV): const PasteIntent(),
       LogicalKeySet(controlKey, LogicalKeyboardKey.keyX): const CutIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.keyJ):
-          const DuplicateIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyI):
-          const InvertSelectionIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyG):
-          const GrowSelectionIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyH):
-          const ShrinkSelectionIntent(),
-      LogicalKeySet(controlKey, LogicalKeyboardKey.enter):
-          CallbackIntent(widget.onCtrlEnter ?? () {}),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.keyJ): const DuplicateIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyI): const InvertSelectionIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyG): const GrowSelectionIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.shift, LogicalKeyboardKey.keyH): const ShrinkSelectionIntent(),
+      LogicalKeySet(controlKey, LogicalKeyboardKey.enter): CallbackIntent(widget.onCtrlEnter ?? () {}),
 
       // Transforms
       LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyH):
@@ -444,8 +399,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
           const TransformIntent(PixelTransform.rotate90Clockwise),
       LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyL):
           const TransformIntent(PixelTransform.rotate90CounterClockwise),
-      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyX):
-          const TransformIntent(PixelTransform.rotate180),
+      LogicalKeySet(LogicalKeyboardKey.shift, LogicalKeyboardKey.keyX): const TransformIntent(PixelTransform.rotate180),
     };
   }
 
@@ -471,8 +425,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       ),
       BrushSizeIntent: _OutsideTextAction<BrushSizeIntent>(
         onInvoke: (intent) {
-          final newSize = (widget.currentBrushSize + intent.delta)
-              .clamp(1, widget.maxBrushSize);
+          final newSize = (widget.currentBrushSize + intent.delta).clamp(1, widget.maxBrushSize);
           widget.onBrushSizeChanged?.call(newSize);
           return null;
         },
@@ -543,12 +496,9 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
         onInvoke: (intent) => widget.onMergeLayers?.call(),
       ),
       FrameStepIntent: _OutsideTextAction<FrameStepIntent>(
-        onInvoke: (intent) => intent.delta < 0
-            ? widget.onPreviousFrame?.call()
-            : widget.onNextFrame?.call(),
+        onInvoke: (intent) => intent.delta < 0 ? widget.onPreviousFrame?.call() : widget.onNextFrame?.call(),
       ),
-      ExtendFrameSelectionIntent:
-          _OutsideTextAction<ExtendFrameSelectionIntent>(
+      ExtendFrameSelectionIntent: _OutsideTextAction<ExtendFrameSelectionIntent>(
         onInvoke: (intent) => widget.onExtendFrameSelection?.call(intent.delta),
       ),
       MoveFramesIntent: _OutsideTextAction<MoveFramesIntent>(
@@ -611,8 +561,7 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       TransformIntent: _OutsideTextAction<TransformIntent>(
         onInvoke: (intent) => widget.onTransform?.call(intent.transform),
       ),
-      CallbackIntent: CallbackAction<CallbackIntent>(
-          onInvoke: (intent) => intent.callback()),
+      CallbackIntent: CallbackAction<CallbackIntent>(onInvoke: (intent) => intent.callback()),
     };
   }
 }
@@ -751,8 +700,7 @@ class _OutsideTextAction<T extends Intent> extends CallbackAction<T> {
   bool isEnabled(T intent) {
     final context = FocusManager.instance.primaryFocus?.context;
     if (context == null) return true;
-    return context.widget is! EditableText &&
-        context.findAncestorWidgetOfExactType<EditableText>() == null;
+    return context.widget is! EditableText && context.findAncestorWidgetOfExactType<EditableText>() == null;
   }
 }
 

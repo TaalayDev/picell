@@ -288,7 +288,7 @@ class _SmoothZoomWidgetState extends State<SmoothZoomWidget> with TickerProvider
   Widget build(BuildContext context) {
     return Focus(
       focusNode: _focusNode,
-      onKeyEvent: widget.enableKeyboardShortcuts ? _handleKeyEvent : null,
+      _onKeyEvent: widget.enableKeyboardShortcuts ? _handleKeyEvent : null,
       child: Listener(
         onPointerSignal: widget.enableMouseWheel ? _handlePointerSignal : null,
         child: GestureDetector(

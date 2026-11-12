@@ -8,9 +8,9 @@ import Foundation
 import custom_mouse_cursor
 import desktop_drop
 import file_selector_macos
+import firebase_core
 import firebase_analytics
 import firebase_auth
-import firebase_core
 import firebase_messaging
 import flutter_mcp
 import google_sign_in_ios
@@ -32,9 +32,9 @@ func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   CustomMouseCursorPlugin.register(with: registry.registrar(forPlugin: "CustomMouseCursorPlugin"))
   DesktopDropPlugin.register(with: registry.registrar(forPlugin: "DesktopDropPlugin"))
   FileSelectorPlugin.register(with: registry.registrar(forPlugin: "FileSelectorPlugin"))
+  FLTFirebaseCorePlugin.register(with: registry.registrar(forPlugin: "FLTFirebaseCorePlugin"))
   FLTFirebaseAnalyticsPlugin.register(with: registry.registrar(forPlugin: "FLTFirebaseAnalyticsPlugin"))
   FLTFirebaseAuthPlugin.register(with: registry.registrar(forPlugin: "FLTFirebaseAuthPlugin"))
-  FLTFirebaseCorePlugin.register(with: registry.registrar(forPlugin: "FLTFirebaseCorePlugin"))
   FLTFirebaseMessagingPlugin.register(with: registry.registrar(forPlugin: "FLTFirebaseMessagingPlugin"))
   FlutterMcpPlugin.register(with: registry.registrar(forPlugin: "FlutterMcpPlugin"))
   FLTGoogleSignInPlugin.register(with: registry.registrar(forPlugin: "FLTGoogleSignInPlugin"))

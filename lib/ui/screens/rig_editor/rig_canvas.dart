@@ -727,7 +727,7 @@ class _RigPainter extends CustomPainter {
     required this.selectedColor,
     required this.ikColor,
     required this.jointFill,
-  }) : super(repaint: controller);
+  }) : super(_repaint: controller);
 
   final RigEditorController controller;
   final Map<int, ui.Image> ghostImages;
@@ -870,7 +870,7 @@ class _RigPainter extends CustomPainter {
             ..strokeWidth = 2);
       final label = TextPainter(
           text: TextSpan(text: a.name, style: TextStyle(color: ikColor, fontSize: 11)),
-          textDirection: TextDirection.ltr)
+          _textDirection: TextDirection.ltr)
         ..layout();
       label.paint(canvas, p + const Offset(7, -7));
     }
@@ -929,7 +929,7 @@ class _RigPainter extends CustomPainter {
                       ? 'Connect to ${target.name}'
                       : 'Attach along ${target.name}',
               style: TextStyle(color: jointFill, backgroundColor: ikColor, fontSize: 12)),
-          textDirection: TextDirection.ltr)
+          _textDirection: TextDirection.ltr)
         ..layout(maxWidth: math.max(80, size.width - 24));
       label.paint(
           canvas,
