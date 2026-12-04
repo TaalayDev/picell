@@ -425,9 +425,13 @@ class _EffectAnimationGeneratorDialogState extends State<EffectAnimationGenerato
         timer.cancel();
         return;
       }
+      // Frames are cleared while regenerating; keep the timer alive and
+      // resume once the new frames land.
+      final frameCount = _generatedFrames.length;
+      if (frameCount == 0) return;
 
       setState(() {
-        _currentPreviewFrame = (_currentPreviewFrame + 1) % _generatedFrames.length;
+        _currentPreviewFrame = (_currentPreviewFrame + 1) % frameCount;
       });
     });
   }

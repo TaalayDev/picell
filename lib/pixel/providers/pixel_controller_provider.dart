@@ -2430,10 +2430,14 @@ class PixelDrawController extends _$PixelDrawController {
   Future<void> removeAnimationState(int stateId) async {
     if (!_animationService.canDeleteState(state.animationStates)) return;
 
-    final stateIndex = _animationService.findStateIndex(state.animationStates, stateId);
-    if (stateIndex < 0) return;
+    if (_animationService.findStateIndex(state.animationStates, stateId) < 0) return;
 
     await _animationService.deleteAnimationState(stateId);
+
+    // Re-resolve after the await: a concurrent delete (e.g. a double tap) may
+    // have already changed animationStates, making a pre-await index stale.
+    final stateIndex = _animationService.findStateIndex(state.animationStates, stateId);
+    if (stateIndex < 0) return;
 
     final updatedStates = List<AnimationStateModel>.from(state.animationStates)..removeAt(stateIndex);
 

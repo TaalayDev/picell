@@ -40,6 +40,7 @@ class _LayersPreviewState extends State<LayersPreview> {
   void didUpdateWidget(covariant LayersPreview oldWidget) {
     if (!listEquals(oldWidget.layers, widget.layers)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _scheduleUpdateLayersPreview();
       });
     }
@@ -67,11 +68,14 @@ class _LayersPreviewState extends State<LayersPreview> {
       widget.width,
       widget.height,
     );
-    if (context.mounted) {
-      setState(() {
-        _image = image;
-      });
+    // Use State.mounted: State.context throws once the widget is disposed.
+    if (!mounted) {
+      image.dispose();
+      return;
     }
+    setState(() {
+      _image = image;
+    });
   }
 
   @override
