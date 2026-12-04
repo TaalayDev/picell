@@ -552,5 +552,74 @@ void main() {
       expect(find.byKey(ValueKey('rig-badge-${plain[0].id}')), findsNothing);
       expect(find.byKey(ValueKey('rig-badge-${rigged.id}')), findsOneWidget);
     });
+
+    testWidgets('control bar fits narrow widths (320px, 382px, and Duo 466px with 84pt inset) without overflow',
+        (tester) async {
+      final frames = createSampleFrames(3);
+
+      for (final scenario in [
+        (width: 382.0, padding: EdgeInsets.zero, selected: const {1}),
+        (width: 320.0, padding: EdgeInsets.zero, selected: const {1, 2}),
+        (width: 466.0, padding: const EdgeInsets.only(right: 84, bottom: 34), selected: const {1, 2}),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: Strings.localizationsDelegates,
+            supportedLocales: Strings.supportedLocales,
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: Size(scenario.width, 678),
+                padding: scenario.padding,
+              ),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    width: scenario.width,
+                    child: AnimationTimeline(
+                      width: 16,
+                      height: 16,
+                      isExpanded: false,
+                      states: const [AnimationStateModel(id: 1, name: 'Idle', frameRate: 12)],
+                      frames: frames,
+                      selectedStateId: 1,
+                      selectedFrameId: 1,
+                      selectedFrameIds: scenario.selected,
+                      isPlaying: false,
+                      settings: const AnimationSettings(),
+                      onSelectFrame: (_) {},
+                      onAddFrame: () {},
+                      onDeleteFrame: (_) {},
+                      onDurationChanged: (_, __) {},
+                      onFrameReordered: (_, __) {},
+                      onPlayPause: () {},
+                      onStop: () {},
+                      onNextFrame: () {},
+                      onPreviousFrame: () {},
+                      onSettingsChanged: (_) {},
+                      onExpandChanged: () {},
+                      copyFrame: (_) {},
+                      onAddState: (_) {},
+                      onRenameState: (_, __) {},
+                      onDeleteState: (_) {},
+                      onDuplicateState: (_) {},
+                      onCopyState: (_) {},
+                      onSelectedStateChanged: (_) {},
+                      onOpenRig: () {},
+                      rigLocked: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final timelineRect = tester.getRect(find.byType(AnimationTimeline));
+        expect(timelineRect.width, scenario.width);
+      }
+    });
   });
 }

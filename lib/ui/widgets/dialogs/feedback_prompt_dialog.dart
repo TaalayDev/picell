@@ -154,8 +154,11 @@ class _DialogContentState extends State<_DialogContent> with SingleTickerProvide
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
               children: [
                 // Top decoration with gradient
                 Container(
@@ -321,6 +324,8 @@ class _DialogContentState extends State<_DialogContent> with SingleTickerProvide
                   ),
                 ),
               ],
+            ),
+              ),
             ),
           ),
         ),

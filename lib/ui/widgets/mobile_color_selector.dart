@@ -23,12 +23,14 @@ class MobileColorSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final padding = MediaQuery.paddingOf(context);
 
     return Container(
       height: 25,
       color: colorScheme.surface,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.only(left: padding.left, right: padding.right),
         itemCount: kBasicColors.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {

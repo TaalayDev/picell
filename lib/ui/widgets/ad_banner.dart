@@ -87,10 +87,16 @@ class _AdBannerState extends State<AdBanner> {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      height: widget.height,
-      alignment: Alignment.center,
-      child: AdWidget(ad: _bannerAd!),
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: widget.height,
+          width: double.infinity,
+          child: Center(child: AdWidget(ad: _bannerAd!)),
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../core/utils/ios_duo_layout.dart';
 import '../../l10n/strings.dart';
 import '../../providers/editor_workspace_provider.dart';
 
@@ -27,61 +30,78 @@ class ProjectTabsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final strings = Strings.of(context);
+    final duoTopBar = DuoLayoutScope.topBarMetricsOf(context);
+    final mediaPadding = MediaQuery.paddingOf(context);
+
+    final barContent = SizedBox(
+      key: const ValueKey('project-tabs-bar'),
+      height: 32,
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('project-tabs-home'),
+            tooltip: strings.projects,
+            onPressed: onShowProjects,
+            icon: const Icon(Icons.grid_view_outlined, size: 19),
+          ),
+          VerticalDivider(
+            width: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.45),
+          ),
+          Expanded(
+            child: ReorderableListView.builder(
+              scrollDirection: Axis.horizontal,
+              buildDefaultDragHandles: false,
+              onReorder: onProjectReordered,
+              itemCount: state.tabs.length,
+              itemBuilder: (context, index) {
+                final tab = state.tabs[index];
+                final selected = tab.projectId == state.activeProjectId;
+                return ReorderableDragStartListener(
+                  key: ValueKey('project-tab-${tab.projectId}'),
+                  index: index,
+                  child: _ProjectTab(
+                    title: tab.project.name,
+                    selected: selected,
+                    isLoading: loadingProjectId == tab.projectId,
+                    hasUnsavedChanges: tab.hasUnsavedChanges,
+                    onTap: () => onProjectSelected(tab.projectId),
+                    onClose: () => onProjectClosed(tab.projectId),
+                  ),
+                );
+              },
+            ),
+          ),
+          VerticalDivider(
+            width: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.45),
+          ),
+          IconButton(
+            key: const ValueKey('project-tabs-add'),
+            tooltip: strings.openProject,
+            onPressed: onOpenProject,
+            icon: const Icon(Icons.add, size: 20),
+          ),
+        ],
+      ),
+    );
 
     return Material(
       color: colors.surfaceContainerHighest,
-      child: SizedBox(
-        key: const ValueKey('project-tabs-bar'),
-        height: 32,
-        child: Row(
-          children: [
-            IconButton(
-              key: const ValueKey('project-tabs-home'),
-              tooltip: strings.projects,
-              onPressed: onShowProjects,
-              icon: const Icon(Icons.grid_view_outlined, size: 19),
-            ),
-            VerticalDivider(
-              width: 1,
-              color: colors.outlineVariant.withValues(alpha: 0.45),
-            ),
-            Expanded(
-              child: ReorderableListView.builder(
-                scrollDirection: Axis.horizontal,
-                buildDefaultDragHandles: false,
-                onReorder: onProjectReordered,
-                itemCount: state.tabs.length,
-                itemBuilder: (context, index) {
-                  final tab = state.tabs[index];
-                  final selected = tab.projectId == state.activeProjectId;
-                  return ReorderableDragStartListener(
-                    key: ValueKey('project-tab-${tab.projectId}'),
-                    index: index,
-                    child: _ProjectTab(
-                      title: tab.project.name,
-                      selected: selected,
-                      isLoading: loadingProjectId == tab.projectId,
-                      hasUnsavedChanges: tab.hasUnsavedChanges,
-                      onTap: () => onProjectSelected(tab.projectId),
-                      onClose: () => onProjectClosed(tab.projectId),
-                    ),
-                  );
-                },
+      child: duoTopBar != null
+          ? Padding(
+              padding: EdgeInsets.fromLTRB(
+                mediaPadding.left,
+                duoTopBar.topOffset,
+                math.max(mediaPadding.right, duoTopBar.trailingClearance),
+                duoTopBar.bottomPadding,
               ),
+              child: barContent,
+            )
+          : SafeArea(
+              bottom: false,
+              child: barContent,
             ),
-            VerticalDivider(
-              width: 1,
-              color: colors.outlineVariant.withValues(alpha: 0.45),
-            ),
-            IconButton(
-              key: const ValueKey('project-tabs-add'),
-              tooltip: strings.openProject,
-              onPressed: onOpenProject,
-              icon: const Icon(Icons.add, size: 20),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

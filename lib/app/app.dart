@@ -4,6 +4,7 @@ import '../core/services/subscription_service.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:picell/ui/widgets/ad_wrapper.dart';
 
+import '../core/utils/ios_duo_layout.dart';
 import '../core/utils/locale_manager.dart';
 import '../core/services/push_notification_service.dart';
 import '../providers/app_settings_provider.dart';
@@ -93,7 +94,9 @@ class _PixelVerseAppState extends ConsumerState<PixelVerseApp> with WidgetsBindi
         locale: _getLocale(ref),
         home: const PushNotifications(child: ProgressionNotifications(child: ProjectsScreen())),
         builder: (context, child) {
-          return McpControl(navigatorKey: _navigatorKey, child: AdWrapper(child: child!));
+          return IosDuoMediaQueryAdapter(
+            child: McpControl(navigatorKey: _navigatorKey, child: AdWrapper(child: child!)),
+          );
         },
       ),
     );

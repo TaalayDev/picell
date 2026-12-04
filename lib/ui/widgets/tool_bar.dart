@@ -198,11 +198,14 @@ class ToolBar extends ConsumerWidget {
       );
     }
 
-    return Container(
-      height: 45,
-      width: double.infinity,
+    return Material(
       color: Theme.of(context).colorScheme.surface,
-      child: Row(
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 45,
+          width: double.infinity,
+          child: Row(
         children: [
           const SizedBox(width: 4),
           _TopBarMenuButton<_FileMenuAction>(
@@ -746,6 +749,8 @@ class ToolBar extends ConsumerWidget {
           ),
           const SizedBox(width: 4),
         ],
+      ),
+        ),
       ),
     );
   }

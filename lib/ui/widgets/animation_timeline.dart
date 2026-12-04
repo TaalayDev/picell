@@ -54,6 +54,7 @@ class AnimationTimeline extends HookWidget {
     this.onRenameFrame,
     this.onReverseFrames,
     this.onMoveFramesToState,
+    this.respectBottomSafeArea = false,
   });
 
   final int width;
@@ -111,6 +112,11 @@ class AnimationTimeline extends HookWidget {
 
   /// Moves the frames to the animation, or copies them there when `copy`.
   final void Function(Set<int> frameIds, int stateId, bool copy)? onMoveFramesToState;
+
+  /// Adds bottom safe-area clearance underneath the timeline when it sits at
+  /// the bottom edge of the screen (e.g. desktop/tablet layouts without a
+  /// bottom tools bar).
+  final bool respectBottomSafeArea;
 
   @override
   Widget build(BuildContext context) {
@@ -171,22 +177,28 @@ class AnimationTimeline extends HookWidget {
       return () => durationFocus.removeListener(onFocusChange);
     }, [durationFocus]);
 
+    final bottomInset = respectBottomSafeArea ? MediaQuery.paddingOf(context).bottom : 0.0;
+
     return PanelSelectAllRegion(
       onSelectAll: () => onSelectAllFrames?.call(),
       onPointerDown: onInteract,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildMainControlBar(context, textController, durationFocus, commitDuration, effectiveSelection),
-          AppExpandable(
-            expand: isExpanded,
-            child: _buildExpandedTimeline(
-              context,
-              effectiveSelection,
-              selectFrame,
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildMainControlBar(context, textController, durationFocus, commitDuration, effectiveSelection),
+            AppExpandable(
+              expand: isExpanded,
+              child: _buildExpandedTimeline(
+                context,
+                effectiveSelection,
+                selectFrame,
+              ),
             ),
-          ),
-        ],
+            if (bottomInset > 0) SizedBox(height: bottomInset),
+          ],
+        ),
       ),
     );
   }
@@ -208,140 +220,180 @@ class AnimationTimeline extends HookWidget {
           ),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: Row(
-          children: [
-            // Playback controls
-            _PlaybackControls(
-              isPlaying: isPlaying,
-              onPlayPause: onPlayPause,
-              onStop: onStop,
-              onNextFrame: onNextFrame,
-              onPreviousFrame: onPreviousFrame,
-            ),
-            VerticalDivider(
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
-              width: 1,
-              thickness: 1,
-            ),
-            const SizedBox(width: 8),
-            if (onOpenRig != null)
-              Tooltip(
-                message: 'Bone rig',
-                child: IconButton(
-                  key: const ValueKey('open-rig-editor'),
-                  icon: Badge(
-                    isLabelVisible: rigLocked,
-                    smallSize: 6,
-                    child: const Icon(Icons.accessibility_new, size: 18),
-                  ),
-                  onPressed: onOpenRig,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth;
+            final compact = maxWidth < 440;
+            final ultraCompact = maxWidth < 380;
+            final gap = compact ? 4.0 : 8.0;
+            final horizontalPad = compact ? 4.0 : 8.0;
+            final buttonSize = ultraCompact ? 32.0 : (compact ? 36.0 : 40.0);
+            final durationWidth = ultraCompact ? 54.0 : (compact ? 58.0 : 64.0);
+            final buttonConstraints = BoxConstraints.tightFor(width: buttonSize, height: 36);
+
+            return IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size(buttonSize, 36),
+                  maximumSize: Size(buttonSize, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
-            const SizedBox(width: 8),
-
-            const Spacer(),
-
-            if (selectedFrameIds.length > 1) ...[
-              Tooltip(
-                message: '${selectedFrameIds.length} frames selected',
-                child: Container(
-                  key: const ValueKey('selected-frame-count'),
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.checklist,
-                        size: 13,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${selectedFrameIds.length}',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                child: Row(
+                  children: [
+                    // Playback controls
+                    _PlaybackControls(
+                      isPlaying: isPlaying,
+                      showStepControls: maxWidth > 600,
+                      buttonConstraints: buttonConstraints,
+                      onPlayPause: onPlayPause,
+                      onStop: onStop,
+                      onNextFrame: onNextFrame,
+                      onPreviousFrame: onPreviousFrame,
+                    ),
+                    VerticalDivider(
+                      color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
+                      width: 1,
+                      thickness: 1,
+                    ),
+                    SizedBox(width: gap),
+                    if (onOpenRig != null)
+                      Tooltip(
+                        message: 'Bone rig',
+                        child: IconButton(
+                          key: const ValueKey('open-rig-editor'),
+                          constraints: buttonConstraints,
+                          padding: EdgeInsets.zero,
+                          icon: Badge(
+                            isLabelVisible: rigLocked,
+                            smallSize: 6,
+                            child: const Icon(Icons.accessibility_new, size: 18),
+                          ),
+                          onPressed: onOpenRig,
                         ),
                       ),
+                    SizedBox(width: gap),
+
+                    const Spacer(),
+
+                    if (selectedFrameIds.length > 1) ...[
+                      Tooltip(
+                        message: '${selectedFrameIds.length} frames selected',
+                        child: Container(
+                          key: const ValueKey('selected-frame-count'),
+                          padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.checklist,
+                                size: 13,
+                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${selectedFrameIds.length}',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: gap),
                     ],
-                  ),
+
+                    // Frame duration
+                    SizedBox(
+                      width: durationWidth,
+                      child: TextFormField(
+                        key: const ValueKey('frame-duration-field'),
+                        controller: textController,
+                        focusNode: durationFocus,
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: compact ? 6 : 8,
+                            vertical: 0,
+                          ),
+                          isDense: true,
+                          suffix: const Text(
+                            'ms',
+                            style: TextStyle(fontSize: 10),
+                          ),
+                        ),
+                        style: const TextStyle(fontSize: 12),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        onFieldSubmitted: (_) => commitDuration(),
+                      ),
+                    ),
+                    SizedBox(width: gap),
+
+                    // Frame actions
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          constraints: buttonConstraints,
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Feather.copy, size: 16),
+                          onPressed: isExpanded ? () => copyFrame(selectedFrameIds) : null,
+                          tooltip: Strings.of(context).copyFrame,
+                        ),
+                        IconButton(
+                          constraints: buttonConstraints,
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Feather.plus, size: 16),
+                          onPressed: isExpanded ? onAddFrame : null,
+                          tooltip: Strings.of(context).addFrame,
+                        ),
+                        IconButton(
+                          constraints: buttonConstraints,
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Feather.trash,
+                            size: 16,
+                            color: Colors.red,
+                          ),
+                          onPressed: isExpanded
+                              ? () {
+                                  onDeleteFrame(selectedFrameIds);
+                                }
+                              : null,
+                          tooltip: Strings.of(context).deleteFrame,
+                        ),
+                      ],
+                    ),
+
+                    // Expand/collapse button
+                    IconButton(
+                      constraints: buttonConstraints,
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
+                        size: 16,
+                      ),
+                      onPressed: onExpandChanged,
+                      tooltip: isExpanded ? Strings.of(context).collapse : Strings.of(context).expand,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-            ],
-
-            // Frame duration
-            SizedBox(
-              width: 64,
-              child: TextFormField(
-                key: const ValueKey('frame-duration-field'),
-                controller: textController,
-                focusNode: durationFocus,
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 0,
-                  ),
-                  isDense: true,
-                  suffix: Text(
-                    'ms',
-                    style: TextStyle(fontSize: 10),
-                  ),
-                ),
-                style: const TextStyle(fontSize: 12),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onFieldSubmitted: (_) => commitDuration(),
-              ),
-            ),
-            const SizedBox(width: 8),
-
-            // Frame actions
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Feather.copy, size: 16),
-                  onPressed: isExpanded ? () => copyFrame(selectedFrameIds) : null,
-                  tooltip: Strings.of(context).copyFrame,
-                ),
-                IconButton(
-                  icon: const Icon(Feather.plus, size: 16),
-                  onPressed: isExpanded ? onAddFrame : null,
-                  tooltip: Strings.of(context).addFrame,
-                ),
-                IconButton(
-                  icon: const Icon(
-                    Feather.trash,
-                    size: 16,
-                    color: Colors.red,
-                  ),
-                  onPressed: isExpanded
-                      ? () {
-                          onDeleteFrame(selectedFrameIds);
-                        }
-                      : null,
-                  tooltip: Strings.of(context).deleteFrame,
-                ),
-              ],
-            ),
-
-            // Expand/collapse button
-            IconButton(
-              icon: Icon(
-                isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
-                size: 16,
-              ),
-              onPressed: onExpandChanged,
-              tooltip: isExpanded ? Strings.of(context).collapse : Strings.of(context).expand,
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -356,31 +408,35 @@ class AnimationTimeline extends HookWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
       ),
-      child: _StatesPanel(
-        states: states,
-        selectedStateId: selectedStateId,
-        onAddState: onAddState,
-        onCopyState: onCopyState,
-        onDeleteState: onDeleteState,
-        onRenameState: onRenameState,
-        onSelectedStateChanged: onSelectedStateChanged,
-        frames: frames,
-        selectedFrameId: selectedFrameId,
-        selectedFrameIds: selectedFrameIds,
-        width: width,
-        height: height,
-        onSelectFrame: (frameId, {bool forceToggle = false}) => selectFrame(frameId, forceToggle: forceToggle),
-        copyFrame: copyFrame,
-        onReorderFrame: onFrameReordered,
-        menu: _FrameMenuActions(
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: _StatesPanel(
           states: states,
-          onDuplicate: copyFrame,
-          onDelete: onDeleteFrame,
-          onDurationChanged: onDurationChanged,
-          onToggle: onSelectFrames == null ? null : (frameId) => selectFrame(frameId, forceToggle: true),
-          onRename: onRenameFrame,
-          onReverse: onReverseFrames,
-          onMoveToState: onMoveFramesToState,
+          selectedStateId: selectedStateId,
+          onAddState: onAddState,
+          onCopyState: onCopyState,
+          onDeleteState: onDeleteState,
+          onRenameState: onRenameState,
+          onSelectedStateChanged: onSelectedStateChanged,
+          frames: frames,
+          selectedFrameId: selectedFrameId,
+          selectedFrameIds: selectedFrameIds,
+          width: width,
+          height: height,
+          onSelectFrame: (frameId, {bool forceToggle = false}) => selectFrame(frameId, forceToggle: forceToggle),
+          copyFrame: copyFrame,
+          onReorderFrame: onFrameReordered,
+          menu: _FrameMenuActions(
+            states: states,
+            onDuplicate: copyFrame,
+            onDelete: onDeleteFrame,
+            onDurationChanged: onDurationChanged,
+            onToggle: onSelectFrames == null ? null : (frameId) => selectFrame(frameId, forceToggle: true),
+            onRename: onRenameFrame,
+            onReverse: onReverseFrames,
+            onMoveToState: onMoveFramesToState,
+          ),
         ),
       ),
     );
@@ -390,6 +446,8 @@ class AnimationTimeline extends HookWidget {
 class _PlaybackControls extends StatelessWidget {
   const _PlaybackControls({
     required this.isPlaying,
+    required this.showStepControls,
+    required this.buttonConstraints,
     required this.onPlayPause,
     required this.onStop,
     required this.onNextFrame,
@@ -397,6 +455,8 @@ class _PlaybackControls extends StatelessWidget {
   });
 
   final bool isPlaying;
+  final bool showStepControls;
+  final BoxConstraints buttonConstraints;
   final VoidCallback onPlayPause;
   final VoidCallback onStop;
   final VoidCallback onNextFrame;
@@ -405,14 +465,19 @@ class _PlaybackControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (MediaQuery.sizeOf(context).width > 600)
+        if (showStepControls)
           IconButton(
+            constraints: buttonConstraints,
+            padding: EdgeInsets.zero,
             icon: const Icon(Feather.skip_back, size: 16),
             onPressed: onPreviousFrame,
             tooltip: Strings.of(context).previousFrame,
           ),
         IconButton(
+          constraints: buttonConstraints,
+          padding: EdgeInsets.zero,
           icon: Icon(
             isPlaying ? Feather.pause : Feather.play,
             size: 16,
@@ -420,8 +485,10 @@ class _PlaybackControls extends StatelessWidget {
           onPressed: onPlayPause,
           tooltip: isPlaying ? Strings.of(context).pause : Strings.of(context).play,
         ),
-        if (MediaQuery.sizeOf(context).width > 600)
+        if (showStepControls)
           IconButton(
+            constraints: buttonConstraints,
+            padding: EdgeInsets.zero,
             icon: const Icon(Feather.skip_forward, size: 16),
             onPressed: onNextFrame,
             tooltip: Strings.of(context).nextFrame,
@@ -480,11 +547,14 @@ class _StatesPanel extends StatelessWidget {
             itemBuilder: (context, index) {
               final state = states[index];
 
-              return Container(
+              return Material(
                 key: ValueKey(state.id),
-                height: 30,
-                color: state.id == selectedStateId ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : null,
-                child: Row(
+                color: state.id == selectedStateId
+                    ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                    : Colors.transparent,
+                child: SizedBox(
+                  height: 30,
+                  child: Row(
                   children: [
                     SizedBox(
                       width: 120,
@@ -542,6 +612,7 @@ class _StatesPanel extends StatelessWidget {
                       ),
                     )
                   ],
+                ),
                 ),
               );
             },

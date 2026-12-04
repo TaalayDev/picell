@@ -48,4 +48,46 @@ void main() {
     await tester.pump();
     expect(find.byType(AdBanner), findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+  testWidgets('does not strip asymmetric horizontal or bottom safe-area insets from child', (tester) async {
+    EdgeInsets? childPadding;
+    Size? childSize;
+    const duoPadding = EdgeInsets.only(right: 84, bottom: 34);
+    const duoSize = Size(466, 678);
+
+    tester.view.physicalSize = duoSize;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        appSettingsProvider.overrideWith((ref) => AppSettingsNotifier(
+              () async => const AppSettings(mobileBottomBannerEnabled: true),
+            )),
+        subscriptionStateProvider.overrideWith(_FreeSubscription.new),
+      ],
+      child: MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: duoSize, padding: duoPadding),
+          child: AdWrapper(
+            child: Builder(
+              builder: (context) {
+                childPadding = MediaQuery.paddingOf(context);
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    childSize = constraints.biggest;
+                    return const SizedBox.expand();
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+
+    expect(childPadding, duoPadding);
+    expect(childSize, duoSize);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 }

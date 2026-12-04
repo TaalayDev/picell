@@ -318,19 +318,21 @@ class _EditorWorkspaceScreenState extends ConsumerState<EditorWorkspaceScreen> {
           },
           child: Scaffold(
             backgroundColor: Theme.of(context).colorScheme.surface,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  ProjectTabsBar(
-                    state: workspace,
-                    onProjectSelected: _activateProject,
-                    onProjectClosed: (projectId) => _closeProject(projectId),
-                    onProjectReordered: workspaceNotifier.reorderTabs,
-                    onOpenProject: _showProjectPicker,
-                    onShowProjects: _exitWorkspace,
-                    loadingProjectId: _loadingProjectId,
-                  ),
-                  Expanded(
+            body: Column(
+              children: [
+                ProjectTabsBar(
+                  state: workspace,
+                  onProjectSelected: _activateProject,
+                  onProjectClosed: (projectId) => _closeProject(projectId),
+                  onProjectReordered: workspaceNotifier.reorderTabs,
+                  onOpenProject: _showProjectPicker,
+                  onShowProjects: _exitWorkspace,
+                  loadingProjectId: _loadingProjectId,
+                ),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
                     child: activeIndex < 0
                         ? const SizedBox.shrink()
                         : IndexedStack(
@@ -372,8 +374,8 @@ class _EditorWorkspaceScreenState extends ConsumerState<EditorWorkspaceScreen> {
                             ],
                           ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ));

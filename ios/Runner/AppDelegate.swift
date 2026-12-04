@@ -1,6 +1,14 @@
 import Flutter
 import UIKit
 
+@objc(MainViewController)
+class MainViewController: FlutterViewController {
+  @available(iOS 27.1, *)
+  override var preferredVerticalBarBehavior: UIVerticalBarBehavior {
+    return .disabled
+  }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(

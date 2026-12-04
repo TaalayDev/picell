@@ -56,123 +56,125 @@ class ToolsBottomBar extends HookWidget {
       PixelTool.curve: (AppIcons.curved_connector, 'Curve'),
     };
 
-    return BottomAppBar(
-      height: showExtraTools.value ? 90 : 45,
-      child: IconButtonTheme(
-        data: IconButtonThemeData(
-          style: IconButton.styleFrom(
-            padding: const EdgeInsets.all(0),
-            iconSize: 18,
-          ),
-        ),
-        child: Column(
-          children: [
-            if (showExtraTools.value)
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    ...extraTools.entries.map((entry) {
-                    final tool = entry.key;
-                    final iconData = entry.value.$1;
-                    final label = entry.value.$2;
+    final bottomAppBarTheme = Theme.of(context).bottomAppBarTheme;
+    final barColor = bottomAppBarTheme.color ?? Theme.of(context).colorScheme.surface;
 
-                    return IconButton(
-                      icon: AppIcon(iconData),
-                      color: currentTool.value == tool ? Colors.blue : null,
-                      onPressed: () {
-                        currentTool.value = tool;
-                        showExtraTools.value = false; // Close the extra tools
-                      },
-                      tooltip: label,
-                    );
-                  }),
-                    IconButton(
-                      key: const ValueKey('tools-bottom-bar-gradient'),
-                      icon: const Icon(Icons.gradient),
-                      color: currentTool.value == PixelTool.gradient
-                          ? Colors.blue
-                          : null,
-                      onPressed: () {
-                        currentTool.value = PixelTool.gradient;
-                        showExtraTools.value = false;
-                      },
-                      tooltip: Strings.of(context).gradient,
-                    ),
-                  ],
-                ).animate().fadeIn(duration: const Duration(milliseconds: 200)),
+    return Material(
+      color: barColor,
+      elevation: bottomAppBarTheme.elevation ?? 3.0,
+      surfaceTintColor: bottomAppBarTheme.surfaceTintColor,
+      shadowColor: bottomAppBarTheme.shadowColor,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: showExtraTools.value ? 90 : 45,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  padding: const EdgeInsets.all(0),
+                  iconSize: 18,
+                ),
               ),
-            if (showExtraTools.value)
-              Divider(
-                  color: Colors.grey.withValues(alpha: 0.5), thickness: 0.1),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Column(
                 children: [
-                  IconButton(
-                    icon: const AppIcon(AppIcons.pencil),
-                    color: currentTool.value == PixelTool.pencil
-                        ? Colors.blue
-                        : null,
-                    onPressed: () async {
-                      currentTool.value = PixelTool.pencil;
-                    },
-                  ),
-                  IconButton(
-                    icon: const AppIcon(AppIcons.eraser),
-                    color: currentTool.value == PixelTool.eraser
-                        ? Colors.blue
-                        : null,
-                    onPressed: () {
-                      currentTool.value = PixelTool.eraser;
-                    },
-                  ),
-                  IconButton(
-                    icon: const AppIcon(AppIcons.fill),
-                    color: currentTool.value == PixelTool.fill
-                        ? Colors.blue
-                        : null,
-                    onPressed: () {
-                      currentTool.value = PixelTool.fill;
-                    },
-                  ),
-                  IconButton(
-                    icon: const AppIcon(AppIcons.lasso),
-                    color: currentTool.value == PixelTool.lasso
-                        ? Colors.blue
-                        : null,
-                    onPressed: () {
-                      currentTool.value = PixelTool.lasso;
-                    },
-                  ),
-                  IconButton(
-                    key: const ValueKey('tools-bottom-bar-layers'),
-                    icon: const AppIcon(AppIcons.layers),
-                    tooltip: Strings.of(context).layers,
-                    onPressed: () {
-                      MobileSidePanelBottomSheet.show(
-                        context,
-                        drawState: drawState,
-                        notifier: notifier,
-                        width: width,
-                        height: height,
-                        onLayerSelectionChanged: onLayerSelectionChanged,
-                      );
-                    },
-                  ),
-                  IconButton(
-                    color: extraTools.containsKey(currentTool.value)
-                        ? Colors.blue
-                        : null,
-                    onPressed: () async {
-                      showStyledToolBottomSheet(context, currentTool);
-                    },
-                    icon: const AppIcon(AppIcons.unfold),
+                  if (showExtraTools.value)
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          ...extraTools.entries.map((entry) {
+                            final tool = entry.key;
+                            final iconData = entry.value.$1;
+                            final label = entry.value.$2;
+
+                            return IconButton(
+                              icon: AppIcon(iconData),
+                              color: currentTool.value == tool ? Colors.blue : null,
+                              onPressed: () {
+                                currentTool.value = tool;
+                                showExtraTools.value = false; // Close the extra tools
+                              },
+                              tooltip: label,
+                            );
+                          }),
+                          IconButton(
+                            key: const ValueKey('tools-bottom-bar-gradient'),
+                            icon: const Icon(Icons.gradient),
+                            color: currentTool.value == PixelTool.gradient ? Colors.blue : null,
+                            onPressed: () {
+                              currentTool.value = PixelTool.gradient;
+                              showExtraTools.value = false;
+                            },
+                            tooltip: Strings.of(context).gradient,
+                          ),
+                        ],
+                      ).animate().fadeIn(duration: const Duration(milliseconds: 200)),
+                    ),
+                  if (showExtraTools.value)
+                    Divider(color: Colors.grey.withValues(alpha: 0.5), thickness: 0.1),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        IconButton(
+                          icon: const AppIcon(AppIcons.pencil),
+                          color: currentTool.value == PixelTool.pencil ? Colors.blue : null,
+                          onPressed: () async {
+                            currentTool.value = PixelTool.pencil;
+                          },
+                        ),
+                        IconButton(
+                          icon: const AppIcon(AppIcons.eraser),
+                          color: currentTool.value == PixelTool.eraser ? Colors.blue : null,
+                          onPressed: () {
+                            currentTool.value = PixelTool.eraser;
+                          },
+                        ),
+                        IconButton(
+                          icon: const AppIcon(AppIcons.fill),
+                          color: currentTool.value == PixelTool.fill ? Colors.blue : null,
+                          onPressed: () {
+                            currentTool.value = PixelTool.fill;
+                          },
+                        ),
+                        IconButton(
+                          icon: const AppIcon(AppIcons.lasso),
+                          color: currentTool.value == PixelTool.lasso ? Colors.blue : null,
+                          onPressed: () {
+                            currentTool.value = PixelTool.lasso;
+                          },
+                        ),
+                        IconButton(
+                          key: const ValueKey('tools-bottom-bar-layers'),
+                          icon: const AppIcon(AppIcons.layers),
+                          tooltip: Strings.of(context).layers,
+                          onPressed: () {
+                            MobileSidePanelBottomSheet.show(
+                              context,
+                              drawState: drawState,
+                              notifier: notifier,
+                              width: width,
+                              height: height,
+                              onLayerSelectionChanged: onLayerSelectionChanged,
+                            );
+                          },
+                        ),
+                        IconButton(
+                          color: extraTools.containsKey(currentTool.value) ? Colors.blue : null,
+                          onPressed: () async {
+                            showStyledToolBottomSheet(context, currentTool);
+                          },
+                          icon: const AppIcon(AppIcons.unfold),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

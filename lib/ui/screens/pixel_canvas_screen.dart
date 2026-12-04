@@ -398,6 +398,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     final clipboardNotifier = ref.read(pixelClipboardProvider.notifier);
 
     final size = MediaQuery.sizeOf(context);
+    final safePadding = MediaQuery.paddingOf(context);
     final screenSize = ScreenSize.forWidth(size.width) ?? ScreenSize.xs;
 
     // Shared clipboard handlers — used by both the toolbar buttons and the
@@ -581,11 +582,10 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
       onToggleOnionSkin: () => showPrevFrames.value = !showPrevFrames.value,
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        body: SafeArea(
-          child: AnimatedBackground(
-            enableAnimation: false,
-            child: Column(
-              children: [
+        body: AnimatedBackground(
+          enableAnimation: false,
+          child: Column(
+            children: [
                 ToolBar(
                   project: project,
                   currentTool: currentTool,
@@ -787,8 +787,8 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                                     ),
                                     if (MediaQuery.sizeOf(context).width < 1000) ...[
                                       Positioned(
-                                        left: 16,
-                                        right: 16,
+                                        left: 16 + safePadding.left,
+                                        right: 16 + safePadding.right,
                                         top: 16,
                                         child: _ToolElements(
                                           currentTool: currentTool,
@@ -800,7 +800,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                                       ),
                                       if (screenSize.isMobile)
                                         Positioned(
-                                          right: 26,
+                                          right: 26 + safePadding.right,
                                           bottom: 26,
                                           child: currentTool.value == PixelTool.pen
                                               ? PenPathActions(
@@ -881,6 +881,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                 AnimationTimeline(
                   width: width,
                   height: height,
+                  respectBottomSafeArea: MediaQuery.sizeOf(context).width > 1050,
                   // itemsHeight: 80,
                   onSelectFrame: notifier.selectFrame,
                   selectedFrameIds: editorSelection.resolveFrames(state),
@@ -971,7 +972,6 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
               ],
             ),
           ),
-        ),
       ),
     );
   }
