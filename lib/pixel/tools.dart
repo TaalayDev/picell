@@ -105,6 +105,8 @@ enum PixelModifier {
 
 enum MirrorAxis { horizontal, vertical, both }
 
+enum BrushShape { square, circle, diamond }
+
 abstract class Modifier {
   final PixelModifier type;
 
@@ -194,6 +196,8 @@ class PixelDrawDetails {
   final Layer currentLayer;
   final Color color;
   final int strokeWidth;
+  final BrushShape brushShape;
+  final bool pixelPerfect;
   final Modifier? modifier;
   final Function(List<PixelPoint<int>>) onPixelsUpdated;
 
@@ -212,6 +216,8 @@ class PixelDrawDetails {
     required this.currentLayer,
     required this.color,
     this.strokeWidth = 1,
+    this.brushShape = BrushShape.square,
+    this.pixelPerfect = false,
     required this.modifier,
     required this.onPixelsUpdated,
   });
@@ -240,6 +246,8 @@ class PixelDrawDetails {
     Layer? currentLayer,
     Color? color,
     int? strokeWidth,
+    BrushShape? brushShape,
+    bool? pixelPerfect,
     Modifier? Function()? modifier,
     Function(List<PixelPoint<int>>)? onPixelsUpdated,
   }) {
@@ -251,6 +259,8 @@ class PixelDrawDetails {
       currentLayer: currentLayer ?? this.currentLayer,
       color: color ?? this.color,
       strokeWidth: strokeWidth ?? this.strokeWidth,
+      brushShape: brushShape ?? this.brushShape,
+      pixelPerfect: pixelPerfect ?? this.pixelPerfect,
       modifier: modifier != null ? modifier() : this.modifier,
       onPixelsUpdated: onPixelsUpdated ?? this.onPixelsUpdated,
     );

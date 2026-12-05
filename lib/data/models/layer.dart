@@ -6,6 +6,30 @@ import 'package:flutter/foundation.dart';
 
 import '../../pixel/effects/effects.dart';
 
+/// Compositing blend mode for a [Layer].
+enum LayerBlendMode {
+  normal('Normal', BlendMode.srcOver),
+  multiply('Multiply', BlendMode.multiply),
+  screen('Screen', BlendMode.screen),
+  overlay('Overlay', BlendMode.overlay),
+  add('Add', BlendMode.plus),
+  darken('Darken', BlendMode.darken),
+  lighten('Lighten', BlendMode.lighten);
+
+  const LayerBlendMode(this.label, this.uiBlendMode);
+
+  final String label;
+  final BlendMode uiBlendMode;
+
+  static LayerBlendMode fromName(String? name) {
+    if (name == null) return LayerBlendMode.normal;
+    for (final mode in values) {
+      if (mode.name == name) return mode;
+    }
+    return LayerBlendMode.normal;
+  }
+}
+
 class Layer with EquatableMixin {
   final int layerId;
   final String id;
@@ -14,6 +38,9 @@ class Layer with EquatableMixin {
   final List<Effect> effects;
   final bool isVisible;
   final bool isLocked;
+  final bool alphaLock;
+  final bool clippingMask;
+  final LayerBlendMode blendMode;
   final double opacity;
   final int order;
   final Offset? anchorPoint;
@@ -32,6 +59,9 @@ class Layer with EquatableMixin {
     this.effects = const [],
     this.isVisible = true,
     this.isLocked = false,
+    this.alphaLock = false,
+    this.clippingMask = false,
+    this.blendMode = LayerBlendMode.normal,
     this.opacity = 1.0,
     this.order = 0,
     this.anchorPoint,
@@ -46,6 +76,9 @@ class Layer with EquatableMixin {
     List<Effect>? effects,
     bool? isVisible,
     bool? isLocked,
+    bool? alphaLock,
+    bool? clippingMask,
+    LayerBlendMode? blendMode,
     double? opacity,
     int? order,
     Offset? Function()? anchorPoint,
@@ -59,6 +92,9 @@ class Layer with EquatableMixin {
       effects: effects ?? this.effects,
       isVisible: isVisible ?? this.isVisible,
       isLocked: isLocked ?? this.isLocked,
+      alphaLock: alphaLock ?? this.alphaLock,
+      clippingMask: clippingMask ?? this.clippingMask,
+      blendMode: blendMode ?? this.blendMode,
       opacity: opacity ?? this.opacity,
       order: order ?? this.order,
       anchorPoint: anchorPoint != null ? anchorPoint() : this.anchorPoint,
@@ -133,6 +169,9 @@ class Layer with EquatableMixin {
           .toList(),
       'isVisible': isVisible,
       'isLocked': isLocked,
+      if (alphaLock) 'alphaLock': true,
+      if (clippingMask) 'clippingMask': true,
+      if (blendMode != LayerBlendMode.normal) 'blendMode': blendMode.name,
       'opacity': opacity,
       'order': order,
       if (anchorPoint != null)
@@ -163,6 +202,9 @@ class Layer with EquatableMixin {
           .toList(),
       'isVisible': isVisible,
       'isLocked': isLocked,
+      if (alphaLock) 'alphaLock': true,
+      if (clippingMask) 'clippingMask': true,
+      if (blendMode != LayerBlendMode.normal) 'blendMode': blendMode.name,
       'opacity': opacity,
       'order': order,
       if (anchorPoint != null)
@@ -203,6 +245,9 @@ class Layer with EquatableMixin {
       effects: effectsList,
       isVisible: json['isVisible'] as bool,
       isLocked: json['isLocked'] as bool,
+      alphaLock: json['alphaLock'] as bool? ?? false,
+      clippingMask: json['clippingMask'] as bool? ?? false,
+      blendMode: LayerBlendMode.fromName(json['blendMode'] as String?),
       opacity: (json['opacity'] as num).toDouble(),
       order: json['order'] as int? ?? 0,
       anchorPoint: json['anchorPoint'] != null
@@ -216,6 +261,20 @@ class Layer with EquatableMixin {
   }
 
   @override
-  List<Object?> get props =>
-      [id, layerId, name, pixels, isVisible, isLocked, opacity, order, effects, anchorPoint, stableKey];
+  List<Object?> get props => [
+        id,
+        layerId,
+        name,
+        pixels,
+        isVisible,
+        isLocked,
+        alphaLock,
+        clippingMask,
+        blendMode,
+        opacity,
+        order,
+        effects,
+        anchorPoint,
+        stableKey,
+      ];
 }

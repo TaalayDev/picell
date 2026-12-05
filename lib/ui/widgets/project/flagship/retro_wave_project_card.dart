@@ -234,7 +234,7 @@ class _CardContent extends StatelessWidget {
             const SizedBox(height: 10),
 
             // ── Info chips ──────────────────────────────────────────────────
-            Row(
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
               children: [
                 _TerminalChip(
                   label: '${project.width}x${project.height}',
@@ -246,7 +246,7 @@ class _CardContent extends StatelessWidget {
                   icon: Feather.clock,
                 ),
               ],
-            ),
+            )),
 
             const SizedBox(height: 4),
           ],

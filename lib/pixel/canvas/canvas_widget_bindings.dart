@@ -5,6 +5,7 @@ import '../../data/models/layer.dart';
 import '../../data/models/selection_region.dart';
 import '../../data/models/selection_state.dart';
 import '../../pixel/tools.dart';
+import '../../providers/editor_settings_provider.dart';
 import '../../pixel/tools/glowing_modifier.dart';
 import '../../pixel/tools/mirror_modifier.dart';
 import '../../pixel/tools/outline_modifier.dart';
@@ -51,9 +52,17 @@ class PixelCanvasWidgetBindings {
     required int sprayIntensity,
     required PixelModifier modifier,
     required MirrorAxis mirrorAxis,
+    double mirrorAxisOffset = 0.5,
     required SelectionState? selectionState,
     required Animation<double> selectionAnimation,
     SelectionMode selectionMode = SelectionMode.replace,
+    BrushShape brushShape = BrushShape.square,
+    bool pixelPerfect = false,
+    bool showBrushOutline = true,
+    int tileGridSize = 0,
+    bool useCustomCursors = true,
+    RightClickAction rightClickAction = RightClickAction.eyedropper,
+    Color secondaryColor = const Color(0xFFFFFFFF),
     Function(SelectionRegion?)? onSelectionChanged,
     Function(Offset)? onMoveSelection,
     Function(SelectionRegion, SelectionRegion, Rect, Offset?)? onSelectionResize,
@@ -73,7 +82,7 @@ class PixelCanvasWidgetBindings {
       currentColor: currentColor,
       brushSize: brushSize,
       sprayIntensity: sprayIntensity,
-      modifier: _resolveModifier(modifier, mirrorAxis),
+      modifier: _resolveModifier(modifier, mirrorAxis, axisOffset: mirrorAxisOffset),
       selectionState: selectionState,
       selectionMode: selectionMode,
       onSelectionChanged: onSelectionChanged,
@@ -87,7 +96,13 @@ class PixelCanvasWidgetBindings {
       showSelectionMoveHandle: !isSelectionTool,
       showSelectionTransformHandles: isSelectionTool,
       showSelectionAnchorHandle: isSelectionTool,
-      cursor: _resolveCursor(currentTool),
+      cursor: _resolveCursor(currentTool, useCustomCursors: useCustomCursors),
+      brushShape: brushShape,
+      pixelPerfect: pixelPerfect,
+      showBrushOutline: showBrushOutline,
+      tileGridSize: tileGridSize,
+      rightClickAction: rightClickAction,
+      secondaryColor: secondaryColor,
       selectionAnchorPoint: selectionState?.anchorPoint,
       selectionAnimation: selectionAnimation,
     );
@@ -100,10 +115,14 @@ class PixelCanvasWidgetBindings {
         tool == PixelTool.smartSelect;
   }
 
-  static Modifier? _resolveModifier(PixelModifier modifier, MirrorAxis mirrorAxis) {
+  static Modifier? _resolveModifier(
+    PixelModifier modifier,
+    MirrorAxis mirrorAxis, {
+    double axisOffset = 0.5,
+  }) {
     switch (modifier) {
       case PixelModifier.mirror:
-        return MirrorModifier(mirrorAxis);
+        return MirrorModifier(mirrorAxis, axisOffset: axisOffset);
       case PixelModifier.radial:
         return const RadialModifier();
       case PixelModifier.outline:
@@ -117,7 +136,8 @@ class PixelCanvasWidgetBindings {
     }
   }
 
-  static MouseCursor _resolveCursor(PixelTool tool) {
+  static MouseCursor _resolveCursor(PixelTool tool, {bool useCustomCursors = true}) {
+    if (!useCustomCursors) return tool.cursor;
     return CursorManager.instance.getCursor(tool) ?? tool.cursor;
   }
 }

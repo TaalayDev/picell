@@ -122,6 +122,56 @@ class PvTokens extends ThemeExtension<PvTokens> {
     );
   }
 
+  // ── Tonal accent ──────────────────────────────────────────────────────────
+  /// Fill of tonal buttons, active tab pills, chips and badges.
+  Color get accentMuted => primary.withValues(alpha: isDark ? 0.16 : 0.10);
+
+  /// Text and icons on [accentMuted]: the accent, moved toward the text color
+  /// only as far as needed to reach 4.5 : 1 over [surface].
+  Color get accentText {
+    final fill = Color.alphaBlend(accentMuted, surface);
+    // Themes whose own text color is too soft end on pure white or black.
+    final extreme = _contrast(Colors.white, fill) > _contrast(Colors.black, fill) ? Colors.white : Colors.black;
+    for (final target in [textPrimary, extreme]) {
+      for (var t = 0.0; t <= 1.0; t += 0.1) {
+        final c = Color.lerp(primary, target, t)!;
+        if (_contrast(c, fill) >= 4.5) return c;
+      }
+    }
+    return extreme;
+  }
+
+  /// Secondary text that stays readable on both [surface] and [surfaceHigh]:
+  /// [textSecondary], moved toward [textPrimary] only as far as needed to reach
+  /// 4.5 : 1 on the weaker of the two. Use it for labels, values and icons in
+  /// editor chrome.
+  Color get textMuted {
+    final extreme = _contrast(Colors.white, surfaceHigh) > _contrast(Colors.black, surfaceHigh) ? Colors.white : Colors.black;
+    bool readable(Color c) => _contrast(c, surface) >= 4.5 && _contrast(c, surfaceHigh) >= 4.5;
+    for (final target in [textPrimary, extreme]) {
+      for (var t = 0.0; t <= 1.0; t += 0.1) {
+        final c = Color.lerp(textSecondary, target, t)!;
+        if (readable(c)) return c;
+      }
+    }
+    return extreme;
+  }
+
+  /// Icons and text on a filled [primary] (e.g. the Apply button): [ink] when
+  /// it reaches 4.5 : 1, else whichever of white and black reads better.
+  Color get onPrimary {
+    if (_contrast(ink, primary) >= 4.5) return ink;
+    return _contrast(Colors.white, primary) > _contrast(Colors.black, primary) ? Colors.white : Colors.black;
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
+  }
+
+  /// Desktop row hover and the active navigation row.
+  Color get hover => textPrimary.withValues(alpha: 0.06);
+
   // ── Type ──────────────────────────────────────────────────────────────────
   /// Pixel display face for logos and hero headings. Use sparingly.
   TextStyle pixelTitle({double size = 16, Color? color}) => useDesignFonts
@@ -145,6 +195,19 @@ class PvTokens extends ThemeExtension<PvTokens> {
   TextStyle mono({double size = 12, Color? color, FontWeight weight = FontWeight.w500}) => useDesignFonts
       ? GoogleFonts.jetBrainsMono(fontSize: size, fontWeight: weight, color: color ?? textPrimary)
       : TextStyle(fontSize: size, fontWeight: weight, color: color ?? textPrimary, fontFamily: 'monospace');
+
+  /// Pixel accent of the home screen: wordmark, eyebrows, dimensions and
+  /// counts. Never below 12, never for titles, paragraphs or inputs.
+  TextStyle pixelAccent({double size = 12, Color? color}) {
+    final base = TextStyle(
+      fontSize: size,
+      fontWeight: FontWeight.w500,
+      letterSpacing: size * 0.02,
+      color: color ?? textPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return useDesignFonts ? GoogleFonts.pixelifySans(textStyle: base) : base;
+  }
 
   @override
   PvTokens copyWith({LinearGradient? gradient}) => PvTokens(

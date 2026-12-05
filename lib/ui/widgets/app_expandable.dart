@@ -42,8 +42,10 @@ class _AppExpandableState extends State<AppExpandable>
   void prepareAnimations() {
     expandController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: widget.duration ?? const Duration(milliseconds: 500),
     );
+    // Already open on first build: show it at full size, don't grow into it.
+    if (widget.expand) expandController.value = 1;
     animation = CurvedAnimation(
       parent: expandController,
       curve: Curves.fastOutSlowIn,

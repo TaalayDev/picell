@@ -12,6 +12,7 @@ import 'canvas_input_adapter.dart';
 import 'canvas_render_pipeline.dart';
 import 'canvas_repaint_binding.dart';
 import 'canvas_runtime_config.dart';
+import '../../providers/editor_settings_provider.dart';
 import 'canvas_surface_image_resolver.dart';
 import 'canvas_surface_paint_delegate.dart';
 import 'layer_cache_manager.dart';
@@ -31,6 +32,8 @@ class PixelCanvasRenderLayer extends LeafRenderObjectWidget {
     this.backgroundOpacity = 0.3,
     this.backgroundScale = 1.0,
     this.backgroundOffset = Offset.zero,
+    this.checkerboardStyle = CheckerboardStyle.solid,
+    this.checkerboardSize = 8,
     this.eventStream,
   });
 
@@ -45,6 +48,8 @@ class PixelCanvasRenderLayer extends LeafRenderObjectWidget {
   final double backgroundOpacity;
   final double backgroundScale;
   final Offset backgroundOffset;
+  final CheckerboardStyle checkerboardStyle;
+  final int checkerboardSize;
   final Stream<canvas_events.PixelDrawEvent>? eventStream;
 
   @override
@@ -61,6 +66,8 @@ class PixelCanvasRenderLayer extends LeafRenderObjectWidget {
       backgroundOpacity: backgroundOpacity,
       backgroundScale: backgroundScale,
       backgroundOffset: backgroundOffset,
+      checkerboardStyle: checkerboardStyle,
+      checkerboardSize: checkerboardSize,
       eventStream: eventStream,
     );
   }
@@ -79,6 +86,8 @@ class PixelCanvasRenderLayer extends LeafRenderObjectWidget {
       ..backgroundOpacity = backgroundOpacity
       ..backgroundScale = backgroundScale
       ..backgroundOffset = backgroundOffset
+      ..checkerboardStyle = checkerboardStyle
+      ..checkerboardSize = checkerboardSize
       ..eventStream = eventStream;
   }
 }
@@ -96,6 +105,8 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
     required double backgroundOpacity,
     required double backgroundScale,
     required Offset backgroundOffset,
+    CheckerboardStyle checkerboardStyle = CheckerboardStyle.solid,
+    int checkerboardSize = 8,
     Stream<canvas_events.PixelDrawEvent>? eventStream,
   })  : _controller = controller,
         _cacheManager = cacheManager,
@@ -107,7 +118,9 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
         _imageResolver = imageResolver,
         _backgroundOpacity = backgroundOpacity,
         _backgroundScale = backgroundScale,
-        _backgroundOffset = backgroundOffset {
+        _backgroundOffset = backgroundOffset,
+        _checkerboardStyle = checkerboardStyle,
+        _checkerboardSize = checkerboardSize {
     _inputAdapter = _createInputAdapter();
     _eventDispatcher = PixelCanvasEventDispatcher(
       inputAdapter: _inputAdapter,
@@ -122,6 +135,8 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
       backgroundOpacity: _backgroundOpacity,
       backgroundScale: _backgroundScale,
       backgroundOffset: _backgroundOffset,
+      checkerboardStyle: _checkerboardStyle,
+      checkerboardSize: _checkerboardSize,
     );
     _repaintBinding = PixelCanvasRepaintBinding(
       controller: _controller,
@@ -248,6 +263,24 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
     if (_backgroundOffset == value) return;
     _backgroundOffset = value;
     _surfaceDelegate.update(backgroundOffset: value);
+    markNeedsPaint();
+  }
+
+  CheckerboardStyle _checkerboardStyle;
+  CheckerboardStyle get checkerboardStyle => _checkerboardStyle;
+  set checkerboardStyle(CheckerboardStyle value) {
+    if (_checkerboardStyle == value) return;
+    _checkerboardStyle = value;
+    _surfaceDelegate.update(checkerboardStyle: value);
+    markNeedsPaint();
+  }
+
+  int _checkerboardSize;
+  int get checkerboardSize => _checkerboardSize;
+  set checkerboardSize(int value) {
+    if (_checkerboardSize == value) return;
+    _checkerboardSize = value;
+    _surfaceDelegate.update(checkerboardSize: value);
     markNeedsPaint();
   }
 

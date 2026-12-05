@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Mist cloud centered around hotspot (6,6) -->
+  <circle cx="6" cy="6" r="1.4" fill="#8E80FF" stroke="#FFFFFF" stroke-width="1.3"/>
+  <circle cx="2.8" cy="3.8" r="1.1" fill="#181B24" stroke="#FFFFFF" stroke-width="1.1"/>
+  <circle cx="2.5" cy="7.8" r="1.1" fill="#181B24" stroke="#FFFFFF" stroke-width="1.1"/>
+  <circle cx="7.4" cy="2.6" r="1.1" fill="#181B24" stroke="#FFFFFF" stroke-width="1.1"/>
+  <circle cx="9.6" cy="5.6" r="1.1" fill="#181B24" stroke="#FFFFFF" stroke-width="1.1"/>
+  <circle cx="5.8" cy="9.6" r="1" fill="#181B24" stroke="#FFFFFF" stroke-width="1.1"/>
+  <!-- Can outer white halo -->
+  <rect x="12" y="10.8" width="8.5" height="10.4" rx="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.4"/>
+  <rect x="14.2" y="7.6" width="4" height="3.2" rx="0.8" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.2"/>
+  <!-- Nozzle & shoulder -->
+  <rect x="14.4" y="7.8" width="3.7" height="3" rx="0.7" fill="#ECEEF4" stroke="#181B24" stroke-width="1.2"/>
+  <circle cx="15.3" cy="9.1" r="0.6" fill="#181B24"/>
+  <!-- Can body -->
+  <rect x="12.2" y="11" width="8.1" height="10" rx="1.8" fill="#2A2F3D" stroke="#181B24" stroke-width="1.3"/>
+  <!-- Vivid studio label band -->
+  <rect x="12.9" y="13.8" width="6.7" height="4.4" rx="0.6" fill="#8E80FF"/>
+  <path d="M14.2 15.4H18.3M14.2 16.9H17.1" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round"/>
+</svg>

@@ -8728,6 +8728,318 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'{plan} trial ends today'**
   String trialBannerEndsToday(String plan);
+
+  /// No description provided for @homeStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get homeStudio;
+
+  /// No description provided for @homeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get homeNew;
+
+  /// No description provided for @homeDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get homeDuplicate;
+
+  /// No description provided for @homeCopyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String homeCopyName(String name);
+
+  /// No description provided for @homeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinue;
+
+  /// No description provided for @homeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get homeLibrary;
+
+  /// No description provided for @homeCloudSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud synced'**
+  String get homeCloudSynced;
+
+  /// No description provided for @homeOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get homeOnDevice;
+
+  /// No description provided for @homeSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get homeSortName;
+
+  /// No description provided for @homeSortSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas size'**
+  String get homeSortSize;
+
+  /// No description provided for @homeFilterSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter and sort'**
+  String get homeFilterSort;
+
+  /// No description provided for @homeToClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to claim'**
+  String homeToClaim(int count);
+
+  /// No description provided for @homeTileset.
+  ///
+  /// In en, this message translates to:
+  /// **'Tileset'**
+  String get homeTileset;
+
+  /// No description provided for @homePresetTileset.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedural tiles'**
+  String get homePresetTileset;
+
+  /// No description provided for @homePresetIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons and items'**
+  String get homePresetIcons;
+
+  /// No description provided for @homePresetCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters'**
+  String get homePresetCharacters;
+
+  /// No description provided for @homePresetDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed sprites'**
+  String get homePresetDetailed;
+
+  /// No description provided for @homePresetScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Large scenes'**
+  String get homePresetScenes;
+
+  /// No description provided for @homeCustomSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom size…'**
+  String get homeCustomSize;
+
+  /// No description provided for @homeImportFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Image, .aseprite or .pxv'**
+  String get homeImportFormats;
+
+  /// No description provided for @homeFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first sprite starts here'**
+  String get homeFirstTitle;
+
+  /// No description provided for @homeFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a canvas size to begin, or bring in something you have already drawn.'**
+  String get homeFirstBody;
+
+  /// No description provided for @homeStartCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a canvas'**
+  String get homeStartCanvas;
+
+  /// No description provided for @homeRigExampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Bone Rig example'**
+  String get homeRigExampleTitle;
+
+  /// No description provided for @homeRigExampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See a rigged sprite in motion'**
+  String get homeRigExampleBody;
+
+  /// No description provided for @homeQuickCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick create'**
+  String get homeQuickCreate;
+
+  /// No description provided for @homeDropFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop images, .aseprite or .pxv files'**
+  String get homeDropFiles;
+
+  /// No description provided for @homeSearchCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Search community'**
+  String get homeSearchCommunity;
+
+  /// No description provided for @homeFeaturedPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured pick'**
+  String get homeFeaturedPick;
+
+  /// No description provided for @homeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get homeRefresh;
+
+  /// No description provided for @homeAllProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get homeAllProjects;
+
+  /// No description provided for @homeChallengesAndQuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges and quests'**
+  String get homeChallengesAndQuests;
+
+  /// No description provided for @editorBackToProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to projects'**
+  String get editorBackToProjects;
+
+  /// No description provided for @editorMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get editorMore;
+
+  /// No description provided for @editorUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get editorUnsavedChanges;
+
+  /// No description provided for @editorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get editorSaved;
+
+  /// No description provided for @editorSwitchProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch project'**
+  String get editorSwitchProject;
+
+  /// No description provided for @editorTextureFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Texture fill'**
+  String get editorTextureFill;
+
+  /// No description provided for @editorTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get editorTimeline;
+
+  /// No description provided for @editorShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes'**
+  String get editorShapes;
+
+  /// No description provided for @editorSwapColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap colors'**
+  String get editorSwapColors;
+
+  /// No description provided for @editorSymmetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetry'**
+  String get editorSymmetry;
+
+  /// No description provided for @editorIntensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity'**
+  String get editorIntensity;
+
+  /// No description provided for @editorOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get editorOutline;
+
+  /// No description provided for @editorPenPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen path'**
+  String get editorPenPath;
+
+  /// No description provided for @editorLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get editorLock;
+
+  /// No description provided for @editorColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get editorColor;
+
+  /// No description provided for @editorBoneRig.
+  ///
+  /// In en, this message translates to:
+  /// **'Bone rig'**
+  String get editorBoneRig;
+
+  /// No description provided for @editorTrialBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get editorTrialBadge;
+
+  /// No description provided for @editorProBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get editorProBadge;
+
+  /// No description provided for @editorFocusMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus mode'**
+  String get editorFocusMode;
+
+  /// No description provided for @editorExitFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit focus mode'**
+  String get editorExitFocus;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -316,7 +316,7 @@ class _CosmicChip extends StatelessWidget {
         color: _cyan.withValues(alpha: 0.10),
         border: Border.all(color: _cyan.withValues(alpha: 0.25)),
       ),
-      child: Row(
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 11, color: _cyan.withValues(alpha: 0.95)),
@@ -331,7 +331,7 @@ class _CosmicChip extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

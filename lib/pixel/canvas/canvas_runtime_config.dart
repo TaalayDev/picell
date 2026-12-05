@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/layer.dart';
 import '../../data/models/selection_region.dart';
 import '../../data/models/selection_state.dart';
+import '../../providers/editor_settings_provider.dart';
 import '../tools.dart';
 
 class PixelCanvasRuntimeConfig {
@@ -21,6 +22,12 @@ class PixelCanvasRuntimeConfig {
     required this.showSelectionAnchorHandle,
     this.selectionMode = SelectionMode.replace,
     this.cursor = MouseCursor.defer,
+    this.brushShape = BrushShape.square,
+    this.pixelPerfect = false,
+    this.showBrushOutline = true,
+    this.tileGridSize = 0,
+    this.rightClickAction = RightClickAction.eyedropper,
+    this.secondaryColor = const Color(0xFFFFFFFF),
     this.selectionAnchorPoint,
     this.selectionAnimation,
     this.onSelectionChanged,
@@ -50,6 +57,12 @@ class PixelCanvasRuntimeConfig {
   /// Alt held at pointer-down override this per gesture.
   final SelectionMode selectionMode;
   final MouseCursor cursor;
+  final BrushShape brushShape;
+  final bool pixelPerfect;
+  final bool showBrushOutline;
+  final int tileGridSize;
+  final RightClickAction rightClickAction;
+  final Color secondaryColor;
   final Offset? selectionAnchorPoint;
   final Animation<double>? selectionAnimation;
   final Function(SelectionRegion?)? onSelectionChanged;

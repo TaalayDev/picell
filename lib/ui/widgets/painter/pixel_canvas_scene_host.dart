@@ -183,15 +183,25 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
       brushSize: widget.brushSize,
       sprayIntensity: widget.sprayIntensity,
       mirrorAxis: widget.mirrorAxis,
+      mirrorAxisOffset: widget.editorSettings.mirrorAxisOffset,
       selectionState: widget.state.selectionState,
       selectionAnimation: _selectionAnimationController,
       selectionMode: widget.selectionMode,
+      brushShape: widget.editorSettings.brushShape,
+      pixelPerfect: widget.editorSettings.pixelPerfect,
+      showBrushOutline: widget.editorSettings.showBrushOutline,
+      tileGridSize: widget.editorSettings.tileGridSize,
+      useCustomCursors: widget.editorSettings.useCustomCursors,
+      rightClickAction: widget.editorSettings.rightClickAction,
+      secondaryColor: widget.editorSettings.secondaryColor,
       gridWidth: sceneConfig.gridWidth,
       gridHeight: sceneConfig.gridHeight,
       imageResolver: _surfaceRuntime.imageResolver,
       backgroundOpacity: backgroundImage.opacity,
       backgroundScale: backgroundImage.scale,
       backgroundOffset: backgroundImage.offset,
+      checkerboardStyle: widget.editorSettings.checkerboardStyle,
+      checkerboardSize: widget.editorSettings.checkerboardSize,
       eventStream: widget.eventStream,
       onSelectionChanged: sceneConfig.callbacks.onSelectionChanged,
       onMoveSelection: sceneConfig.callbacks.onMoveSelection,
@@ -298,26 +308,65 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
       ),
       inputMode: inputMode,
       twoFingerUndoEnabled: widget.editorSettings.twoFingerUndoEnabled,
-      gridWidth: widget.editorSettings.showGrid
+      gridWidth: widget.editorSettings.showGrid &&
+              widget.viewportController.scale >=
+                  widget.editorSettings.pixelGridMinZoom
           ? (widget.project.width < 64 ? widget.project.width : 64)
           : 0,
-      gridHeight: widget.editorSettings.showGrid
+      gridHeight: widget.editorSettings.showGrid &&
+              widget.viewportController.scale >=
+                  widget.editorSettings.pixelGridMinZoom
           ? (widget.project.height < 64 ? widget.project.height : 64)
           : 0,
       onionSkinFrames: widget.showPrevFrames
-          ? List<PixelCanvasOnionSkinFrame>.generate(
-              widget.state.currentFrameIndex,
-              (index) => PixelCanvasOnionSkinFrame(
-                frameId: widget.state.frames[index].id,
-                width: widget.project.width,
-                height: widget.project.height,
-                layers: widget.state.frames[index].layers,
-                opacity: _calculateOnionSkinOpacity(index,
-                    widget.state.currentFrameIndex, widget.onionSkinOpacity),
-              ),
-            )
+          ? _buildOnionSkinFrames()
           : const <PixelCanvasOnionSkinFrame>[],
     );
+  }
+
+  List<PixelCanvasOnionSkinFrame> _buildOnionSkinFrames() {
+    final frames = widget.state.currentFrames;
+    final currentIdx = widget.state.currentFrameIndex;
+    if (frames.length <= 1 || currentIdx < 0 || currentIdx >= frames.length) {
+      return const <PixelCanvasOnionSkinFrame>[];
+    }
+
+    final prevCount = widget.editorSettings.onionSkinPrevCount;
+    final nextCount = widget.editorSettings.onionSkinNextCount;
+    final tintEnabled = widget.editorSettings.onionSkinTintEnabled;
+    final prevTint = tintEnabled ? Colors.redAccent : null;
+    final nextTint = tintEnabled ? Colors.lightBlueAccent : null;
+    final result = <PixelCanvasOnionSkinFrame>[];
+
+    for (var offset = prevCount; offset >= 1; offset--) {
+      final idx = currentIdx - offset;
+      if (idx < 0) continue;
+      final falloff = (widget.onionSkinOpacity / offset).clamp(0.08, 0.7);
+      result.add(PixelCanvasOnionSkinFrame(
+        frameId: frames[idx].id,
+        width: widget.project.width,
+        height: widget.project.height,
+        layers: frames[idx].layers,
+        opacity: falloff,
+        tint: prevTint,
+      ));
+    }
+
+    for (var offset = 1; offset <= nextCount; offset++) {
+      final idx = currentIdx + offset;
+      if (idx >= frames.length) break;
+      final falloff = (widget.onionSkinOpacity / offset).clamp(0.08, 0.7);
+      result.add(PixelCanvasOnionSkinFrame(
+        frameId: frames[idx].id,
+        width: widget.project.width,
+        height: widget.project.height,
+        layers: frames[idx].layers,
+        opacity: falloff,
+        tint: nextTint,
+      ));
+    }
+
+    return result;
   }
 
   double _calculateOnionSkinOpacity(

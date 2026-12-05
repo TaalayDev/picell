@@ -7,6 +7,7 @@ import '../../data.dart';
 import '../../data/models/selection_region.dart';
 import '../pixel_point.dart';
 import '../tools.dart';
+import '../tools/mirror_modifier.dart';
 import 'canvas_controller.dart';
 import 'canvas_quad_vertices_buffer.dart';
 import 'canvas_runtime_config.dart';
@@ -128,6 +129,8 @@ class PixelCanvasPaintDelegate {
     // _drawGrid(canvas, size, pixelWidth, pixelHeight);
 
     _drawLayers(canvas, size, pixelWidth, pixelHeight);
+    _drawTileGrid(canvas, size, pixelWidth, pixelHeight);
+    _drawSymmetryGuide(canvas, size);
 
     // _drawSelectionRect(canvas, pixelWidth, pixelHeight);
     _drawGradientGuide(canvas, pixelWidth, pixelHeight);
@@ -157,7 +160,9 @@ class PixelCanvasPaintDelegate {
       final bool needsSaveLayer =
           _needsLayerSaveLayer(layerIndex: i, layer: layer);
       if (needsSaveLayer) {
-        _layerSavePaint.color = Colors.white.withValues(alpha: layer.opacity);
+        _layerSavePaint
+          ..color = Colors.white.withValues(alpha: layer.opacity)
+          ..blendMode = layer.blendMode.uiBlendMode;
         canvas.saveLayer(canvasRect, _layerSavePaint);
       }
 
@@ -183,14 +188,43 @@ class PixelCanvasPaintDelegate {
         _drawPreviewPixels(canvas, size, pixelWidth, pixelHeight);
       }
 
+      // Clipping mask: restrict this layer's alpha to the nearest non-clipped
+      // visible base layer beneath it.
+      if (layer.clippingMask) {
+        final baseLayer = _findClippingBaseLayer(i);
+        if (baseLayer != null) {
+          final maskPaint = Paint()..blendMode = BlendMode.dstIn;
+          canvas.saveLayer(canvasRect, maskPaint);
+          final baseImage = cacheManager.getLayerImage(baseLayer.layerId);
+          if (baseImage != null) {
+            _drawCachedLayer(canvas, baseImage, canvasRect);
+          } else {
+            _drawLayerPixels(canvas, baseLayer, pixelWidth, pixelHeight);
+          }
+          canvas.restore();
+        }
+      }
+
       if (needsSaveLayer) {
         canvas.restore();
       }
     }
   }
 
+  Layer? _findClippingBaseLayer(int index) {
+    for (int j = index - 1; j >= 0; j--) {
+      final candidate = controller.layers[j];
+      if (!candidate.clippingMask) {
+        return candidate.isVisible && candidate.opacity > 0 ? candidate : null;
+      }
+    }
+    return null;
+  }
+
   bool _needsLayerSaveLayer({required int layerIndex, required Layer layer}) {
-    if (layer.opacity < 1.0) {
+    if (layer.opacity < 1.0 ||
+        layer.blendMode != LayerBlendMode.normal ||
+        layer.clippingMask) {
       return true;
     }
 
@@ -337,34 +371,104 @@ class PixelCanvasPaintDelegate {
     quadVerticesBuffer.reset();
   }
 
+  void _drawTileGrid(
+      Canvas canvas, Size size, double pixelWidth, double pixelHeight) {
+    final step = _config.tileGridSize;
+    if (step <= 0 || step >= width && step >= height) return;
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0 / controller.zoomLevel
+      ..color = Colors.black.withValues(alpha: 0.28);
+
+    for (var x = step; x < width; x += step) {
+      final dx = x * pixelWidth;
+      canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), paint);
+    }
+    for (var y = step; y < height; y += step) {
+      final dy = y * pixelHeight;
+      canvas.drawLine(Offset(0, dy), Offset(size.width, dy), paint);
+    }
+  }
+
+  void _drawSymmetryGuide(Canvas canvas, Size size) {
+    final modifier = _config.modifier;
+    if (modifier is! MirrorModifier) return;
+
+    final invZoom = 1.0 / controller.zoomLevel;
+    final darkPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8 * invZoom
+      ..color = Colors.black.withValues(alpha: 0.45);
+    final lightPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0 * invZoom
+      ..color = Colors.white.withValues(alpha: 0.9);
+
+    void drawDashedLine(Offset start, Offset end) {
+      final total = (end - start).distance;
+      final dash = 5.0 * invZoom;
+      final gap = 4.0 * invZoom;
+      final dir = (end - start) / (total == 0 ? 1 : total);
+      for (var d = 0.0; d < total; d += dash + gap) {
+        final p1 = start + dir * d;
+        final p2 = start + dir * (d + dash).clamp(0.0, total);
+        canvas.drawLine(p1, p2, darkPaint);
+        canvas.drawLine(p1, p2, lightPaint);
+      }
+    }
+
+    final axis = modifier.axis;
+    final offset = modifier.axisOffset.clamp(0.05, 0.95);
+    if (axis == MirrorAxis.vertical || axis == MirrorAxis.both) {
+      drawDashedLine(Offset(size.width * offset, 0), Offset(size.width * offset, size.height));
+    }
+    if (axis == MirrorAxis.horizontal || axis == MirrorAxis.both) {
+      drawDashedLine(Offset(0, size.height * offset), Offset(size.width, size.height * offset));
+    }
+  }
+
   void _drawHoverBorder(Canvas canvas, List<PixelPoint<int>> hoverPixels,
       double pixelWidth, double pixelHeight) {
     if (hoverPixels.isEmpty) return;
 
-    _hoverBorderPaint
-      ..color = Colors.white.withValues(alpha: 0.8)
-      ..strokeWidth = 1.0 / controller.zoomLevel;
+    final invZoom = 1.0 / controller.zoomLevel;
+    final cells = <int>{for (final p in hoverPixels) p.y * width + p.x};
+    final outlinePath = Path();
 
-    int minX = hoverPixels.first.x;
-    int maxX = hoverPixels.first.x;
-    int minY = hoverPixels.first.y;
-    int maxY = hoverPixels.first.y;
+    for (final p in hoverPixels) {
+      final left = p.x * pixelWidth;
+      final top = p.y * pixelHeight;
+      final right = left + pixelWidth;
+      final bottom = top + pixelHeight;
 
-    for (final pixel in hoverPixels) {
-      minX = minX < pixel.x ? minX : pixel.x;
-      maxX = maxX > pixel.x ? maxX : pixel.x;
-      minY = minY < pixel.y ? minY : pixel.y;
-      maxY = maxY > pixel.y ? maxY : pixel.y;
+      if (p.y == 0 || !cells.contains((p.y - 1) * width + p.x)) {
+        outlinePath.moveTo(left, top);
+        outlinePath.lineTo(right, top);
+      }
+      if (p.y == height - 1 || !cells.contains((p.y + 1) * width + p.x)) {
+        outlinePath.moveTo(left, bottom);
+        outlinePath.lineTo(right, bottom);
+      }
+      if (p.x == 0 || !cells.contains(p.y * width + (p.x - 1))) {
+        outlinePath.moveTo(left, top);
+        outlinePath.lineTo(left, bottom);
+      }
+      if (p.x == width - 1 || !cells.contains(p.y * width + (p.x + 1))) {
+        outlinePath.moveTo(right, top);
+        outlinePath.lineTo(right, bottom);
+      }
     }
 
-    final rect = Rect.fromLTWH(
-      minX * pixelWidth,
-      minY * pixelHeight,
-      (maxX - minX + 1) * pixelWidth,
-      (maxY - minY + 1) * pixelHeight,
-    );
+    _hoverBorderPaint
+      ..color = Colors.black.withValues(alpha: 0.65)
+      ..strokeWidth = 2.0 * invZoom;
+    canvas.drawPath(outlinePath, _hoverBorderPaint);
 
-    canvas.drawRect(rect, _hoverBorderPaint);
+    _hoverBorderPaint
+      ..color = Colors.white.withValues(alpha: 0.92)
+      ..strokeWidth = 1.0 * invZoom;
+    canvas.drawPath(outlinePath, _hoverBorderPaint);
   }
 
   /// Start → end guide line with endpoint handles. The gradient itself is

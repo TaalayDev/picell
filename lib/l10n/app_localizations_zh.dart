@@ -4780,4 +4780,164 @@ class StringsZh extends Strings {
   String trialBannerEndsToday(String plan) {
     return '$plan trial ends today';
   }
+
+  @override
+  String get homeStudio => '工作室';
+
+  @override
+  String get homeNew => '新建';
+
+  @override
+  String get homeDuplicate => '创建副本';
+
+  @override
+  String homeCopyName(String name) {
+    return '$name 副本';
+  }
+
+  @override
+  String get homeContinue => '继续';
+
+  @override
+  String get homeLibrary => '项目库';
+
+  @override
+  String get homeCloudSynced => '已云同步';
+
+  @override
+  String get homeOnDevice => '本设备';
+
+  @override
+  String get homeSortName => '按名称';
+
+  @override
+  String get homeSortSize => '按画布大小';
+
+  @override
+  String get homeFilterSort => '筛选和排序';
+
+  @override
+  String homeToClaim(int count) {
+    return '$count 项可领取';
+  }
+
+  @override
+  String get homeTileset => '图块集';
+
+  @override
+  String get homePresetTileset => '程序化图块';
+
+  @override
+  String get homePresetIcons => '图标和道具';
+
+  @override
+  String get homePresetCharacters => '角色';
+
+  @override
+  String get homePresetDetailed => '精细精灵';
+
+  @override
+  String get homePresetScenes => '大型场景';
+
+  @override
+  String get homeCustomSize => '自定义尺寸…';
+
+  @override
+  String get homeImportFormats => '图片、.aseprite 或 .pxv';
+
+  @override
+  String get homeFirstTitle => '第一个精灵从这里开始';
+
+  @override
+  String get homeFirstBody => '选择画布尺寸开始创作，或导入已画好的作品。';
+
+  @override
+  String get homeStartCanvas => '新建画布';
+
+  @override
+  String get homeRigExampleTitle => '打开骨骼绑定示例';
+
+  @override
+  String get homeRigExampleBody => '查看绑定精灵的动画效果';
+
+  @override
+  String get homeQuickCreate => '快速创建';
+
+  @override
+  String get homeDropFiles => '拖入图片、.aseprite 或 .pxv 文件';
+
+  @override
+  String get homeSearchCommunity => '搜索社区';
+
+  @override
+  String get homeFeaturedPick => '精选作品';
+
+  @override
+  String get homeRefresh => '刷新';
+
+  @override
+  String get homeAllProjects => '全部项目';
+
+  @override
+  String get homeChallengesAndQuests => '挑战与任务';
+
+  @override
+  String get editorBackToProjects => '返回项目';
+
+  @override
+  String get editorMore => '更多';
+
+  @override
+  String get editorUnsavedChanges => '有未保存的更改';
+
+  @override
+  String get editorSaved => '已保存';
+
+  @override
+  String get editorSwitchProject => '切换项目';
+
+  @override
+  String get editorTextureFill => '纹理填充';
+
+  @override
+  String get editorTimeline => '时间轴';
+
+  @override
+  String get editorShapes => '形状';
+
+  @override
+  String get editorSwapColors => '交换颜色';
+
+  @override
+  String get editorSymmetry => '对称';
+
+  @override
+  String get editorIntensity => '强度';
+
+  @override
+  String get editorOutline => '描边';
+
+  @override
+  String get editorPenPath => '钢笔路径';
+
+  @override
+  String get editorLock => '锁定';
+
+  @override
+  String get editorColor => '颜色';
+
+  @override
+  String get editorBoneRig => '骨骼绑定';
+
+  @override
+  String get editorTrialBadge => '试用';
+
+  @override
+  String get editorProBadge => 'Pro';
+
+  @override
+  String get editorFocusMode => '专注模式';
+
+  @override
+  String get editorExitFocus => '退出专注模式';
 }

@@ -5017,4 +5017,164 @@ class StringsEn extends Strings {
   String trialBannerEndsToday(String plan) {
     return '$plan trial ends today';
   }
+
+  @override
+  String get homeStudio => 'Studio';
+
+  @override
+  String get homeNew => 'New';
+
+  @override
+  String get homeDuplicate => 'Duplicate';
+
+  @override
+  String homeCopyName(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String get homeContinue => 'Continue';
+
+  @override
+  String get homeLibrary => 'Library';
+
+  @override
+  String get homeCloudSynced => 'Cloud synced';
+
+  @override
+  String get homeOnDevice => 'On this device';
+
+  @override
+  String get homeSortName => 'Name';
+
+  @override
+  String get homeSortSize => 'Canvas size';
+
+  @override
+  String get homeFilterSort => 'Filter and sort';
+
+  @override
+  String homeToClaim(int count) {
+    return '$count to claim';
+  }
+
+  @override
+  String get homeTileset => 'Tileset';
+
+  @override
+  String get homePresetTileset => 'Procedural tiles';
+
+  @override
+  String get homePresetIcons => 'Icons and items';
+
+  @override
+  String get homePresetCharacters => 'Characters';
+
+  @override
+  String get homePresetDetailed => 'Detailed sprites';
+
+  @override
+  String get homePresetScenes => 'Large scenes';
+
+  @override
+  String get homeCustomSize => 'Custom size…';
+
+  @override
+  String get homeImportFormats => 'Image, .aseprite or .pxv';
+
+  @override
+  String get homeFirstTitle => 'Your first sprite starts here';
+
+  @override
+  String get homeFirstBody => 'Pick a canvas size to begin, or bring in something you have already drawn.';
+
+  @override
+  String get homeStartCanvas => 'Start a canvas';
+
+  @override
+  String get homeRigExampleTitle => 'Open the Bone Rig example';
+
+  @override
+  String get homeRigExampleBody => 'See a rigged sprite in motion';
+
+  @override
+  String get homeQuickCreate => 'Quick create';
+
+  @override
+  String get homeDropFiles => 'Drop images, .aseprite or .pxv files';
+
+  @override
+  String get homeSearchCommunity => 'Search community';
+
+  @override
+  String get homeFeaturedPick => 'Featured pick';
+
+  @override
+  String get homeRefresh => 'Refresh';
+
+  @override
+  String get homeAllProjects => 'All projects';
+
+  @override
+  String get homeChallengesAndQuests => 'Challenges and quests';
+
+  @override
+  String get editorBackToProjects => 'Back to projects';
+
+  @override
+  String get editorMore => 'More';
+
+  @override
+  String get editorUnsavedChanges => 'Unsaved changes';
+
+  @override
+  String get editorSaved => 'Saved';
+
+  @override
+  String get editorSwitchProject => 'Switch project';
+
+  @override
+  String get editorTextureFill => 'Texture fill';
+
+  @override
+  String get editorTimeline => 'Timeline';
+
+  @override
+  String get editorShapes => 'Shapes';
+
+  @override
+  String get editorSwapColors => 'Swap colors';
+
+  @override
+  String get editorSymmetry => 'Symmetry';
+
+  @override
+  String get editorIntensity => 'Intensity';
+
+  @override
+  String get editorOutline => 'Outline';
+
+  @override
+  String get editorPenPath => 'Pen path';
+
+  @override
+  String get editorLock => 'Lock';
+
+  @override
+  String get editorColor => 'Color';
+
+  @override
+  String get editorBoneRig => 'Bone rig';
+
+  @override
+  String get editorTrialBadge => 'Trial';
+
+  @override
+  String get editorProBadge => 'Pro';
+
+  @override
+  String get editorFocusMode => 'Focus mode';
+
+  @override
+  String get editorExitFocus => 'Exit focus mode';
 }

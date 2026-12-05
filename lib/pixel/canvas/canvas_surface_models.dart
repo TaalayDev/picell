@@ -9,6 +9,7 @@ class PixelCanvasOnionSkinFrame {
     required this.height,
     required this.layers,
     required this.opacity,
+    this.tint,
   });
 
   final int frameId;
@@ -16,6 +17,7 @@ class PixelCanvasOnionSkinFrame {
   final int height;
   final List<Layer> layers;
   final double opacity;
+  final ui.Color? tint;
 
   bool hasSameRasterData(PixelCanvasOnionSkinFrame other) {
     if (frameId != other.frameId || width != other.width || height != other.height) {
@@ -34,11 +36,17 @@ class PixelCanvasOnionSkinFrame {
 }
 
 class PixelCanvasResolvedOnionSkinFrame {
-  const PixelCanvasResolvedOnionSkinFrame({required this.frameId, required this.image, required this.opacity});
+  const PixelCanvasResolvedOnionSkinFrame({
+    required this.frameId,
+    required this.image,
+    required this.opacity,
+    this.tint,
+  });
 
   final int frameId;
   final ui.Image image;
   final double opacity;
+  final ui.Color? tint;
 }
 
 bool samePixelCanvasOnionSkinFrames(List<PixelCanvasOnionSkinFrame> a, List<PixelCanvasOnionSkinFrame> b) {
@@ -51,7 +59,7 @@ bool samePixelCanvasOnionSkinFrames(List<PixelCanvasOnionSkinFrame> a, List<Pixe
   for (var i = 0; i < a.length; i++) {
     final current = a[i];
     final next = b[i];
-    if (current.opacity != next.opacity || !current.hasSameRasterData(next)) {
+    if (current.opacity != next.opacity || current.tint != next.tint || !current.hasSameRasterData(next)) {
       return false;
     }
   }

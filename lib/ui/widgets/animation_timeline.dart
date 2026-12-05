@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import '../../pixel/image_painter.dart';
 import '../../pixel/rig/rig_bake.dart';
 import '../../data.dart';
 import '../../l10n/strings.dart';
+import '../../app/theme/theme.dart';
 import '../utils/multi_selection.dart';
 import '../widgets.dart';
 import 'app_expandable.dart';
@@ -55,6 +57,11 @@ class AnimationTimeline extends HookWidget {
     this.onReverseFrames,
     this.onMoveFramesToState,
     this.respectBottomSafeArea = false,
+    this.headerHeight = 36,
+    this.bodyHeight = 100,
+    this.onionSkinEnabled = false,
+    this.onToggleOnionSkin,
+    this.rigBadge,
   });
 
   final int width;
@@ -89,7 +96,7 @@ class AnimationTimeline extends HookWidget {
   /// hidden when null.
   final VoidCallback? onOpenRig;
 
-  /// Marks the rig button as a Pro feature.
+  /// Marks the rig button as a Pro feature (a dot when there is no [rigBadge]).
   final bool rigLocked;
 
   /// Frames selected for bulk actions. Defaults to only [selectedFrameId].
@@ -117,6 +124,21 @@ class AnimationTimeline extends HookWidget {
   /// the bottom edge of the screen (e.g. desktop/tablet layouts without a
   /// bottom tools bar).
   final bool respectBottomSafeArea;
+
+  /// The always-visible bar: 36 on wide windows (the collapsed height), 40 in
+  /// the phone sheet.
+  final double headerHeight;
+
+  /// The frame strip under the bar while expanded: 100 on wide windows (136
+  /// in all), 124 in the phone sheet (164).
+  final double bodyHeight;
+
+  /// Onion skin toggle in the bar; hidden when [onToggleOnionSkin] is null.
+  final bool onionSkinEnabled;
+  final VoidCallback? onToggleOnionSkin;
+
+  /// A word beside the rig button, e.g. Trial or Pro, when the rig is locked.
+  final String? rigBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -178,26 +200,67 @@ class AnimationTimeline extends HookWidget {
     }, [durationFocus]);
 
     final bottomInset = respectBottomSafeArea ? MediaQuery.paddingOf(context).bottom : 0.0;
+    final pv = context.pv;
+    final stateFrames = [
+      for (final frame in frames)
+        if (frame.stateId == activeFrame.stateId) frame,
+    ];
 
     return PanelSelectAllRegion(
       onSelectAll: () => onSelectAllFrames?.call(),
       onPointerDown: onInteract,
       child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildMainControlBar(context, textController, durationFocus, commitDuration, effectiveSelection),
-            AppExpandable(
-              expand: isExpanded,
-              child: _buildExpandedTimeline(
+        key: const ValueKey('editor-timeline'),
+        color: pv.surface,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: pv.divider))),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildMainControlBar(
                 context,
+                textController,
+                durationFocus,
+                commitDuration,
                 effectiveSelection,
-                selectFrame,
+                activeFrame,
+                stateFrames,
               ),
-            ),
-            if (bottomInset > 0) SizedBox(height: bottomInset),
-          ],
+              AppExpandable(
+                expand: isExpanded,
+                duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 220),
+                child: SizedBox(
+                  key: const ValueKey('timeline-frames'),
+                  height: bodyHeight,
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: _FramesGrid(
+                      frames: stateFrames,
+                      selectedFrameId: selectedFrameId,
+                      selectedFrameIds: effectiveSelection,
+                      onSelectFrame: selectFrame,
+                      onReorderFrame: onFrameReordered,
+                      onAddFrame: onAddFrame,
+                      menu: _FrameMenuActions(
+                        states: states,
+                        onDuplicate: copyFrame,
+                        onDelete: onDeleteFrame,
+                        onDurationChanged: onDurationChanged,
+                        onToggle: onSelectFrames == null ? null : (frameId) => selectFrame(frameId, forceToggle: true),
+                        onRename: onRenameFrame,
+                        onReverse: onReverseFrames,
+                        onMoveToState: onMoveFramesToState,
+                      ),
+                      width: width,
+                      height: height,
+                    ),
+                  ),
+                ),
+              ),
+              if (bottomInset > 0) SizedBox(height: bottomInset),
+            ],
+          ),
         ),
       ),
     );
@@ -209,17 +272,16 @@ class AnimationTimeline extends HookWidget {
     FocusNode durationFocus,
     VoidCallback commitDuration,
     Set<int> selectedFrameIds,
+    AnimationFrame activeFrame,
+    List<AnimationFrame> stateFrames,
   ) {
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
-          ),
-        ),
-      ),
+    final pv = context.pv;
+    final strings = Strings.of(context);
+    final activeState = states.where((s) => s.id == activeFrame.stateId).firstOrNull;
+
+    return SizedBox(
+      key: const ValueKey('timeline-header'),
+      height: headerHeight,
       child: SafeArea(
         top: false,
         bottom: false,
@@ -228,60 +290,113 @@ class AnimationTimeline extends HookWidget {
             final maxWidth = constraints.maxWidth;
             final compact = maxWidth < 440;
             final ultraCompact = maxWidth < 380;
-            final gap = compact ? 4.0 : 8.0;
-            final horizontalPad = compact ? 4.0 : 8.0;
-            final buttonSize = ultraCompact ? 32.0 : (compact ? 36.0 : 40.0);
-            final durationWidth = ultraCompact ? 54.0 : (compact ? 58.0 : 64.0);
-            final buttonConstraints = BoxConstraints.tightFor(width: buttonSize, height: 36);
+            final gap = compact ? 2.0 : 6.0;
+            final horizontalPad = compact ? 2.0 : 6.0;
+            final buttonSize = ultraCompact ? 30.0 : (compact ? 34.0 : 36.0);
+            final durationWidth = ultraCompact ? 52.0 : (compact ? 56.0 : 64.0);
+            final buttonHeight = math.min(36.0, headerHeight);
+            final buttonConstraints = BoxConstraints.tightFor(width: buttonSize, height: buttonHeight);
+            final frameIndex = stateFrames.indexWhere((f) => f.id == activeFrame.id);
 
             return IconButtonTheme(
               data: IconButtonThemeData(
                 style: IconButton.styleFrom(
                   padding: EdgeInsets.zero,
-                  minimumSize: Size(buttonSize, 36),
-                  maximumSize: Size(buttonSize, 36),
+                  minimumSize: Size(buttonSize, buttonHeight),
+                  maximumSize: Size(buttonSize, buttonHeight),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: pv.textMuted,
                 ),
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalPad),
                 child: Row(
                   children: [
-                    // Playback controls
-                    _PlaybackControls(
-                      isPlaying: isPlaying,
-                      showStepControls: maxWidth > 600,
-                      buttonConstraints: buttonConstraints,
-                      onPlayPause: onPlayPause,
-                      onStop: onStop,
-                      onNextFrame: onNextFrame,
-                      onPreviousFrame: onPreviousFrame,
-                    ),
-                    VerticalDivider(
-                      color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
-                      width: 1,
-                      thickness: 1,
-                    ),
-                    SizedBox(width: gap),
-                    if (onOpenRig != null)
-                      Tooltip(
-                        message: 'Bone rig',
-                        child: IconButton(
-                          key: const ValueKey('open-rig-editor'),
-                          constraints: buttonConstraints,
-                          padding: EdgeInsets.zero,
-                          icon: Badge(
-                            isLabelVisible: rigLocked,
-                            smallSize: 6,
-                            child: const Icon(Icons.accessibility_new, size: 18),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          // Expand/collapse first, at the edge the eye starts from.
+                          IconButton(
+                            key: const ValueKey('timeline-expand'),
+                            constraints: buttonConstraints,
+                            padding: EdgeInsets.zero,
+                            icon: Icon(isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up, size: 18),
+                            onPressed: onExpandChanged,
+                            tooltip: isExpanded ? strings.collapse : strings.expand,
                           ),
-                          onPressed: onOpenRig,
-                        ),
+                          if (activeState != null)
+                            Flexible(
+                              child: _StatePill(
+                                states: states,
+                                active: activeState,
+                                frameCount: stateFrames.length,
+                                onSelect: onSelectedStateChanged,
+                                onAdd: () => _showAddStateDialog(context),
+                                onCopy: () => onCopyState(activeState.id),
+                                onDelete: states.length > 1 ? () => onDeleteState(activeState.id) : null,
+                              ),
+                            ),
+                          SizedBox(width: gap),
+                          _PlaybackControls(
+                            isPlaying: isPlaying,
+                            showStepControls: maxWidth > 600,
+                            buttonConstraints: buttonConstraints,
+                            onPlayPause: onPlayPause,
+                            onStop: onStop,
+                            onNextFrame: onNextFrame,
+                            onPreviousFrame: onPreviousFrame,
+                          ),
+                          if (!compact && frameIndex >= 0)
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: gap),
+                              child: Text(
+                                '${frameIndex + 1}/${stateFrames.length}',
+                                key: const ValueKey('timeline-frame-counter'),
+                                style: pv.mono(size: 12, color: pv.textMuted),
+                              ),
+                            ),
+                          if (onToggleOnionSkin != null && !ultraCompact)
+                            IconButton(
+                              key: const ValueKey('timeline-onion-skin'),
+                              constraints: buttonConstraints,
+                              padding: EdgeInsets.zero,
+                              isSelected: onionSkinEnabled,
+                              color: onionSkinEnabled ? pv.accentText : null,
+                              style: IconButton.styleFrom(backgroundColor: onionSkinEnabled ? pv.accentMuted : null),
+                              icon: const Icon(Icons.layers_outlined, size: 17),
+                              onPressed: onToggleOnionSkin,
+                              tooltip: strings.onionSkinTooltip,
+                            ),
+                          if (onOpenRig != null)
+                            IconButton(
+                              tooltip: strings.editorBoneRig,
+                              key: const ValueKey('open-rig-editor'),
+                              constraints: BoxConstraints.tightFor(
+                                width: rigBadge != null && !compact ? buttonSize + 34 : buttonSize,
+                                height: buttonHeight,
+                              ),
+                              padding: EdgeInsets.zero,
+                              icon: rigBadge != null && !compact
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.accessibility_new, size: 17),
+                                        const SizedBox(width: 3),
+                                        _TinyBadge(label: rigBadge!),
+                                      ],
+                                    )
+                                  : Badge(
+                                      isLabelVisible: rigLocked || rigBadge != null,
+                                      smallSize: 6,
+                                      backgroundColor: pv.primary,
+                                      child: const Icon(Icons.accessibility_new, size: 17),
+                                    ),
+                              onPressed: onOpenRig,
+                            ),
+                        ],
                       ),
+                    ),
                     SizedBox(width: gap),
-
-                    const Spacer(),
-
                     if (selectedFrameIds.length > 1) ...[
                       Tooltip(
                         message: '${selectedFrameIds.length} frames selected',
@@ -289,33 +404,21 @@ class AnimationTimeline extends HookWidget {
                           key: const ValueKey('selected-frame-count'),
                           padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primaryContainer,
+                            color: pv.accentMuted,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.checklist,
-                                size: 13,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
+                              Icon(Icons.checklist, size: 13, color: pv.accentText),
                               const SizedBox(width: 3),
-                              Text(
-                                '${selectedFrameIds.length}',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                              Text('${selectedFrameIds.length}', style: pv.mono(size: 11, color: pv.accentText)),
                             ],
                           ),
                         ),
                       ),
                       SizedBox(width: gap),
                     ],
-
                     // Frame duration
                     SizedBox(
                       width: durationWidth,
@@ -324,70 +427,37 @@ class AnimationTimeline extends HookWidget {
                         controller: textController,
                         focusNode: durationFocus,
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: compact ? 6 : 8,
-                            vertical: 0,
-                          ),
+                          contentPadding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8, vertical: 0),
                           isDense: true,
-                          suffix: const Text(
-                            'ms',
-                            style: TextStyle(fontSize: 10),
-                          ),
+                          suffix: Text('ms', style: pv.mono(size: 10, color: pv.textMuted)),
                         ),
-                        style: const TextStyle(fontSize: 12),
+                        style: pv.mono(size: 12, color: pv.textPrimary),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         onFieldSubmitted: (_) => commitDuration(),
                       ),
                     ),
                     SizedBox(width: gap),
-
-                    // Frame actions
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          constraints: buttonConstraints,
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Feather.copy, size: 16),
-                          onPressed: isExpanded ? () => copyFrame(selectedFrameIds) : null,
-                          tooltip: Strings.of(context).copyFrame,
-                        ),
-                        IconButton(
-                          constraints: buttonConstraints,
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Feather.plus, size: 16),
-                          onPressed: isExpanded ? onAddFrame : null,
-                          tooltip: Strings.of(context).addFrame,
-                        ),
-                        IconButton(
-                          constraints: buttonConstraints,
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(
-                            Feather.trash,
-                            size: 16,
-                            color: Colors.red,
-                          ),
-                          onPressed: isExpanded
-                              ? () {
-                                  onDeleteFrame(selectedFrameIds);
-                                }
-                              : null,
-                          tooltip: Strings.of(context).deleteFrame,
-                        ),
-                      ],
-                    ),
-
-                    // Expand/collapse button
                     IconButton(
                       constraints: buttonConstraints,
                       padding: EdgeInsets.zero,
-                      icon: Icon(
-                        isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
-                        size: 16,
-                      ),
-                      onPressed: onExpandChanged,
-                      tooltip: isExpanded ? Strings.of(context).collapse : Strings.of(context).expand,
+                      icon: const Icon(Feather.copy, size: 15),
+                      onPressed: isExpanded ? () => copyFrame(selectedFrameIds) : null,
+                      tooltip: strings.copyFrame,
+                    ),
+                    IconButton(
+                      constraints: buttonConstraints,
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Feather.plus, size: 15),
+                      onPressed: isExpanded ? onAddFrame : null,
+                      tooltip: strings.addFrame,
+                    ),
+                    IconButton(
+                      constraints: buttonConstraints,
+                      padding: EdgeInsets.zero,
+                      icon: Icon(Feather.trash, size: 15, color: isExpanded ? pv.err : null),
+                      onPressed: isExpanded ? () => onDeleteFrame(selectedFrameIds) : null,
+                      tooltip: strings.deleteFrame,
                     ),
                   ],
                 ),
@@ -399,45 +469,32 @@ class AnimationTimeline extends HookWidget {
     );
   }
 
-  Widget _buildExpandedTimeline(
-    BuildContext context,
-    Set<int> selectedFrameIds,
-    void Function(int, {bool forceToggle}) selectFrame,
-  ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-      ),
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: _StatesPanel(
-          states: states,
-          selectedStateId: selectedStateId,
-          onAddState: onAddState,
-          onCopyState: onCopyState,
-          onDeleteState: onDeleteState,
-          onRenameState: onRenameState,
-          onSelectedStateChanged: onSelectedStateChanged,
-          frames: frames,
-          selectedFrameId: selectedFrameId,
-          selectedFrameIds: selectedFrameIds,
-          width: width,
-          height: height,
-          onSelectFrame: (frameId, {bool forceToggle = false}) => selectFrame(frameId, forceToggle: forceToggle),
-          copyFrame: copyFrame,
-          onReorderFrame: onFrameReordered,
-          menu: _FrameMenuActions(
-            states: states,
-            onDuplicate: copyFrame,
-            onDelete: onDeleteFrame,
-            onDurationChanged: onDurationChanged,
-            onToggle: onSelectFrames == null ? null : (frameId) => selectFrame(frameId, forceToggle: true),
-            onRename: onRenameFrame,
-            onReverse: onReverseFrames,
-            onMoveToState: onMoveFramesToState,
-          ),
+  Future<void> _showAddStateDialog(BuildContext context) async {
+    final controller = TextEditingController();
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(Strings.of(context).addAnimationState),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(labelText: Strings.of(context).stateName),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(Strings.of(context).cancel),
+          ),
+          TextButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                onAddState(controller.text);
+                Navigator.of(context).pop();
+              }
+            },
+            child: Text(Strings.of(context).add),
+          ),
+        ],
       ),
     );
   }
@@ -471,17 +528,15 @@ class _PlaybackControls extends StatelessWidget {
           IconButton(
             constraints: buttonConstraints,
             padding: EdgeInsets.zero,
-            icon: const Icon(Feather.skip_back, size: 16),
+            icon: const Icon(Feather.skip_back, size: 15),
             onPressed: onPreviousFrame,
             tooltip: Strings.of(context).previousFrame,
           ),
         IconButton(
+          key: const ValueKey('timeline-play'),
           constraints: buttonConstraints,
           padding: EdgeInsets.zero,
-          icon: Icon(
-            isPlaying ? Feather.pause : Feather.play,
-            size: 16,
-          ),
+          icon: Icon(isPlaying ? Feather.pause : Feather.play, size: 15),
           onPressed: onPlayPause,
           tooltip: isPlaying ? Strings.of(context).pause : Strings.of(context).play,
         ),
@@ -489,7 +544,7 @@ class _PlaybackControls extends StatelessWidget {
           IconButton(
             constraints: buttonConstraints,
             padding: EdgeInsets.zero,
-            icon: const Icon(Feather.skip_forward, size: 16),
+            icon: const Icon(Feather.skip_forward, size: 15),
             onPressed: onNextFrame,
             tooltip: Strings.of(context).nextFrame,
           ),
@@ -498,180 +553,125 @@ class _PlaybackControls extends StatelessWidget {
   }
 }
 
-class _StatesPanel extends StatelessWidget {
-  const _StatesPanel({
+/// The active animation as a pill: its name and frame count. Opens a menu to
+/// switch animation, add one, copy it or delete it.
+class _StatePill extends StatelessWidget {
+  const _StatePill({
     required this.states,
-    required this.selectedStateId,
-    required this.onAddState,
-    required this.onCopyState,
-    required this.onDeleteState,
-    required this.onRenameState,
-    required this.onSelectedStateChanged,
-    required this.frames,
-    required this.selectedFrameId,
-    required this.selectedFrameIds,
-    required this.width,
-    required this.height,
-    required this.onSelectFrame,
-    required this.copyFrame,
-    required this.onReorderFrame,
-    required this.menu,
+    required this.active,
+    required this.frameCount,
+    required this.onSelect,
+    required this.onAdd,
+    required this.onCopy,
+    this.onDelete,
   });
 
   final List<AnimationStateModel> states;
-  final int selectedStateId;
-  final List<AnimationFrame> frames;
-  final int selectedFrameId;
-  final Set<int> selectedFrameIds;
-  final int width;
-  final int height;
-  final Function(String) onAddState;
-  final Function(int) onCopyState;
-  final Function(int) onDeleteState;
-  final Function(int, String) onRenameState;
-  final Function(int) onSelectedStateChanged;
-  final void Function(int, {bool forceToggle}) onSelectFrame;
-  final Function(Set<int>) copyFrame;
-  final void Function(Set<int> draggedIds, int targetId) onReorderFrame;
-  final _FrameMenuActions menu;
+  final AnimationStateModel active;
+  final int frameCount;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
+  final VoidCallback onCopy;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: states.length,
-            itemBuilder: (context, index) {
-              final state = states[index];
-
-              return Material(
-                key: ValueKey(state.id),
-                color: state.id == selectedStateId
-                    ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
-                    : Colors.transparent,
-                child: SizedBox(
-                  height: 30,
-                  child: Row(
-                  children: [
-                    SizedBox(
-                      width: 120,
-                      height: 30,
-                      child: ListTile(
-                        dense: true,
-                        selected: state.id == selectedStateId,
-                        title: Text(
-                          state.name,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        minTileHeight: 30,
-                        trailing: PopupMenuButton(
-                          child: const Icon(Feather.more_vertical, size: 16),
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(Strings.of(context).delete),
-                            ),
-                          ],
-                          onSelected: (value) {
-                            if (value == 'delete') {
-                              onDeleteState(state.id);
-                            }
-                          },
-                        ),
-                        onTap: () => onSelectedStateChanged(state.id),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-                      ),
-                    ),
-                    VerticalDivider(
-                      color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
-                      width: 1,
-                      thickness: 1,
-                    ),
-                    Expanded(
-                      child: _FramesGrid(
-                        frames: frames
-                            .where(
-                              (f) => f.stateId == state.id,
-                            )
-                            .toList(),
-                        selectedFrameId: selectedFrameId,
-                        selectedFrameIds: selectedFrameIds,
-                        onSelectFrame: (frameId, {bool forceToggle = false}) {
-                          if (state.id != selectedStateId) {
-                            onSelectedStateChanged(state.id);
-                          }
-                          onSelectFrame(frameId, forceToggle: forceToggle);
-                        },
-                        onReorderFrame: onReorderFrame,
-                        menu: menu,
-                        width: width,
-                        height: height,
-                      ),
-                    )
-                  ],
-                ),
-                ),
-              );
-            },
-            separatorBuilder: (context, index) {
-              return const Divider(height: 1);
-            },
+    final pv = context.pv;
+    final strings = Strings.of(context);
+    return LayoutBuilder(builder: (context, constraints) {
+      // Too narrow for a readable name: leave the room to the transport.
+      if (constraints.maxWidth < 44) return const SizedBox.shrink();
+      return PopupMenuButton<VoidCallback>(
+        key: const ValueKey('timeline-state-pill'),
+        tooltip: active.name,
+        position: PopupMenuPosition.over,
+        onSelected: (action) => action(),
+        itemBuilder: (context) => [
+          for (final state in states)
+            PopupMenuItem<VoidCallback>(
+              key: ValueKey('timeline-state-${state.id}'),
+              value: () => onSelect(state.id),
+              height: 36,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 20,
+                    child: state.id == active.id ? Icon(Icons.check_rounded, size: 16, color: pv.accentText) : null,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(state.name, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+            ),
+          const PopupMenuDivider(),
+          PopupMenuItem<VoidCallback>(
+            key: const ValueKey('timeline-state-add'),
+            value: onAdd,
+            height: 36,
+            child: Row(children: [const Icon(Icons.add, size: 16), const SizedBox(width: 10), Text(strings.addState)]),
           ),
-        ),
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          PopupMenuItem<VoidCallback>(
+            key: const ValueKey('timeline-state-copy'),
+            value: onCopy,
+            height: 36,
+            child:
+                Row(children: [const Icon(Feather.copy, size: 14), const SizedBox(width: 10), Text(strings.copyState)]),
+          ),
+          if (onDelete != null)
+            PopupMenuItem<VoidCallback>(
+              key: const ValueKey('timeline-state-delete'),
+              value: onDelete,
+              height: 36,
+              child: Row(
+                children: [const Icon(Feather.trash, size: 14), const SizedBox(width: 10), Text(strings.delete)],
+              ),
+            ),
+        ],
+        child: Container(
+          height: 28,
+          padding: const EdgeInsets.only(left: 10, right: 4),
+          decoration: BoxDecoration(
+            color: pv.surfaceHigh,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: pv.divider),
+          ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              TextButton.icon(
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(Strings.of(context).addState, style: const TextStyle(fontSize: 12)),
-                onPressed: () => _showAddStateDialog(context),
+              Flexible(
+                child: Text(
+                  active.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: pv.body(size: 12, color: pv.textPrimary, weight: FontWeight.w600),
+                ),
               ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                icon: const Icon(Feather.copy, size: 16),
-                label: Text(Strings.of(context).copyState, style: const TextStyle(fontSize: 12)),
-                onPressed: () => onCopyState(selectedStateId),
-              ),
+              if (constraints.maxWidth >= 96) ...[
+                const SizedBox(width: 6),
+                Text('$frameCount', style: pv.pixelAccent(size: 12, color: pv.textMuted)),
+              ],
+              Icon(Icons.arrow_drop_down_rounded, size: 18, color: pv.textMuted),
             ],
           ),
         ),
-      ],
-    );
+      );
+    });
   }
+}
 
-  Future<void> _showAddStateDialog(BuildContext context) async {
-    final controller = TextEditingController();
-    return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(Strings.of(context).addAnimationState),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: Strings.of(context).stateName,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(Strings.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                onAddState(controller.text);
-                Navigator.of(context).pop();
-              }
-            },
-            child: Text(Strings.of(context).add),
-          ),
-        ],
-      ),
+class _TinyBadge extends StatelessWidget {
+  const _TinyBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final pv = context.pv;
+    return Container(
+      key: const ValueKey('timeline-rig-badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(color: pv.accentMuted, borderRadius: BorderRadius.circular(4)),
+      child: Text(label.toUpperCase(), style: pv.mono(size: 9, color: pv.accentText)),
     );
   }
 }
@@ -709,7 +709,11 @@ class _FramesGrid extends StatefulWidget {
     required this.menu,
     required this.width,
     required this.height,
+    this.onAddFrame,
   });
+
+  /// Shows a dashed add card after the last frame.
+  final VoidCallback? onAddFrame;
 
   final List<AnimationFrame> frames;
   final int selectedFrameId;
@@ -746,27 +750,28 @@ class _FramesGridState extends State<_FramesGrid> {
 
     return ListView.separated(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-      itemCount: frames.length,
-      separatorBuilder: (context, index) => const SizedBox(width: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      itemCount: frames.length + (widget.onAddFrame != null ? 1 : 0),
+      separatorBuilder: (context, index) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
+        if (index == frames.length) return _AddFrameCard(onPressed: widget.onAddFrame!);
         final frame = frames[index];
         final isSelected = widget.selectedFrameIds.contains(frame.id);
         final isActive = frame.id == widget.selectedFrameId;
 
-        final thumbnail = Opacity(
-          opacity: _dragging.contains(frame.id) ? 0.3 : 1,
-          child: _FrameThumbnail(
-            frame: frame,
-            isSelected: isSelected,
-            isActive: isActive,
-            width: widget.width,
-            height: widget.height,
-          ),
-        );
+        Widget card() => _FrameCard(
+              frame: frame,
+              index: index,
+              isSelected: isSelected,
+              isActive: isActive,
+              width: widget.width,
+              height: widget.height,
+              aspectRatio: aspectRatio,
+            );
+        final thumbnail = Opacity(opacity: _dragging.contains(frame.id) ? 0.3 : 1, child: card());
 
-        return AspectRatio(
-          aspectRatio: aspectRatio,
+        return SizedBox(
+          width: _FrameCard.cardWidth,
           child: DragTarget<Set<int>>(
             key: ValueKey(frame.id),
             // Only frames of this animation can be dropped here.
@@ -809,16 +814,7 @@ class _FramesGridState extends State<_FramesGrid> {
                     ),
                   ),
                 ),
-                childWhenDragging: Opacity(
-                  opacity: 0.3,
-                  child: _FrameThumbnail(
-                    frame: frame,
-                    isSelected: isSelected,
-                    isActive: isActive,
-                    width: widget.width,
-                    height: widget.height,
-                  ),
-                ),
+                childWhenDragging: Opacity(opacity: 0.3, child: card()),
                 child: Tooltip(
                   message: '${frame.name.isNotEmpty ? frame.name : 'Frame ${index + 1}'} (${frame.duration}ms)',
                   waitDuration: const Duration(milliseconds: 600),
@@ -833,7 +829,7 @@ class _FramesGridState extends State<_FramesGrid> {
                           final box = itemContext.findRenderObject() as RenderBox;
                           _openMenu(itemContext, frame, box.localToGlobal(box.size.center(Offset.zero)));
                         },
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(8),
                         child: Stack(
                           clipBehavior: Clip.none,
                           fit: StackFit.expand,
@@ -1003,6 +999,108 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
   }
 }
 
+/// A 64 wide frame card: the thumbnail, then its number and duration.
+class _FrameCard extends StatelessWidget {
+  const _FrameCard({
+    required this.frame,
+    required this.index,
+    required this.isSelected,
+    required this.isActive,
+    required this.width,
+    required this.height,
+    required this.aspectRatio,
+  });
+
+  static const double cardWidth = 64;
+
+  final AnimationFrame frame;
+  final int index;
+  final bool isSelected;
+  final bool isActive;
+  final int width;
+  final int height;
+  final double aspectRatio;
+
+  @override
+  Widget build(BuildContext context) {
+    final pv = context.pv;
+    final labelColor = isActive ? pv.accentText : pv.textMuted;
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: aspectRatio,
+              child: _FrameThumbnail(
+                frame: frame,
+                isSelected: isSelected,
+                isActive: isActive,
+                width: width,
+                height: height,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        SizedBox(
+          height: 14,
+          child: Row(
+            children: [
+              Text('${index + 1}', style: pv.pixelAccent(size: 10, color: labelColor)),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  '${frame.duration}ms',
+                  key: ValueKey('frame-duration-label-${frame.id}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  softWrap: false,
+                  style: pv.mono(size: 10, color: labelColor),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddFrameCard extends StatelessWidget {
+  const _AddFrameCard({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final pv = context.pv;
+    final label = Strings.of(context).addFrame;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 17),
+      child: Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
+            key: const ValueKey('timeline-add-card'),
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              width: 44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: pv.divider, width: 1.5),
+              ),
+              child: Icon(Icons.add_rounded, size: 20, color: pv.textMuted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FrameThumbnail extends StatelessWidget {
   const _FrameThumbnail({
     required this.frame,
@@ -1032,8 +1130,7 @@ class _FrameThumbnail extends StatelessWidget {
       label: frame.name,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(6),
           boxShadow: isSelected
               ? [
                   BoxShadow(
@@ -1052,29 +1149,25 @@ class _FrameThumbnail extends StatelessWidget {
                 ? primaryColor
                 : isSelected
                     ? primaryColor.withValues(alpha: 0.9)
-                    : theme.dividerColor.withValues(alpha: 0.25),
-            width: isActive
-                ? 3
-                : isSelected
-                    ? 2
-                    : 1,
+                    : context.pv.divider,
+            width: isActive || isSelected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LayersPreview(
-                width: width,
-                height: height,
-                layers: frame.layers,
-                builder: (context, image) {
-                  return image != null
-                      ? CustomPaint(painter: ImagePainter(image))
-                      : const ColoredBox(color: Colors.white);
-                },
+              borderRadius: BorderRadius.circular(5),
+              child: PvCheckerboard(
+                cell: 6,
+                child: LayersPreview(
+                  width: width,
+                  height: height,
+                  layers: frame.layers,
+                  builder: (context, image) =>
+                      image != null ? CustomPaint(painter: ImagePainter(image)) : const SizedBox.expand(),
+                ),
               ),
             ),
             if (RigBakePlanner.isRigFrame(frame))

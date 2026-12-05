@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Crisp outer white halo -->
+  <path d="M18.6 9.2C17.4 6.2 14.5 4.4 11.2 4.7C7.9 5 5.2 7.5 4.7 10.8" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M19.5 5.2L18.9 9.7L14.4 9.1" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5.4 14.8C6.6 17.8 9.5 19.6 12.8 19.3C16.1 19 18.8 16.5 19.3 13.2" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M4.5 18.8L5.1 14.3L9.6 14.9" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Top arc + crisp arrowhead -->
+  <path d="M18.6 9.2C17.4 6.2 14.5 4.4 11.2 4.7C7.9 5 5.2 7.5 4.7 10.8" stroke="#181B24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M19.5 5.2L18.9 9.7L14.4 9.1" stroke="#181B24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom arc + crisp arrowhead -->
+  <path d="M5.4 14.8C6.6 17.8 9.5 19.6 12.8 19.3C16.1 19 18.8 16.5 19.3 13.2" stroke="#181B24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M4.5 18.8L5.1 14.3L9.6 14.9" stroke="#181B24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center pivot dot at (12,12) -->
+  <circle cx="12" cy="12" r="1.4" fill="#8E80FF" stroke="#FFFFFF" stroke-width="0.9"/>
+</svg>

@@ -13,7 +13,11 @@ class ProjectThumbnailWidget extends StatefulWidget {
     super.key,
     required this.project,
     this.fit = BoxFit.fill,
+    this.bare = false,
   });
+
+  /// Draws only the art, for callers that bring their own backdrop.
+  final bool bare;
 
   final Project project;
 
@@ -47,6 +51,12 @@ class _ProjectThumbnailWidgetState extends State<ProjectThumbnailWidget> {
   @override
   Widget build(BuildContext context) {
     final pv = context.pv;
+    if (widget.bare && _image != null) {
+      return CustomPaint(painter: ImagePainter(_image!, fit: widget.fit, filterQuality: FilterQuality.none));
+    }
+    if (widget.bare) {
+      return Center(child: Icon(Feather.image, color: pv.textSecondary));
+    }
     return Container(
       decoration: BoxDecoration(
         color: pv.checkerA,

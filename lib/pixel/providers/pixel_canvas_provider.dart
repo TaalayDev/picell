@@ -14,6 +14,7 @@ import '../effects/effects.dart';
 import '../gradient/gradient_options.dart';
 import '../pixel_canvas_state.dart';
 import '../services/effect_stack_service.dart';
+import '../services/palette_service.dart';
 import '../services/pixel_transform_service.dart';
 import '../tools.dart';
 import 'editor_selection_provider.dart';
@@ -385,6 +386,21 @@ class PixelCanvasNotifier extends _$PixelCanvasNotifier {
   void setLayerPixels(Uint32List pixels) {
     final updatedLayer = _controller.currentLayer.copyWith(pixels: pixels);
     updateLayer(updatedLayer);
+  }
+
+  /// Replaces pixels matching [from] (within [tolerance] 0..255) with [to] on
+  /// the active layer and returns the number of pixels updated.
+  int replaceColorInCurrentLayer(Color from, Color to, {int tolerance = 0}) {
+    final result = PaletteService.replaceColorInPixels(
+      _controller.currentLayer.pixels,
+      from.toARGB32(),
+      to.toARGB32(),
+      tolerance: tolerance,
+    );
+    if (result.replaced > 0) {
+      setLayerPixels(result.pixels);
+    }
+    return result.replaced;
   }
 
   void resizeSelectionNew(

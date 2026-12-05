@@ -11,10 +11,12 @@ import '../../pixel/image_painter.dart';
 import '../../pixel/services/pixel_transform_service.dart';
 import '../../providers/background_image_provider.dart';
 import '../utils/multi_selection.dart';
+import 'dialogs/color_adjustments_dialog.dart';
 import 'fancy_slider.dart';
 import 'handle_reorderable_list.dart';
 import 'layers_preview.dart';
 import 'panel_select_all_region.dart';
+import 'pv/pv_checkerboard.dart';
 
 class LayersPanel extends HookConsumerWidget {
   final int width;
@@ -136,6 +138,8 @@ class LayersPanel extends HookConsumerWidget {
         children: [
           const SizedBox(height: 4),
           _ActionButtonsBar(
+            width: width,
+            height: height,
             layers: layers,
             activeLayerIndex: activeLayerIndex,
             selectedLayerIndices: selectedIndices,
@@ -199,6 +203,8 @@ class LayersPanel extends HookConsumerWidget {
 }
 
 class _ActionButtonsBar extends StatelessWidget {
+  final int width;
+  final int height;
   final List<Layer> layers;
   final int activeLayerIndex;
   final Function(String) onLayerAdded;
@@ -213,6 +219,8 @@ class _ActionButtonsBar extends StatelessWidget {
   final VoidCallback? onAutoSelect;
 
   const _ActionButtonsBar({
+    required this.width,
+    required this.height,
     required this.layers,
     required this.activeLayerIndex,
     required this.selectedLayerIndices,
@@ -296,6 +304,79 @@ class _ActionButtonsBar extends StatelessWidget {
                               style: TextStyle(fontWeight: FontWeight.bold, color: context.pv.err),
                             ),
                             const Divider(),
+                            ListTile(
+                              leading: Icon(Icons.lock_outline_rounded, color: context.pv.primary, size: 18),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                selectedLayer!.alphaLock ? 'Alpha Lock: On' : 'Alpha Lock: Off',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                onLayerUpdated(selectedLayer.copyWith(alphaLock: !selectedLayer.alphaLock));
+                              },
+                            ),
+                            ListTile(
+                              leading: Icon(Icons.subdirectory_arrow_right_rounded, color: context.pv.primary, size: 18),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                selectedLayer.clippingMask ? 'Clipping Mask: On' : 'Clipping Mask: Off',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                onLayerUpdated(selectedLayer.copyWith(clippingMask: !selectedLayer.clippingMask));
+                              },
+                            ),
+                            ListTile(
+                              leading: Icon(Icons.layers_outlined, color: context.pv.primary, size: 18),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                'Blend Mode: ${selectedLayer.blendMode.label}',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                showDialog<void>(
+                                  context: context,
+                                  builder: (ctx) => SimpleDialog(
+                                    title: const Text('Blend Mode'),
+                                    children: [
+                                      for (final mode in LayerBlendMode.values)
+                                        SimpleDialogOption(
+                                          onPressed: () {
+                                            Navigator.of(ctx).pop();
+                                            onLayerUpdated(selectedLayer.copyWith(blendMode: mode));
+                                          },
+                                          child: Row(
+                                            children: [
+                                              Expanded(child: Text(mode.label)),
+                                              if (mode == selectedLayer.blendMode)
+                                                Icon(Icons.check_rounded, size: 16, color: ctx.pv.primary),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                            ListTile(
+                              leading: Icon(Icons.tune_rounded, color: context.pv.primary, size: 18),
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Color Adjustments…', style: TextStyle(fontSize: 14)),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                ColorAdjustmentsDialog.show(
+                                  context,
+                                  pixels: selectedLayer.pixels,
+                                  width: width,
+                                  height: height,
+                                  outlineColor: context.pv.ink,
+                                  onApply: (updated) => onLayerUpdated(selectedLayer.copyWith(pixels: updated)),
+                                );
+                              },
+                            ),
                             ListTile(
                               leading: Icon(Icons.opacity, color: context.pv.primary, size: 18),
                               contentPadding: EdgeInsets.zero,
@@ -473,31 +554,35 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
+    final pv = context.pv;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        enabled: isEnabled,
+        label: label,
+        excludeSemantics: true,
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          decoration: BoxDecoration(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isEnabled ? color.withValues(alpha: 0.3) : context.pv.textSecondary.withValues(alpha: 0.2),
-              width: 1,
-            ),
-            color: isEnabled ? color.withValues(alpha: 0.1) : context.pv.textSecondary.withValues(alpha: 0.05),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: isEnabled ? color : context.pv.textSecondary,
+            child: Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isEnabled ? color.withValues(alpha: 0.3) : pv.textSecondary.withValues(alpha: 0.2),
+                  width: 1,
+                ),
+                color: isEnabled ? color.withValues(alpha: 0.1) : pv.textSecondary.withValues(alpha: 0.05),
               ),
-            ],
+              child: Icon(icon, size: 16, color: isEnabled ? color : pv.textSecondary),
+            ),
           ),
         ),
       ),
@@ -505,7 +590,6 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-/// A small preview of one layer in its row.
 class _LayerThumbnail extends StatefulWidget {
   const _LayerThumbnail({
     required this.layer,
@@ -526,7 +610,7 @@ class _LayerThumbnail extends StatefulWidget {
 }
 
 class _LayerThumbnailState extends State<_LayerThumbnail> {
-  static const double _height = 24;
+  static const double _height = 36;
 
   // Read at pointer-down: the row's double-tap (rename) delays the tap
   // callbacks, onTapDown included, until after the key may be released.
@@ -552,18 +636,20 @@ class _LayerThumbnailState extends State<_LayerThumbnail> {
             height: _height,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
-                border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.4)),
-                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: context.pv.divider),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LayersPreview(
-                  width: canvasWidth,
-                  height: canvasHeight,
-                  layers: [layer],
-                  builder: (context, image) =>
-                      image != null ? CustomPaint(painter: ImagePainter(image)) : const SizedBox(),
+                borderRadius: BorderRadius.circular(5),
+                child: PvCheckerboard(
+                  cell: 6,
+                  child: LayersPreview(
+                    width: canvasWidth,
+                    height: canvasHeight,
+                    layers: [layer],
+                    builder: (context, image) =>
+                        image != null ? CustomPaint(painter: ImagePainter(image)) : const SizedBox(),
+                  ),
                 ),
               ),
             ),
@@ -605,52 +691,58 @@ class _LayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = isActive ? context.pv.ink : Theme.of(context).colorScheme.onSurface;
-    return SizedBox(
-      height: 40,
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        elevation: isActive ? 3 : 1,
-        color: isActive
-            ? context.pv.primary.withValues(alpha: 0.7)
-            : isSelected
-                ? context.pv.primary.withValues(alpha: 0.16)
-                : null,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: isSelected ? BorderSide(color: context.pv.primary, width: isActive ? 2 : 1) : BorderSide.none,
+    final pv = context.pv;
+    final strings = Strings.of(context);
+    final contentColor = isActive ? pv.accentText : pv.textPrimary;
+    final mutedColor = isActive ? pv.accentText : pv.textMuted;
+
+    Widget toggle({required bool on, required IconData onIcon, required IconData offIcon, required String label, required VoidCallback onTap}) {
+      return Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          toggled: on,
+          label: label,
+          child: InkResponse(
+            onTap: onTap,
+            radius: 16,
+            child: SizedBox.square(
+              dimension: 32,
+              child: Icon(on ? onIcon : offIcon, size: 16, color: on ? mutedColor : mutedColor.withValues(alpha: 0.45)),
+            ),
+          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(right: 8),
+      );
+    }
+
+    return SizedBox(
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Material(
+          color: isActive
+              ? pv.accentMuted
+              : isSelected
+                  ? pv.primary.withValues(alpha: 0.10)
+                  : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: isSelected && !isActive ? BorderSide(color: pv.primary.withValues(alpha: 0.6)) : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => onLayerSelected(index),
             onDoubleTap: onDoubleTap,
+            hoverColor: pv.hover,
             child: Row(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: IconTheme(
-                    data: IconThemeData(color: contentColor.withValues(alpha: 0.7)),
+                    data: IconThemeData(color: mutedColor, size: 18),
                     child: dragHandle,
                   ),
                 ),
-                ActionIconButton(
-                  onPressed: () => onLayerVisibilityChanged(index),
-                  icon: Icon(
-                    layer.isVisible ? Icons.visibility : Icons.visibility_off,
-                    size: 14,
-                    color: contentColor,
-                  ),
-                ),
-                ActionIconButton(
-                  onPressed: () => onLayerLockedChanged(index),
-                  icon: Icon(
-                    layer.isLocked ? Icons.lock : Icons.lock_open,
-                    size: 14,
-                    color: contentColor,
-                  ),
-                ),
-                const SizedBox(width: 6),
                 _LayerThumbnail(
                   layer: layer,
                   canvasWidth: canvasWidth,
@@ -666,19 +758,51 @@ class _LayerTile extends StatelessWidget {
                     }
                   },
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    layer.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: contentColor,
-                      fontSize: 12,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        layer.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: pv.body(size: 13, color: contentColor, weight: isActive ? FontWeight.w600 : FontWeight.w400),
+                      ),
+                      const SizedBox(height: 5),
+                      // Opacity at a glance: a 3 px bar, full width at 100%.
+                      ClipRRect(
+                        key: ValueKey('layer-opacity-${layer.id}'),
+                        borderRadius: BorderRadius.circular(2),
+                        child: SizedBox(
+                          height: 3,
+                          child: LinearProgressIndicator(
+                            value: layer.opacity.clamp(0.0, 1.0),
+                            backgroundColor: pv.divider,
+                            color: isActive ? pv.accentText : pv.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 4),
+                toggle(
+                  on: layer.isVisible,
+                  onIcon: Icons.visibility_outlined,
+                  offIcon: Icons.visibility_off_outlined,
+                  label: strings.visibility,
+                  onTap: () => onLayerVisibilityChanged(index),
+                ),
+                toggle(
+                  on: layer.isLocked,
+                  onIcon: Icons.lock_outline,
+                  offIcon: Icons.lock_open_outlined,
+                  label: strings.editorLock,
+                  onTap: () => onLayerLockedChanged(index),
+                ),
+                const SizedBox(width: 4),
               ],
             ),
           ),

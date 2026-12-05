@@ -137,6 +137,7 @@ flutter:
 
   assets:
     - .env
+    - assets/cursors/
     - assets/vectors/
     - assets/images/
     - assets/animations/

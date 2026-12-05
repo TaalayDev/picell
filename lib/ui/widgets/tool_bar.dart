@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../app/theme/theme.dart';
 import '../../core.dart';
 import '../../core/utils/feature_flags.dart';
 import '../../data.dart';
@@ -27,7 +28,6 @@ import 'effects/effect_animation_generator_dialog.dart';
 import 'effects/effects_editor_dialog.dart';
 import 'effects/effects_selector_dialog.dart';
 import 'menu_value_field.dart';
-import 'pen_path_actions.dart';
 import 'selection_mode_toggle.dart';
 import 'selection_options_button.dart';
 import 'wand_options_bar.dart';
@@ -41,30 +41,25 @@ class ToolBar extends ConsumerWidget {
   final bool showPrevFrames;
   final Function(PixelTool) onSelectTool;
   final Function(PixelModifier) onSelectModifier;
-  final VoidCallback? onZoomIn;
-  final VoidCallback? onZoomOut;
-  final VoidCallback? onZoomFit;
-  final VoidCallback? onZoom100;
   final VoidCallback? onUndo;
+
+  /// Undo and redo at the right end. Off where the top bar already has them.
+  final bool showUndoRedo;
+
+  /// Small badges for active tile mode and onion skin. Off where the top bar
+  /// shows them as toggles.
+  final bool showViewIndicators;
   final VoidCallback? onRedo;
-  final VoidCallback? import;
-  final VoidCallback? export;
-  final VoidCallback? exportAsImage;
-  final VoidCallback? onShare;
   final VoidCallback? onEffects;
   final VoidCallback? onTemplates;
   final VoidCallback? onTilesetGenerator;
   final Function(TexturePattern, BlendMode)? onTextureSelected;
   final Color currentColor;
   final Function() onColorPicker;
-  final Function()? showPrevFramesOpacity;
-  final double onionSkinOpacity;
-  final ValueChanged<double>? onionSkinOpacityChanged;
   final bool currentLayerHasEffects; // Added flag to show if layer has effects
   final UserSubscription subscription;
   final Project project;
   final bool tileModeEnabled;
-  final VoidCallback? onToggleTileMode;
   final VoidCallback? onCopySelection;
   final VoidCallback? onCutSelection;
   final VoidCallback? onPasteSelection;
@@ -75,10 +70,7 @@ class ToolBar extends ConsumerWidget {
   final VoidCallback? onCropToSelection;
   final VoidCallback? onOpenTransform;
   final bool canPaste;
-  final VoidCallback? onShowHistory;
   final ValueNotifier<SelectionMode>? selectionMode;
-  final VoidCallback? onFinishPenPath;
-  final VoidCallback? onCancelPenPath;
 
   const ToolBar({
     super.key,
@@ -90,29 +82,19 @@ class ToolBar extends ConsumerWidget {
     required this.onSelectModifier,
     required this.onUndo,
     required this.onRedo,
+    this.showUndoRedo = true,
+    this.showViewIndicators = true,
     this.showPrevFrames = false,
-    this.onZoomIn,
-    this.onZoomOut,
-    this.onZoomFit,
-    this.onZoom100,
-    this.import,
-    this.export,
-    this.exportAsImage,
-    this.onShare,
     this.onEffects,
     this.onTextureSelected,
     this.onTemplates,
     this.onTilesetGenerator,
     required this.currentColor,
     required this.onColorPicker,
-    this.showPrevFramesOpacity,
-    this.onionSkinOpacity = 0.5,
-    this.onionSkinOpacityChanged,
     this.currentLayerHasEffects = false,
     required this.subscription,
     required this.project,
     this.tileModeEnabled = false,
-    this.onToggleTileMode,
     this.onCopySelection,
     this.onCutSelection,
     this.onPasteSelection,
@@ -123,10 +105,7 @@ class ToolBar extends ConsumerWidget {
     this.onCropToSelection,
     this.onOpenTransform,
     this.canPaste = false,
-    this.onShowHistory,
     this.selectionMode,
-    this.onFinishPenPath,
-    this.onCancelPenPath,
   });
 
   @override
@@ -138,380 +117,28 @@ class ToolBar extends ConsumerWidget {
     final size = MediaQuery.sizeOf(context);
     final screenSize = ScreenSize.forWidth(size.width) ?? ScreenSize.xs;
 
-    final editorSettings = ref.watch(editorSettingsNotifierProvider);
 
-    void openEffectSelector(
-      EffectWorkspace workspace, {
-      FilterKind? filterKind,
-      AnimationKind? animationKind,
-    }) {
-      final parentContext = context;
-      EffectSelectorDialog.present(
-        context: context,
-        builder: (context) => EffectSelectorDialog(
-          initialWorkspace: workspace,
-          lockWorkspace: true,
-          initialFilterKind: filterKind,
-          lockFilterKind: filterKind != null,
-          initialAnimationKind: animationKind,
-          lockAnimationKind: animationKind != null,
-          layer: notifier.currentLayer,
-          onEffectSelected: (effect) {
-            final descriptor = EffectCatalog.forType(effect.type);
-            if (descriptor.workspace == EffectWorkspace.animation && effect.isAnimation) {
-              EffectAnimationGeneratorDialog.showForCanvas(
-                context,
-                notifier: notifier,
-                effect: effect,
-                effects: [...notifier.currentLayer.effects, effect],
-                effectIndex: notifier.currentLayer.effects.length,
-                layerWidth: project.width,
-                layerHeight: project.height,
-              );
-              return;
-            }
-            if (descriptor.workspace == EffectWorkspace.generators) {
-              final sourceLayer = notifier.currentLayer;
-              EffectEditorDialog.show(
-                context: context,
-                effect: effect,
-                layerWidth: project.width,
-                layerHeight: project.height,
-                layerPixels: sourceLayer.pixels,
-                applyButtonText: Strings.of(context).apply,
-                onApply: (configuredEffect) {
-                  notifier.applyEffectToLayer(configuredEffect);
-                  AppNotification.success(
-                    parentContext,
-                    Strings.of(parentContext).effectsPanelAppliedToLayerMessage(
-                      configuredEffect.getName(parentContext),
-                    ),
-                    duration: const Duration(seconds: 2),
-                  );
-                },
-              );
-              return;
-            }
-            notifier.addLayerEffect(effect);
-          },
-        ),
-      );
-    }
-
+    // The wide layout's options bar: 40 high, under the top bar (which owns
+    // the top safe area).
+    final pv = context.pv;
     return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        bottom: false,
+      color: pv.surface,
+      child: DecoratedBox(
+        key: const ValueKey('editor-options-bar'),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: pv.divider))),
         child: SizedBox(
-          height: 45,
+          height: 40,
           width: double.infinity,
           child: Row(
         children: [
           const SizedBox(width: 4),
-          _TopBarMenuButton<_FileMenuAction>(
-            key: const ValueKey('toolbar-file-menu'),
-            label: Strings.of(context).fileMenu,
-            icon: Feather.save,
+          EditorAddMenu(
+            project: project,
             compact: screenSize.isMobile,
-            itemBuilder: (context) => [
-              _TopBarMenuItem(
-                value: _FileMenuAction.import,
-                icon: const AppIcon(AppIcons.album, size: 18),
-                title: Strings.of(context).open,
-                shortcut: _cmd('O'),
-              ),
-              if (kIsWeb ||
-                  defaultTargetPlatform == TargetPlatform.macOS ||
-                  defaultTargetPlatform == TargetPlatform.windows)
-                _TopBarMenuItem(
-                  value: _FileMenuAction.export,
-                  icon: const AppIcon(AppIcons.archive_down, size: 18),
-                  title: Strings.of(context).save,
-                  shortcut: _cmd('S'),
-                ),
-              _TopBarMenuItem(
-                value: _FileMenuAction.exportAsImage,
-                icon: const Icon(Icons.file_download_outlined, size: 18),
-                title: Strings.of(context).saveAs,
-                shortcut: _cmd('E'),
-              ),
-              _TopBarMenuItem(
-                value: _FileMenuAction.share,
-                icon: const AppIcon(AppIcons.share, size: 18),
-                title: Strings.of(context).share,
-              ),
-              _TopBarMenuItem(
-                value: _FileMenuAction.projects,
-                icon: const AppIcon(AppIcons.home, size: 18),
-                title: Strings.of(context).projects,
-              ),
-              const PopupMenuDivider(),
-              _TopBarMenuItem(
-                value: _FileMenuAction.history,
-                enabled: onShowHistory != null,
-                icon: const Icon(Icons.history_rounded, size: 18),
-                title: Strings.of(context).undoHistoryTitle,
-                shortcut: _cmd('H'),
-              ),
-              _TopBarMenuItem(
-                value: _FileMenuAction.keyboardShortcuts,
-                icon: const Icon(Icons.keyboard_rounded, size: 18),
-                title: Strings.of(context).keyboardShortcuts,
-                shortcut: '?',
-              ),
-              _TopBarMenuItem(
-                value: _FileMenuAction.settings,
-                icon: const Icon(Icons.settings_outlined, size: 18),
-                title: Strings.of(context).editorSettings,
-                shortcut: _cmd(','),
-                hasNotification: editorSettings.isStylusMode,
-              ),
-            ],
-            onSelected: (action) {
-              switch (action) {
-                case _FileMenuAction.import:
-                  import?.call();
-                case _FileMenuAction.export:
-                  export?.call();
-                case _FileMenuAction.exportAsImage:
-                  exportAsImage?.call();
-                case _FileMenuAction.share:
-                  onShare?.call();
-                case _FileMenuAction.projects:
-                  Navigator.of(context).pop();
-                case _FileMenuAction.history:
-                  onShowHistory?.call();
-                case _FileMenuAction.keyboardShortcuts:
-                  KeyboardShortcutsDialog.show(context);
-                case _FileMenuAction.settings:
-                  EditorSettingsDialog.show(context);
-              }
-            },
+            onTemplates: onTemplates,
+            onTilesetGenerator: onTilesetGenerator,
           ),
-          _TopBarMenuButton<_ViewMenuAction>(
-            key: const ValueKey('toolbar-view-menu'),
-            label: Strings.of(context).view,
-            icon: Icons.visibility_outlined,
-            compact: screenSize.isMobile,
-            itemBuilder: (context) => [
-              _TopBarMenuItem(
-                value: _ViewMenuAction.tileMode,
-                icon: const Icon(Icons.grid_view_rounded, size: 18),
-                title: Strings.of(context).tileModeTooltip,
-                shortcut: _shift('T'),
-                isChecked: tileModeEnabled,
-                enabled: onToggleTileMode != null,
-              ),
-              _TopBarMenuItem(
-                value: _ViewMenuAction.pixelGrid,
-                icon: const Icon(Icons.grid_on_rounded, size: 18),
-                title: Strings.of(context).showGrid,
-                shortcut: _cmd("'"),
-                isChecked: editorSettings.showPixelGrid,
-              ),
-              _TopBarMenuItem(
-                value: _ViewMenuAction.onionSkin,
-                icon: const Icon(Icons.animation_rounded, size: 18),
-                title: Strings.of(context).onionSkinTooltip,
-                shortcut: _shift('O'),
-                isChecked: showPrevFrames,
-                enabled: showPrevFramesOpacity != null,
-              ),
-              _TopBarMenuItem(
-                value: _ViewMenuAction.onionSkinOpacity,
-                icon: const Icon(Icons.opacity_rounded, size: 18),
-                title: 'Onion skin opacity',
-                enabled: onionSkinOpacityChanged != null,
-              ),
-              const PopupMenuDivider(),
-              _TopBarMenuItem(
-                value: _ViewMenuAction.zoomIn,
-                icon: const Icon(Feather.zoom_in, size: 18),
-                title: Strings.of(context).zoomIn,
-                shortcut: '+',
-                enabled: onZoomIn != null,
-              ),
-              _TopBarMenuItem(
-                value: _ViewMenuAction.zoomOut,
-                icon: const Icon(Feather.zoom_out, size: 18),
-                title: Strings.of(context).zoomOut,
-                shortcut: '-',
-                enabled: onZoomOut != null,
-              ),
-              if (onZoomFit != null)
-                _TopBarMenuItem(
-                  value: _ViewMenuAction.zoomFit,
-                  icon: const Icon(Icons.fit_screen_outlined, size: 18),
-                  title: Strings.of(context).zoomToFit,
-                  shortcut: '0',
-                ),
-              if (onZoom100 != null)
-                _TopBarMenuItem(
-                  value: _ViewMenuAction.zoom100,
-                  icon: const Icon(Icons.aspect_ratio_outlined, size: 18),
-                  title: Strings.of(context).zoomOneToOne,
-                  shortcut: '1',
-                ),
-            ],
-            onSelected: (action) {
-              switch (action) {
-                case _ViewMenuAction.tileMode:
-                  onToggleTileMode?.call();
-                case _ViewMenuAction.pixelGrid:
-                  ref.read(editorSettingsNotifierProvider.notifier).setShowPixelGrid(!editorSettings.showPixelGrid);
-                case _ViewMenuAction.onionSkin:
-                  showPrevFramesOpacity?.call();
-                case _ViewMenuAction.onionSkinOpacity:
-                  showDialog<void>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Onion skin opacity'),
-                      content: _OpacitySlider(
-                        opacity: onionSkinOpacity,
-                        onChanged: onionSkinOpacityChanged,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(Strings.of(context).done),
-                        ),
-                      ],
-                    ),
-                  );
-                case _ViewMenuAction.zoomIn:
-                  onZoomIn?.call();
-                case _ViewMenuAction.zoomOut:
-                  onZoomOut?.call();
-                case _ViewMenuAction.zoomFit:
-                  onZoomFit?.call();
-                case _ViewMenuAction.zoom100:
-                  onZoom100?.call();
-              }
-            },
-          ),
-          _TopBarMenuButton<_AddMenuAction>(
-            key: const ValueKey('toolbar-add-menu'),
-            label: Strings.of(context).add,
-            icon: Icons.add_box_outlined,
-            compact: screenSize.isMobile,
-            itemBuilder: (context) => [
-              _SubmenuTopBarMenuItem(
-                key: const ValueKey('toolbar-add-filters'),
-                icon: const Icon(Icons.filter_alt_outlined, size: 18),
-                title: Strings.of(context).effectWorkspaceFilters,
-                items: [
-                  _SubmenuItem(
-                    key: const ValueKey('toolbar-add-filter-effects'),
-                    icon: const Icon(Icons.filter_alt_outlined, size: 18),
-                    title: Strings.of(context).effectWorkspaceFilters,
-                    shortcut: _alt('1'),
-                    onTap: () {
-                      openEffectSelector(
-                        EffectWorkspace.filters,
-                        filterKind: FilterKind.filter,
-                      );
-                    },
-                  ),
-                  _SubmenuItem(
-                    key: const ValueKey('toolbar-add-distortions'),
-                    icon: const Icon(Icons.waves_outlined, size: 18),
-                    title: Strings.of(context).effectWorkspaceDistortions,
-                    shortcut: _alt('7'),
-                    onTap: () {
-                      openEffectSelector(
-                        EffectWorkspace.filters,
-                        filterKind: FilterKind.distortion,
-                      );
-                    },
-                  ),
-                ],
-              ),
-              _TopBarMenuItem(
-                key: const ValueKey('toolbar-add-textures'),
-                value: _AddMenuAction.textures,
-                icon: const Icon(Icons.texture_outlined, size: 18),
-                title: Strings.of(context).effectWorkspaceTextures,
-                shortcut: _alt('2'),
-              ),
-              _TopBarMenuItem(
-                key: const ValueKey('toolbar-add-generators'),
-                value: _AddMenuAction.generators,
-                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                title: Strings.of(context).effectWorkspaceGenerators,
-                shortcut: _alt('3'),
-              ),
-              _SubmenuTopBarMenuItem(
-                key: const ValueKey('toolbar-add-animation'),
-                icon: const Icon(Icons.auto_awesome_motion_outlined, size: 18),
-                title: Strings.of(context).effectWorkspaceAnimation,
-                items: [
-                  _SubmenuItem(
-                    key: const ValueKey('toolbar-add-animation-transformers'),
-                    icon: const Icon(Icons.transform, size: 18),
-                    title: Strings.of(context).animationTransformers,
-                    shortcut: _alt('4'),
-                    onTap: () {
-                      openEffectSelector(
-                        EffectWorkspace.animation,
-                        animationKind: AnimationKind.transformer,
-                      );
-                    },
-                  ),
-                  _SubmenuItem(
-                    key: const ValueKey('toolbar-add-animation-special-effects'),
-                    icon: const Icon(Icons.auto_awesome, size: 18),
-                    title: Strings.of(context).animationSpecialEffects,
-                    shortcut: _alt('5'),
-                    onTap: () {
-                      openEffectSelector(
-                        EffectWorkspace.animation,
-                        animationKind: AnimationKind.specialEffect,
-                      );
-                    },
-                  ),
-                ],
-              ),
-              _TopBarMenuItem(
-                key: const ValueKey('toolbar-add-lighting'),
-                value: _AddMenuAction.lighting,
-                icon: const Icon(Icons.light_mode_outlined, size: 18),
-                title: Strings.of(context).effectWorkspaceLighting,
-                shortcut: _alt('6'),
-              ),
-              const PopupMenuDivider(),
-              if (kTilesetGeneratorEnabled)
-                _TopBarMenuItem(
-                  value: _AddMenuAction.tileset,
-                  icon: const Icon(Icons.grid_view, size: 18),
-                  title: 'Tileset Generator',
-                ),
-              _TopBarMenuItem(
-                value: _AddMenuAction.templates,
-                icon: const AppIcon(AppIcons.gallery_wide, size: 18),
-                title: Strings.of(context).templateGallery,
-                enabled: onTemplates != null,
-              ),
-            ],
-            onSelected: (action) {
-              switch (action) {
-                case _AddMenuAction.textures:
-                  openEffectSelector(EffectWorkspace.textures);
-                case _AddMenuAction.generators:
-                  openEffectSelector(EffectWorkspace.generators);
-                case _AddMenuAction.lighting:
-                  openEffectSelector(EffectWorkspace.lighting);
-                case _AddMenuAction.tileset:
-                  if (onTilesetGenerator != null) {
-                    onTilesetGenerator!();
-                  } else {
-                    Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => const TilesetCollectionScreen()));
-                  }
-                case _AddMenuAction.templates:
-                  onTemplates?.call();
-              }
-            },
-          ),
+          if (showViewIndicators)
           _ActiveViewIndicators(
             tileModeEnabled: tileModeEnabled,
             pixelGridEnabled: false, // editorSettings.showPixelGrid,
@@ -529,124 +156,7 @@ class ToolBar extends ConsumerWidget {
                 builder: (context, tool, child) {
                   return Row(
                     children: [
-                      ValueListenableBuilder<PixelModifier>(
-                        valueListenable: currentModifier,
-                        builder: (context, modifier, child) {
-                          Widget iconForModifier(PixelModifier m, Color color) {
-                            switch (m) {
-                              case PixelModifier.mirror:
-                                return SvgPicture.asset(
-                                  Assets.vectors.reflectSymmetry,
-                                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                                  width: 22,
-                                  height: 22,
-                                );
-                              case PixelModifier.radial:
-                                return Icon(Icons.filter_vintage, color: color, size: 22);
-                              case PixelModifier.outline:
-                                return Icon(Icons.border_outer, color: color, size: 22);
-                              case PixelModifier.shadow:
-                                return Icon(Icons.layers, color: color, size: 22);
-                              case PixelModifier.glow:
-                                return Icon(Icons.auto_awesome, color: color, size: 22);
-                              case PixelModifier.none:
-                                return SvgPicture.asset(
-                                  Assets.vectors.reflectSymmetry,
-                                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                                  width: 22,
-                                  height: 22,
-                                );
-                            }
-                          }
-
-                          final isActive = modifier != PixelModifier.none;
-                          final activeColor = Colors.blue;
-                          final defaultColor = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
-
-                          return PopupMenuButton<PixelModifier>(
-                            key: const ValueKey('toolbar-modifier-menu'),
-                            tooltip: 'Drawing Modifiers',
-                            icon: iconForModifier(modifier, isActive ? activeColor : defaultColor),
-                            onSelected: (selected) {
-                              if (selected == modifier) {
-                                onSelectModifier(PixelModifier.none);
-                              } else {
-                                onSelectModifier(selected);
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              const PopupMenuItem(
-                                value: PixelModifier.none,
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.block, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('None'),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: PixelModifier.mirror,
-                                child: Row(
-                                  children: [
-                                    SvgPicture.asset(
-                                      Assets.vectors.reflectSymmetry,
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: ColorFilter.mode(
-                                        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const Text('Mirror Symmetry'),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: PixelModifier.radial,
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.filter_vintage, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('Radial Symmetry'),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: PixelModifier.outline,
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.border_outer, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('Contour Outline'),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: PixelModifier.shadow,
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.layers, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('Drop Shadow'),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: PixelModifier.glow,
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.auto_awesome, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('Glow Aura'),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                      EditorModifierMenu(currentModifier: currentModifier, onSelectModifier: onSelectModifier),
                       if (!screenSize.isMobile) ...[
                         if (tool == PixelTool.brush ||
                             tool == PixelTool.eraser ||
@@ -693,13 +203,6 @@ class ToolBar extends ConsumerWidget {
                           GradientOptionsBar(primaryColor: currentColor),
                           const SizedBox(width: 8),
                         ],
-                        if (tool == PixelTool.pen && onFinishPenPath != null && onCancelPenPath != null) ...[
-                          PenPathActions(
-                            onFinish: onFinishPenPath!,
-                            onCancel: onCancelPenPath!,
-                          ),
-                          const SizedBox(width: 8),
-                        ],
                       ],
                       if (!screenSize.isMobile)
                         SelectionOptionsButton(
@@ -731,6 +234,7 @@ class ToolBar extends ConsumerWidget {
               ),
             ),
           ),
+          if (showUndoRedo) ...[
           IconButton(
             icon: Icon(
               Icons.undo,
@@ -747,6 +251,7 @@ class ToolBar extends ConsumerWidget {
             onPressed: onRedo,
             tooltip: Strings.of(context).redo,
           ),
+          ],
           const SizedBox(width: 4),
         ],
       ),
@@ -754,28 +259,6 @@ class ToolBar extends ConsumerWidget {
       ),
     );
   }
-}
-
-enum _FileMenuAction {
-  import,
-  export,
-  exportAsImage,
-  share,
-  projects,
-  history,
-  keyboardShortcuts,
-  settings,
-}
-
-enum _ViewMenuAction {
-  tileMode,
-  pixelGrid,
-  onionSkin,
-  onionSkinOpacity,
-  zoomIn,
-  zoomOut,
-  zoomFit,
-  zoom100,
 }
 
 enum _AddMenuAction {
@@ -1443,3 +926,661 @@ class _OpacitySliderState extends State<_OpacitySlider> {
 }
 
 /// Quick toggle for pixel grid overlay, with a dot indicator when active.
+
+enum _MoreAction {
+  import,
+  saveProject,
+  exportAsImage,
+  share,
+  history,
+  keyboardShortcuts,
+  settings,
+  focusMode,
+  tileMode,
+  pixelGrid,
+  onionSkin,
+  onionSkinOpacity,
+  zoomIn,
+  zoomOut,
+  zoomFit,
+  zoom100,
+}
+
+/// The top bar's "More" menu: file actions first, then view options.
+///
+/// Wide windows show grid, tile mode, onion skin and history as top-bar
+/// buttons, so [includeViewToggles] and [includeHistory] leave them out here.
+class EditorMoreMenu extends ConsumerStatefulWidget {
+  const EditorMoreMenu({
+    super.key,
+    required this.child,
+    this.onImport,
+    this.onSaveProject,
+    this.onExportAsImage,
+    this.onShare,
+    this.onShowHistory,
+    this.includeHistory = true,
+    this.includeViewToggles = true,
+    this.tileModeEnabled = false,
+    this.onToggleTileMode,
+    this.showPrevFrames = false,
+    this.onToggleOnionSkin,
+    this.onionSkinOpacity = 0.5,
+    this.onionSkinOpacityChanged,
+    this.onZoomIn,
+    this.onZoomOut,
+    this.onZoomFit,
+    this.onZoom100,
+    this.onFocusMode,
+  });
+
+  /// Builds the button; call `open` to show the menu.
+  final Widget Function(BuildContext context, VoidCallback open) child;
+
+  final VoidCallback? onImport;
+  final VoidCallback? onSaveProject;
+  final VoidCallback? onExportAsImage;
+  final VoidCallback? onShare;
+  final VoidCallback? onShowHistory;
+  final bool includeHistory;
+  final bool includeViewToggles;
+  final bool tileModeEnabled;
+  final VoidCallback? onToggleTileMode;
+  final bool showPrevFrames;
+  final VoidCallback? onToggleOnionSkin;
+  final double onionSkinOpacity;
+  final ValueChanged<double>? onionSkinOpacityChanged;
+  final VoidCallback? onZoomIn;
+  final VoidCallback? onZoomOut;
+  final VoidCallback? onZoomFit;
+  final VoidCallback? onZoom100;
+
+  /// Hides all chrome but the canvas; Tab or the restore pill brings it back.
+  final VoidCallback? onFocusMode;
+
+  @override
+  ConsumerState<EditorMoreMenu> createState() => _EditorMoreMenuState();
+}
+
+class _EditorMoreMenuState extends ConsumerState<EditorMoreMenu> {
+  final _menuKey = GlobalKey<PopupMenuButtonState<_MoreAction>>();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final editorSettings = ref.watch(editorSettingsNotifierProvider);
+    final canSaveProject = kIsWeb ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows;
+
+    return PopupMenuButton<_MoreAction>(
+      key: _menuKey,
+      tooltip: '',
+      // Opened by the child (key); see EditorToolGroupButton.
+      enabled: false,
+      enableFeedback: false,
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 500),
+      position: PopupMenuPosition.under,
+      itemBuilder: (context) => [
+        _TopBarMenuItem(
+          value: _MoreAction.import,
+          icon: const AppIcon(AppIcons.album, size: 18),
+          title: strings.open,
+          shortcut: _cmd('O'),
+          enabled: widget.onImport != null,
+        ),
+        if (canSaveProject)
+          _TopBarMenuItem(
+            value: _MoreAction.saveProject,
+            icon: const AppIcon(AppIcons.archive_down, size: 18),
+            title: strings.save,
+            shortcut: _cmd('S'),
+            enabled: widget.onSaveProject != null,
+          ),
+        _TopBarMenuItem(
+          value: _MoreAction.exportAsImage,
+          icon: const Icon(Icons.file_download_outlined, size: 18),
+          title: strings.saveAs,
+          shortcut: _cmd('E'),
+          enabled: widget.onExportAsImage != null,
+        ),
+        _TopBarMenuItem(
+          value: _MoreAction.share,
+          icon: const AppIcon(AppIcons.share, size: 18),
+          title: strings.share,
+          enabled: widget.onShare != null,
+        ),
+        const PopupMenuDivider(),
+        if (widget.includeHistory)
+          _TopBarMenuItem(
+            value: _MoreAction.history,
+            enabled: widget.onShowHistory != null,
+            icon: const Icon(Icons.history_rounded, size: 18),
+            title: strings.undoHistoryTitle,
+            shortcut: _cmd('H'),
+          ),
+        _TopBarMenuItem(
+          value: _MoreAction.keyboardShortcuts,
+          icon: const Icon(Icons.keyboard_rounded, size: 18),
+          title: strings.keyboardShortcuts,
+          shortcut: '?',
+        ),
+        _TopBarMenuItem(
+          value: _MoreAction.settings,
+          icon: const Icon(Icons.settings_outlined, size: 18),
+          title: strings.editorSettings,
+          shortcut: _cmd(','),
+          hasNotification: editorSettings.isStylusMode,
+        ),
+        if (widget.onFocusMode != null)
+          _TopBarMenuItem(
+            value: _MoreAction.focusMode,
+            icon: const Icon(Icons.fullscreen_rounded, size: 18),
+            title: strings.editorFocusMode,
+            shortcut: 'Tab',
+          ),
+        const PopupMenuDivider(),
+        if (widget.includeViewToggles) ...[
+          _TopBarMenuItem(
+            value: _MoreAction.tileMode,
+            icon: const Icon(Icons.grid_view_rounded, size: 18),
+            title: strings.tileModeTooltip,
+            shortcut: _shift('T'),
+            isChecked: widget.tileModeEnabled,
+            enabled: widget.onToggleTileMode != null,
+          ),
+          _TopBarMenuItem(
+            value: _MoreAction.pixelGrid,
+            icon: const Icon(Icons.grid_on_rounded, size: 18),
+            title: strings.showGrid,
+            shortcut: _cmd("'"),
+            isChecked: editorSettings.showPixelGrid,
+          ),
+          _TopBarMenuItem(
+            value: _MoreAction.onionSkin,
+            icon: const Icon(Icons.animation_rounded, size: 18),
+            title: strings.onionSkinTooltip,
+            shortcut: _shift('O'),
+            isChecked: widget.showPrevFrames,
+            enabled: widget.onToggleOnionSkin != null,
+          ),
+        ],
+        _TopBarMenuItem(
+          value: _MoreAction.onionSkinOpacity,
+          icon: const Icon(Icons.opacity_rounded, size: 18),
+          title: 'Onion skin opacity',
+          enabled: widget.onionSkinOpacityChanged != null,
+        ),
+        const PopupMenuDivider(),
+        _TopBarMenuItem(
+          value: _MoreAction.zoomIn,
+          icon: const Icon(Feather.zoom_in, size: 18),
+          title: strings.zoomIn,
+          shortcut: '+',
+          enabled: widget.onZoomIn != null,
+        ),
+        _TopBarMenuItem(
+          value: _MoreAction.zoomOut,
+          icon: const Icon(Feather.zoom_out, size: 18),
+          title: strings.zoomOut,
+          shortcut: '-',
+          enabled: widget.onZoomOut != null,
+        ),
+        if (widget.onZoomFit != null)
+          _TopBarMenuItem(
+            value: _MoreAction.zoomFit,
+            icon: const Icon(Icons.fit_screen_outlined, size: 18),
+            title: strings.zoomToFit,
+            shortcut: '0',
+          ),
+        if (widget.onZoom100 != null)
+          _TopBarMenuItem(
+            value: _MoreAction.zoom100,
+            icon: const Icon(Icons.aspect_ratio_outlined, size: 18),
+            title: strings.zoomOneToOne,
+            shortcut: '1',
+          ),
+      ],
+      onSelected: (action) {
+        switch (action) {
+          case _MoreAction.import:
+            widget.onImport?.call();
+          case _MoreAction.saveProject:
+            widget.onSaveProject?.call();
+          case _MoreAction.exportAsImage:
+            widget.onExportAsImage?.call();
+          case _MoreAction.share:
+            widget.onShare?.call();
+          case _MoreAction.history:
+            widget.onShowHistory?.call();
+          case _MoreAction.keyboardShortcuts:
+            KeyboardShortcutsDialog.show(context);
+          case _MoreAction.settings:
+            EditorSettingsDialog.show(context);
+          case _MoreAction.focusMode:
+            widget.onFocusMode?.call();
+          case _MoreAction.tileMode:
+            widget.onToggleTileMode?.call();
+          case _MoreAction.pixelGrid:
+            ref.read(editorSettingsNotifierProvider.notifier).setShowPixelGrid(!editorSettings.showPixelGrid);
+          case _MoreAction.onionSkin:
+            widget.onToggleOnionSkin?.call();
+          case _MoreAction.onionSkinOpacity:
+            showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Onion skin opacity'),
+                content: _OpacitySlider(
+                  opacity: widget.onionSkinOpacity,
+                  onChanged: widget.onionSkinOpacityChanged,
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(strings.done),
+                  ),
+                ],
+              ),
+            );
+          case _MoreAction.zoomIn:
+            widget.onZoomIn?.call();
+          case _MoreAction.zoomOut:
+            widget.onZoomOut?.call();
+          case _MoreAction.zoomFit:
+            widget.onZoomFit?.call();
+          case _MoreAction.zoom100:
+            widget.onZoom100?.call();
+        }
+      },
+      child: widget.child(context, () => _menuKey.currentState?.showButtonMenu()),
+    );
+  }
+}
+
+
+/// The Add menu: effects, textures, generators, lighting, tileset generator
+/// and templates. A labelled button in the options bar, or any button via
+/// [child] (the phone dock's More slot).
+class EditorAddMenu extends ConsumerStatefulWidget {
+  const EditorAddMenu({
+    super.key,
+    required this.project,
+    this.compact = false,
+    this.onTemplates,
+    this.onTilesetGenerator,
+    this.child,
+  });
+
+  final Project project;
+  final bool compact;
+  final VoidCallback? onTemplates;
+  final VoidCallback? onTilesetGenerator;
+
+  /// Builds a custom button; call `open` to show the menu.
+  final Widget Function(BuildContext context, VoidCallback open)? child;
+
+  @override
+  ConsumerState<EditorAddMenu> createState() => _EditorAddMenuState();
+}
+
+class _EditorAddMenuState extends ConsumerState<EditorAddMenu> {
+  final _menuKey = GlobalKey<PopupMenuButtonState<_AddMenuAction>>();
+
+  void openEffectSelector(
+    EffectWorkspace workspace, {
+    FilterKind? filterKind,
+    AnimationKind? animationKind,
+  }) {
+    final parentContext = context;
+    final notifier = ref.read(pixelCanvasNotifierProvider(widget.project).notifier);
+    final project = widget.project;
+    EffectSelectorDialog.present(
+      context: context,
+      builder: (context) => EffectSelectorDialog(
+        initialWorkspace: workspace,
+        lockWorkspace: true,
+        initialFilterKind: filterKind,
+        lockFilterKind: filterKind != null,
+        initialAnimationKind: animationKind,
+        lockAnimationKind: animationKind != null,
+        layer: notifier.currentLayer,
+        onEffectSelected: (effect) {
+          final descriptor = EffectCatalog.forType(effect.type);
+          if (descriptor.workspace == EffectWorkspace.animation && effect.isAnimation) {
+            EffectAnimationGeneratorDialog.showForCanvas(
+              context,
+              notifier: notifier,
+              effect: effect,
+              effects: [...notifier.currentLayer.effects, effect],
+              effectIndex: notifier.currentLayer.effects.length,
+              layerWidth: project.width,
+              layerHeight: project.height,
+            );
+            return;
+          }
+          if (descriptor.workspace == EffectWorkspace.generators) {
+            final sourceLayer = notifier.currentLayer;
+            EffectEditorDialog.show(
+              context: context,
+              effect: effect,
+              layerWidth: project.width,
+              layerHeight: project.height,
+              layerPixels: sourceLayer.pixels,
+              applyButtonText: Strings.of(context).apply,
+              onApply: (configuredEffect) {
+                notifier.applyEffectToLayer(configuredEffect);
+                AppNotification.success(
+                  parentContext,
+                  Strings.of(parentContext).effectsPanelAppliedToLayerMessage(
+                    configuredEffect.getName(parentContext),
+                  ),
+                  duration: const Duration(seconds: 2),
+                );
+              },
+            );
+            return;
+          }
+          notifier.addLayerEffect(effect);
+        },
+      ),
+    );
+  }
+
+  List<PopupMenuEntry<_AddMenuAction>> _items(BuildContext context) => [
+        _SubmenuTopBarMenuItem(
+          key: const ValueKey('toolbar-add-filters'),
+          icon: const Icon(Icons.filter_alt_outlined, size: 18),
+          title: Strings.of(context).effectWorkspaceFilters,
+          items: [
+            _SubmenuItem(
+              key: const ValueKey('toolbar-add-filter-effects'),
+              icon: const Icon(Icons.filter_alt_outlined, size: 18),
+              title: Strings.of(context).effectWorkspaceFilters,
+              shortcut: _alt('1'),
+              onTap: () {
+                openEffectSelector(
+                  EffectWorkspace.filters,
+                  filterKind: FilterKind.filter,
+                );
+              },
+            ),
+            _SubmenuItem(
+              key: const ValueKey('toolbar-add-distortions'),
+              icon: const Icon(Icons.waves_outlined, size: 18),
+              title: Strings.of(context).effectWorkspaceDistortions,
+              shortcut: _alt('7'),
+              onTap: () {
+                openEffectSelector(
+                  EffectWorkspace.filters,
+                  filterKind: FilterKind.distortion,
+                );
+              },
+            ),
+          ],
+        ),
+        _TopBarMenuItem(
+          key: const ValueKey('toolbar-add-textures'),
+          value: _AddMenuAction.textures,
+          icon: const Icon(Icons.texture_outlined, size: 18),
+          title: Strings.of(context).effectWorkspaceTextures,
+          shortcut: _alt('2'),
+        ),
+        _TopBarMenuItem(
+          key: const ValueKey('toolbar-add-generators'),
+          value: _AddMenuAction.generators,
+          icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+          title: Strings.of(context).effectWorkspaceGenerators,
+          shortcut: _alt('3'),
+        ),
+        _SubmenuTopBarMenuItem(
+          key: const ValueKey('toolbar-add-animation'),
+          icon: const Icon(Icons.auto_awesome_motion_outlined, size: 18),
+          title: Strings.of(context).effectWorkspaceAnimation,
+          items: [
+            _SubmenuItem(
+              key: const ValueKey('toolbar-add-animation-transformers'),
+              icon: const Icon(Icons.transform, size: 18),
+              title: Strings.of(context).animationTransformers,
+              shortcut: _alt('4'),
+              onTap: () {
+                openEffectSelector(
+                  EffectWorkspace.animation,
+                  animationKind: AnimationKind.transformer,
+                );
+              },
+            ),
+            _SubmenuItem(
+              key: const ValueKey('toolbar-add-animation-special-effects'),
+              icon: const Icon(Icons.auto_awesome, size: 18),
+              title: Strings.of(context).animationSpecialEffects,
+              shortcut: _alt('5'),
+              onTap: () {
+                openEffectSelector(
+                  EffectWorkspace.animation,
+                  animationKind: AnimationKind.specialEffect,
+                );
+              },
+            ),
+          ],
+        ),
+        _TopBarMenuItem(
+          key: const ValueKey('toolbar-add-lighting'),
+          value: _AddMenuAction.lighting,
+          icon: const Icon(Icons.light_mode_outlined, size: 18),
+          title: Strings.of(context).effectWorkspaceLighting,
+          shortcut: _alt('6'),
+        ),
+        const PopupMenuDivider(),
+        if (kTilesetGeneratorEnabled)
+          _TopBarMenuItem(
+            value: _AddMenuAction.tileset,
+            icon: const Icon(Icons.grid_view, size: 18),
+            title: 'Tileset Generator',
+          ),
+        _TopBarMenuItem(
+          value: _AddMenuAction.templates,
+          icon: const AppIcon(AppIcons.gallery_wide, size: 18),
+          title: Strings.of(context).templateGallery,
+          enabled: widget.onTemplates != null,
+        ),
+      ];
+
+  void _onSelected(_AddMenuAction action) {
+    switch (action) {
+      case _AddMenuAction.textures:
+        openEffectSelector(EffectWorkspace.textures);
+      case _AddMenuAction.generators:
+        openEffectSelector(EffectWorkspace.generators);
+      case _AddMenuAction.lighting:
+        openEffectSelector(EffectWorkspace.lighting);
+      case _AddMenuAction.tileset:
+        if (widget.onTilesetGenerator != null) {
+          widget.onTilesetGenerator!();
+        } else {
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => const TilesetCollectionScreen()));
+        }
+      case _AddMenuAction.templates:
+        widget.onTemplates?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = widget.child;
+    if (child == null) {
+      return _TopBarMenuButton<_AddMenuAction>(
+        key: const ValueKey('toolbar-add-menu'),
+        label: Strings.of(context).add,
+        icon: Icons.add_box_outlined,
+        compact: widget.compact,
+        itemBuilder: _items,
+        onSelected: _onSelected,
+      );
+    }
+    return PopupMenuButton<_AddMenuAction>(
+      key: _menuKey,
+      tooltip: '',
+      // Opened by the child (key); see EditorToolGroupButton.
+      enabled: false,
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 500),
+      itemBuilder: _items,
+      onSelected: _onSelected,
+      child: child(context, () => _menuKey.currentState?.showButtonMenu()),
+    );
+  }
+}
+
+
+/// Symmetry and stroke modifiers (mirror, radial, outline, shadow, glow).
+/// Choosing the active one again turns it off.
+class EditorModifierMenu extends StatefulWidget {
+  const EditorModifierMenu({
+    super.key,
+    required this.currentModifier,
+    required this.onSelectModifier,
+    this.child,
+  });
+
+  final ValueNotifier<PixelModifier> currentModifier;
+  final ValueChanged<PixelModifier> onSelectModifier;
+
+  /// Builds a custom button for the active modifier; call `open` to show the menu.
+  final Widget Function(BuildContext context, PixelModifier modifier, VoidCallback open)? child;
+
+  static Widget iconFor(PixelModifier m, Color color, {double size = 22}) {
+    switch (m) {
+      case PixelModifier.mirror:
+        return SvgPicture.asset(
+          Assets.vectors.reflectSymmetry,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          width: size,
+          height: size,
+        );
+      case PixelModifier.radial:
+        return Icon(Icons.filter_vintage, color: color, size: size);
+      case PixelModifier.outline:
+        return Icon(Icons.border_outer, color: color, size: size);
+      case PixelModifier.shadow:
+        return Icon(Icons.layers, color: color, size: size);
+      case PixelModifier.glow:
+        return Icon(Icons.auto_awesome, color: color, size: size);
+      case PixelModifier.none:
+        return SvgPicture.asset(
+          Assets.vectors.reflectSymmetry,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          width: size,
+          height: size,
+        );
+    }
+  }
+
+  @override
+  State<EditorModifierMenu> createState() => _EditorModifierMenuState();
+}
+
+class _EditorModifierMenuState extends State<EditorModifierMenu> {
+  final _menuKey = GlobalKey<PopupMenuButtonState<PixelModifier>>();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<PixelModifier>(
+      valueListenable: widget.currentModifier,
+      builder: (context, modifier, _) {
+        final isActive = modifier != PixelModifier.none;
+        final defaultColor = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
+        void onSelected(PixelModifier selected) =>
+            widget.onSelectModifier(selected == modifier ? PixelModifier.none : selected);
+        List<PopupMenuEntry<PixelModifier>> items(BuildContext context) => [
+              const PopupMenuItem(
+                value: PixelModifier.none,
+                child: Row(
+                  children: [
+                    Icon(Icons.block, size: 20),
+                    SizedBox(width: 8),
+                    Text('None'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: PixelModifier.mirror,
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      Assets.vectors.reflectSymmetry,
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(
+                        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text('Mirror Symmetry'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: PixelModifier.radial,
+                child: Row(
+                  children: [
+                    Icon(Icons.filter_vintage, size: 20),
+                    SizedBox(width: 8),
+                    Text('Radial Symmetry'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: PixelModifier.outline,
+                child: Row(
+                  children: [
+                    Icon(Icons.border_outer, size: 20),
+                    SizedBox(width: 8),
+                    Text('Contour Outline'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: PixelModifier.shadow,
+                child: Row(
+                  children: [
+                    Icon(Icons.layers, size: 20),
+                    SizedBox(width: 8),
+                    Text('Drop Shadow'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: PixelModifier.glow,
+                child: Row(
+                  children: [
+                    Icon(Icons.auto_awesome, size: 20),
+                    SizedBox(width: 8),
+                    Text('Glow Aura'),
+                  ],
+                ),
+              ),
+            ];
+        final child = widget.child;
+        if (child == null) {
+          return PopupMenuButton<PixelModifier>(
+            key: const ValueKey('toolbar-modifier-menu'),
+            tooltip: 'Drawing Modifiers',
+            icon: EditorModifierMenu.iconFor(modifier, isActive ? Theme.of(context).colorScheme.primary : defaultColor),
+            onSelected: onSelected,
+            itemBuilder: items,
+          );
+        }
+        return PopupMenuButton<PixelModifier>(
+          key: _menuKey,
+          tooltip: '',
+          // Opened by the child (key); see EditorToolGroupButton.
+          enabled: false,
+          onSelected: onSelected,
+          itemBuilder: items,
+          child: child(context, modifier, () => _menuKey.currentState?.showButtonMenu()),
+        );
+      },
+    );
+  }
+}

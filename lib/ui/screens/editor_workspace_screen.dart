@@ -9,6 +9,7 @@ import '../../pixel/providers/pixel_canvas_provider.dart';
 import '../../providers/editor_workspace_provider.dart';
 import '../../providers/projects_provider.dart';
 import '../widgets/project_tabs_bar.dart';
+import 'editor/editor_workspace_scope.dart';
 import '../widgets/project_tab_launcher.dart';
 import '../widgets/project_workspace_shortcuts.dart';
 import 'pixel_canvas_screen.dart';
@@ -298,6 +299,7 @@ class _EditorWorkspaceScreenState extends ConsumerState<EditorWorkspaceScreen> {
     final workspace = ref.watch(editorWorkspaceProvider);
     final workspaceNotifier = ref.read(editorWorkspaceProvider.notifier);
     final activeIndex = workspace.activeIndex;
+    final showTabsBar = activeIndex < 0 || workspace.tabs[activeIndex].project.type == ProjectType.proceduralTileset;
 
     return PopScope(
         canPop: _allowExit,
@@ -318,21 +320,32 @@ class _EditorWorkspaceScreenState extends ConsumerState<EditorWorkspaceScreen> {
           },
           child: Scaffold(
             backgroundColor: Theme.of(context).colorScheme.surface,
-            body: Column(
+            body: EditorWorkspaceScope(
+              state: workspace,
+              loadingProjectId: _loadingProjectId,
+              onActivate: _activateProject,
+              onClose: _closeProjectTab,
+              onReorder: workspaceNotifier.reorderTabs,
+              onOpenProject: _showProjectPicker,
+              onExit: _exitWorkspace,
+              child: Column(
               children: [
-                ProjectTabsBar(
-                  state: workspace,
-                  onProjectSelected: _activateProject,
-                  onProjectClosed: (projectId) => _closeProject(projectId),
-                  onProjectReordered: workspaceNotifier.reorderTabs,
-                  onOpenProject: _showProjectPicker,
-                  onShowProjects: _exitWorkspace,
-                  loadingProjectId: _loadingProjectId,
-                ),
+                // Pixel editors draw the tabs in their own top bar; the
+                // tileset studio still uses this strip.
+                if (showTabsBar)
+                  ProjectTabsBar(
+                    state: workspace,
+                    onProjectSelected: _activateProject,
+                    onProjectClosed: _closeProjectTab,
+                    onProjectReordered: workspaceNotifier.reorderTabs,
+                    onOpenProject: _showProjectPicker,
+                    onShowProjects: _exitWorkspace,
+                    loadingProjectId: _loadingProjectId,
+                  ),
                 Expanded(
                   child: MediaQuery.removePadding(
                     context: context,
-                    removeTop: true,
+                    removeTop: showTabsBar,
                     child: activeIndex < 0
                         ? const SizedBox.shrink()
                         : IndexedStack(
@@ -377,7 +390,10 @@ class _EditorWorkspaceScreenState extends ConsumerState<EditorWorkspaceScreen> {
                 ),
               ],
             ),
+            ),
           ),
         ));
   }
+
+  void _closeProjectTab(int projectId) => _closeProject(projectId);
 }

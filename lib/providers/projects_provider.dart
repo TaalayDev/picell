@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/services/drop_handler_service.dart';
 import '../core/services/error_report_service.dart';
+import '../core/utils/project_library.dart';
 import '../data.dart';
 import '../data/models/progression_model.dart';
 import 'progression_provider.dart';
@@ -101,6 +102,15 @@ class Projects extends _$Projects {
       }
     }
     return project;
+  }
+
+  /// Copies a project with all its states, frames and layers. Goes straight
+  /// to the repository: a copy is not new work, so it earns no quest progress.
+  Future<Project?> duplicateProject(int projectId, {required String name}) async {
+    final source = await ref.read(projectRepo).fetchProject(projectId);
+    if (source == null) return null;
+    ref.read(analyticsProvider).logEvent(name: 'duplicate_project', parameters: {'project_id': projectId});
+    return ref.read(projectRepo).createProject(duplicateOf(source, name: name, now: DateTime.now()));
   }
 
   Future<void> renameProject(int projectId, String name) async {

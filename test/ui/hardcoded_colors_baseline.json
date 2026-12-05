@@ -2,7 +2,6 @@
   "lib/ui/screens/challenge_screen.dart": 1,
   "lib/ui/screens/effect_icon_generator_screen.dart": 4,
   "lib/ui/screens/project_detail_screen.dart": 3,
-  "lib/ui/screens/projects/desktop_projects.dart": 3,
   "lib/ui/screens/rig_editor/rig_canvas.dart": 5,
   "lib/ui/screens/rig_editor/rig_panels.dart": 1,
   "lib/ui/screens/rig_editor/rig_style.dart": 1,
@@ -11,9 +10,8 @@
   "lib/ui/screens/tileset_generator/tileset_generator_screen.dart": 8,
   "lib/ui/screens/tileset_generator/tileset_surface_editor.dart": 15,
   "lib/ui/screens/tileset_generator/tileset_workspace.dart": 2,
-  "lib/ui/widgets/animation_timeline.dart": 1,
   "lib/ui/widgets/app_icon.dart": 1,
-  "lib/ui/widgets/challenges/challenges_banner.dart": 4,
+  "lib/ui/widgets/challenges/challenges_banner.dart": 3,
   "lib/ui/widgets/dialogs/animation_preview_dialog.dart": 5,
   "lib/ui/widgets/dialogs/auth_dialog.dart": 2,
   "lib/ui/widgets/dialogs/delete_project_dialog.dart": 5,
@@ -35,7 +33,6 @@
   "lib/ui/widgets/fancy_slider.dart": 8,
   "lib/ui/widgets/fields/ui_field_builder.dart": 1,
   "lib/ui/widgets/gradient_options_bar.dart": 3,
-  "lib/ui/widgets/mobile_color_selector.dart": 1,
   "lib/ui/widgets/notifications/app_notification.dart": 5,
   "lib/ui/widgets/painter/grid_painter.dart": 1,
   "lib/ui/widgets/painter/tiled_canvas_wrap.dart": 2,
@@ -49,7 +46,5 @@
   "lib/ui/widgets/theme_selector_sheet.dart": 2,
   "lib/ui/widgets/tilemap/tile_palette_panel.dart": 3,
   "lib/ui/widgets/tilemap/tilemap_canvas.dart": 4,
-  "lib/ui/widgets/tool_bar.dart": 3,
-  "lib/ui/widgets/tool_menu.dart": 9,
-  "lib/ui/widgets/tools_bottom_bar.dart": 8
+  "lib/ui/widgets/tool_bar.dart": 2
 }

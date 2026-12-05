@@ -1,5 +1,6 @@
 import '../pixel_point.dart';
 import '../tools.dart';
+import 'brush_stamp.dart';
 
 class EraserTool extends Tool {
   List<PixelPoint<int>> _currentPixels = [];
@@ -19,9 +20,8 @@ class EraserTool extends Tool {
     // Create eraser pixel with transparent color but mark it specially
     final point = details.pixelPosition.copyWith(color: 0x00000000); // Transparent
     if (_isValidPoint(point, details.width, details.height)) {
-      _addPoint(point, details);
+      _addPixelPoints(point, details);
       _previousPoint = point;
-      details.onPixelsUpdated(_currentPixels);
     }
   }
 
@@ -33,8 +33,9 @@ class EraserTool extends Tool {
       if (_previousPoint != null) {
         final linePoints = _getLinePoints(_previousPoint!, point);
         for (final p in linePoints) {
-          _addPixelPoints(p, details);
+          _addPixelPoints(p, details, notify: false);
         }
+        details.onPixelsUpdated(_currentPixels);
       } else {
         _addPixelPoints(point, details);
       }
@@ -50,8 +51,9 @@ class EraserTool extends Tool {
         _isValidPoint(point, details.width, details.height)) {
       final linePoints = _getLinePoints(_previousPoint!, point);
       for (final p in linePoints) {
-        _addPixelPoints(p, details);
+        _addPixelPoints(p, details, notify: false);
       }
+      details.onPixelsUpdated(_currentPixels);
     }
 
     _currentPixels = [];
@@ -63,26 +65,27 @@ class EraserTool extends Tool {
     return point.x >= 0 && point.x < width && point.y >= 0 && point.y < height;
   }
 
-  void _addPixelPoints(PixelPoint<int> point, PixelDrawDetails details) {
+  void _addPixelPoints(
+    PixelPoint<int> point,
+    PixelDrawDetails details, {
+    bool notify = true,
+  }) {
     if (details.strokeWidth == 1) {
       _addPoint(point, details);
-      details.onPixelsUpdated(_currentPixels);
     } else {
-      final halfStroke = details.strokeWidth ~/ 2;
-      for (var x = -halfStroke; x < halfStroke; x++) {
-        for (var y = -halfStroke; y < halfStroke; y++) {
-          final p = PixelPoint(
-            point.x + x,
-            point.y + y,
-            color: 0x00000000, // Transparent for eraser
-          );
-          if (_isValidPoint(p, details.width, details.height)) {
-            _addPoint(p, details);
-          }
-        }
+      final stamped = stampPixels(
+        center: point,
+        strokeWidth: details.strokeWidth,
+        shape: details.brushShape,
+        width: details.width,
+        height: details.height,
+        color: 0x00000000,
+      );
+      for (final p in stamped) {
+        _addPoint(p, details);
       }
-      details.onPixelsUpdated(_currentPixels);
     }
+    if (notify) details.onPixelsUpdated(_currentPixels);
   }
 
   void _addPoint(PixelPoint<int> point, PixelDrawDetails details) {
@@ -99,7 +102,8 @@ class EraserTool extends Tool {
         );
         // Make sure modifier points are also transparent
         for (final p in modPoints) {
-          if (_occupiedCells.add(p.y * details.width + p.x)) {
+          if (_isValidPoint(p, details.width, details.height) &&
+              _occupiedCells.add(p.y * details.width + p.x)) {
             _currentPixels.add(PixelPoint(p.x, p.y, color: 0x00000000));
           }
         }

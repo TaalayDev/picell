@@ -26,6 +26,7 @@ enum StorageKey {
   editorTwoFingerUndo,
   editorShowPixelGrid,
   editorPixelGridOpacity,
+  editorTimelineExpanded,
 }
 
 /// A singleton class to handle simple storage operations.

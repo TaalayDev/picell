@@ -4783,4 +4783,164 @@ class StringsJa extends Strings {
   String trialBannerEndsToday(String plan) {
     return '$plan trial ends today';
   }
+
+  @override
+  String get homeStudio => 'スタジオ';
+
+  @override
+  String get homeNew => '新規';
+
+  @override
+  String get homeDuplicate => '複製';
+
+  @override
+  String homeCopyName(String name) {
+    return '$name のコピー';
+  }
+
+  @override
+  String get homeContinue => '続きから';
+
+  @override
+  String get homeLibrary => 'ライブラリ';
+
+  @override
+  String get homeCloudSynced => 'クラウド同期済み';
+
+  @override
+  String get homeOnDevice => 'このデバイス';
+
+  @override
+  String get homeSortName => '名前順';
+
+  @override
+  String get homeSortSize => 'キャンバスサイズ順';
+
+  @override
+  String get homeFilterSort => '絞り込みと並べ替え';
+
+  @override
+  String homeToClaim(int count) {
+    return '受け取り可能: $count';
+  }
+
+  @override
+  String get homeTileset => 'タイルセット';
+
+  @override
+  String get homePresetTileset => '自動生成タイル';
+
+  @override
+  String get homePresetIcons => 'アイコンやアイテム';
+
+  @override
+  String get homePresetCharacters => 'キャラクター';
+
+  @override
+  String get homePresetDetailed => '細かいスプライト';
+
+  @override
+  String get homePresetScenes => '大きなシーン';
+
+  @override
+  String get homeCustomSize => 'サイズを指定…';
+
+  @override
+  String get homeImportFormats => '画像、.aseprite、.pxv';
+
+  @override
+  String get homeFirstTitle => '最初のスプライトはここから';
+
+  @override
+  String get homeFirstBody => 'キャンバスサイズを選ぶか、描いた作品を読み込みましょう。';
+
+  @override
+  String get homeStartCanvas => 'キャンバスを作成';
+
+  @override
+  String get homeRigExampleTitle => 'ボーンリグのサンプルを開く';
+
+  @override
+  String get homeRigExampleBody => 'リグ付きスプライトの動きを確認';
+
+  @override
+  String get homeQuickCreate => 'クイック作成';
+
+  @override
+  String get homeDropFiles => '画像、.aseprite、.pxv をドロップ';
+
+  @override
+  String get homeSearchCommunity => 'コミュニティを検索';
+
+  @override
+  String get homeFeaturedPick => '注目の作品';
+
+  @override
+  String get homeRefresh => '更新';
+
+  @override
+  String get homeAllProjects => 'すべてのプロジェクト';
+
+  @override
+  String get homeChallengesAndQuests => 'チャレンジとクエスト';
+
+  @override
+  String get editorBackToProjects => 'プロジェクトに戻る';
+
+  @override
+  String get editorMore => 'その他';
+
+  @override
+  String get editorUnsavedChanges => '未保存の変更があります';
+
+  @override
+  String get editorSaved => '保存済み';
+
+  @override
+  String get editorSwitchProject => 'プロジェクトを切り替え';
+
+  @override
+  String get editorTextureFill => 'テクスチャ塗りつぶし';
+
+  @override
+  String get editorTimeline => 'タイムライン';
+
+  @override
+  String get editorShapes => '図形';
+
+  @override
+  String get editorSwapColors => '色を入れ替え';
+
+  @override
+  String get editorSymmetry => '対称';
+
+  @override
+  String get editorIntensity => '強さ';
+
+  @override
+  String get editorOutline => 'アウトライン';
+
+  @override
+  String get editorPenPath => 'ペンパス';
+
+  @override
+  String get editorLock => 'ロック';
+
+  @override
+  String get editorColor => 'カラー';
+
+  @override
+  String get editorBoneRig => 'ボーンリグ';
+
+  @override
+  String get editorTrialBadge => 'トライアル';
+
+  @override
+  String get editorProBadge => 'Pro';
+
+  @override
+  String get editorFocusMode => 'フォーカスモード';
+
+  @override
+  String get editorExitFocus => 'フォーカスモードを終了';
 }

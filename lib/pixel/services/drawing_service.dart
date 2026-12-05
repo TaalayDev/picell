@@ -21,11 +21,13 @@ class DrawingService {
     required Color color,
     SelectionRegion? selection,
     bool erase = false,
+    bool alphaLock = false,
   }) {
     if (!_isWithinBounds(x, y, width, height)) return;
     if (!_isInSelection(x, y, selection)) return;
 
     final index = y * width + x;
+    if (alphaLock && !erase && ((pixels[index] >> 24) & 0xFF) == 0) return;
     pixels[index] = _compositePixel(
       destination: pixels[index],
       source: color.toARGB32(),
@@ -40,12 +42,14 @@ class DrawingService {
     required Color color,
     SelectionRegion? selection,
     bool erase = false,
+    bool alphaLock = false,
   }) {
     for (final point in points) {
       final index = point.y * width + point.x;
       if (index >= 0 &&
           index < pixels.length &&
           _isInSelection(point.x, point.y, selection)) {
+        if (alphaLock && !erase && ((pixels[index] >> 24) & 0xFF) == 0) continue;
         final src = (point.color == 0 && !erase && color.alpha != 0)
             ? color.toARGB32()
             : point.color;

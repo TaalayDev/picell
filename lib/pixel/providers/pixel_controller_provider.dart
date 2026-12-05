@@ -459,6 +459,7 @@ class PixelDrawController extends _$PixelDrawController {
       color: state.currentColor,
       selection: state.selectionState?.region,
       erase: state.currentTool == PixelTool.eraser,
+      alphaLock: currentLayer.alphaLock,
     );
   }
 
@@ -472,6 +473,7 @@ class PixelDrawController extends _$PixelDrawController {
       color: state.currentColor,
       selection: state.selectionState?.region,
       erase: state.currentTool == PixelTool.eraser,
+      alphaLock: currentLayer.alphaLock,
     );
   }
 

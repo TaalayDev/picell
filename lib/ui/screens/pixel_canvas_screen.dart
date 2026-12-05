@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -40,7 +39,6 @@ import '../widgets/painter/pixel_canvas_scene_host.dart';
 import '../widgets/painter/tiled_canvas_wrap.dart';
 import '../widgets/painter/pixel_viewport_gesture_layer.dart';
 import '../widgets/painter/pixel_viewport_transform.dart';
-import '../widgets/panel/desktop_side_panel.dart';
 import '../widgets/pixel_canvas_shortcuts.dart';
 import '../widgets/dialogs/animation_preview_dialog.dart';
 import '../widgets/animation_timeline.dart';
@@ -52,20 +50,28 @@ import '../widgets/effects/effect_animation_generator_dialog.dart';
 import '../widgets/dialogs/save_image_window.dart';
 import '../widgets/dialogs/templates_dialog.dart';
 import '../widgets/dialogs/undo_history_dialog.dart';
-import '../widgets/mobile_color_selector.dart';
-import '../widgets/pen_path_actions.dart';
-import '../widgets/selection_mode_toggle.dart';
 import '../widgets/selection_options_button.dart';
 import '../widgets/tool_bar.dart';
-import '../widgets/tool_menu.dart';
+import '../widgets/editor/editor_atoms.dart';
+import '../widgets/editor/editor_color_strip.dart';
+import '../widgets/editor/editor_inspector.dart';
+import '../widgets/editor/editor_mini_preview.dart';
+import '../widgets/editor/editor_top_bar.dart';
+import '../widgets/editor/editor_action_pill.dart';
+import '../widgets/editor/editor_context_strip.dart';
+import '../widgets/editor/editor_tool_dock.dart';
+import '../widgets/editor/editor_tool_rail.dart';
+import '../widgets/pv/pv_layout.dart';
+import '../utils/color_swap.dart';
+import 'editor/editor_layout.dart';
+import '../../pixel/tools/texture_brush_tool.dart';
+import 'editor/edit_session.dart';
 import '../../pixel/tileset/tileset_project.dart';
 import 'tileset_generator/tileset_geometry_picker.dart';
-import '../widgets/tools_bottom_bar.dart';
 import '../../providers/app_settings_provider.dart';
 import '../../providers/trial_provider.dart';
 import '../widgets/dialogs/trial_flow.dart';
-import '../widgets/wand_options_bar.dart';
-import '../widgets/gradient_options_bar.dart';
+import 'editor/editor_scaffold.dart';
 
 enum _DroppedImageAction { newLayer, thisLayer, newProject }
 
@@ -338,8 +344,12 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
   void _clearProjectKey() {
     // Providers must not change while the tree is being torn down.
     Future.microtask(() {
-      final current = _container.read(currentProjectKeyProvider.notifier);
-      if (current.state == widget.project.projectKey) current.state = null;
+      try {
+        final current = _container.read(currentProjectKeyProvider.notifier);
+        if (current.state == widget.project.projectKey) current.state = null;
+      } on StateError {
+        // The whole ProviderScope went away with the editor; nothing to clear.
+      }
     });
   }
 
@@ -387,19 +397,61 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
 
     final isPlaying = useState(false);
     final showPrevFrames = useState(false);
-    final isAnimationTimelineExpanded = useState(false);
+    final timelineExpanded = useState(LocalStorage.instance.getBool(StorageKey.editorTimelineExpanded.name) ?? true);
+    final timelineSheetOpen = useState(false);
+    // Phone and compact: the inspector sheet's tab, or null while it is closed.
+    final inspectorTab = useState<EditorInspectorTab?>(null);
     final tileModeEnabled = useState(false);
     final onionSkinOpacity = useState(0.5);
 
     final subscription = ref.watch(subscriptionStateProvider);
     final editorSettings = ref.watch(editorSettingsNotifierProvider);
+    final pingPongForward = useRef(true);
+
+    // In-place canvas animation playback respecting frame durations and loop mode.
+    useEffect(() {
+      final frames = state.currentFrames;
+      if (!isPlaying.value || frames.length <= 1) return null;
+      final durationMs = state.currentFrame.duration.clamp(30, 2000);
+      final timer = Timer(Duration(milliseconds: durationMs), () {
+        if (!mounted || !isPlaying.value) return;
+        final current = state.currentFrameIndex;
+        final count = frames.length;
+        int nextIndex;
+        switch (editorSettings.playbackLoopMode) {
+          case PlaybackLoopMode.forward:
+            nextIndex = (current + 1) % count;
+            break;
+          case PlaybackLoopMode.reverse:
+            nextIndex = (current - 1 + count) % count;
+            break;
+          case PlaybackLoopMode.pingPong:
+            if (pingPongForward.value) {
+              if (current + 1 >= count) {
+                pingPongForward.value = false;
+                nextIndex = math.max(0, current - 1);
+              } else {
+                nextIndex = current + 1;
+              }
+            } else {
+              if (current - 1 < 0) {
+                pingPongForward.value = true;
+                nextIndex = math.min(count - 1, current + 1);
+              } else {
+                nextIndex = current - 1;
+              }
+            }
+            break;
+        }
+        notifier.selectFrame(nextIndex);
+      });
+      return timer.cancel;
+    }, [isPlaying.value, state.currentFrameIndex, state.currentFrames.length, editorSettings.playbackLoopMode]);
     final hasSelection = state.selectionState != null;
     final clipboard = ref.watch(pixelClipboardProvider);
     final clipboardNotifier = ref.read(pixelClipboardProvider.notifier);
 
-    final size = MediaQuery.sizeOf(context);
     final safePadding = MediaQuery.paddingOf(context);
-    final screenSize = ScreenSize.forWidth(size.width) ?? ScreenSize.xs;
 
     // Shared clipboard handlers — used by both the toolbar buttons and the
     // keyboard shortcuts (Ctrl+C/X/V).
@@ -554,6 +606,250 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
       }
     }
 
+    Future<void> importImage() async {
+      final result = await showImportDialog(context);
+      if (!context.mounted || result == null) return;
+      notifier.importImage(context, isBackground: result.isBackground, options: result.conversionOptions);
+    }
+
+    void showHistory() {
+      UndoHistorySheet.show(context, notifier: notifier, onUndo: notifier.undo, onRedo: notifier.redo);
+    }
+
+    void toggleGrid() {
+      ref.read(editorSettingsNotifierProvider.notifier).setShowPixelGrid(!editorSettings.showPixelGrid);
+    }
+
+    final hasUnsavedChanges = ref.watch(editorWorkspaceProvider.select((workspace) {
+      for (final tab in workspace.tabs) {
+        if (tab.projectId == project.id) return tab.hasUnsavedChanges;
+      }
+      return false;
+    }));
+    void onLayerSelectionChanged(List<int> indices) {
+      _selectedLayerIndices = indices;
+      notifier.selectedLayerIndices = indices;
+    }
+
+    final inspectorData = EditorInspectorData(
+      width: width,
+      height: height,
+      state: state,
+      notifier: notifier,
+      isEyedropperSelected: currentTool.value == PixelTool.eyedropper,
+      onSelectEyedropper: () => currentTool.value = PixelTool.eyedropper,
+      onLayerSelectionChanged: onLayerSelectionChanged,
+    );
+
+    // Wide: 36 bar, 136 expanded, remembered across launches. Stacked: a 164
+    // sheet opened from the dock, in place of the color strip.
+    final rigBadge = subscription.isPro
+        ? null
+        : ref.watch(appSettingsProvider.select((s) => s.trialsEnabled)) && !ref.watch(trialsProvider).rigTrialUsed
+            ? Strings.of(context).editorTrialBadge
+            : Strings.of(context).editorProBadge;
+    Widget buildTimeline({required bool sheet}) {
+      return AnimationTimeline(
+      width: width,
+      height: height,
+      respectBottomSafeArea: !sheet,
+      headerHeight: sheet ? 40 : 36,
+      bodyHeight: sheet ? 124 : 100,
+      onionSkinEnabled: showPrevFrames.value,
+      onToggleOnionSkin: () => showPrevFrames.value = !showPrevFrames.value,
+      rigBadge: rigBadge,
+      // itemsHeight: 80,
+      onSelectFrame: notifier.selectFrame,
+      selectedFrameIds: editorSelection.resolveFrames(state),
+      onSelectFrames: notifier.selectFrames,
+      onSelectAllFrames: notifier.selectAllFrames,
+      onInteract: () => notifier.setSelectionTarget(EditorSelectionTarget.frames),
+      onRenameFrame: notifier.renameFrame,
+      onReverseFrames: notifier.reverseFrames,
+      onMoveFramesToState: (ids, stateId, copy) => notifier.moveFramesToState(ids, stateId, copy: copy),
+      onAddFrame: () {
+        notifier.addFrame('Frame ${state.currentFrames.length + 1}');
+      },
+      copyFrame: notifier.duplicateFramesByIds,
+      onDeleteFrame: notifier.removeFramesByIds,
+      onDurationChanged: notifier.updateFramesDurationByIds,
+      onFrameReordered: notifier.reorderFramesByIds,
+      onPlayPause: () {
+        if (state.currentFrames.length <= 1) {
+          isPlaying.value = false;
+          return;
+        }
+        isPlaying.value = !isPlaying.value;
+      },
+      onStop: () {
+        isPlaying.value = false;
+        notifier.selectFrame(0);
+      },
+      onNextFrame: () {
+        notifier.nextFrame();
+      },
+      onPreviousFrame: () {
+        notifier.prevFrame();
+      },
+      frames: state.frames,
+      states: state.animationStates,
+      selectedStateId: state.currentAnimationState.id,
+      selectedFrameId: state.currentFrame.id,
+      isPlaying: isPlaying.value,
+      settings: const AnimationSettings(),
+      onSettingsChanged: (settings) {},
+      onOpenRig: kEnableRigEditor ? () => _openRigEditor(context, notifier, state, subscription) : null,
+      rigLocked: !subscription.isPro,
+      // The phone sheet is always expanded; its chevron closes the sheet.
+      isExpanded: sheet || timelineExpanded.value,
+      onExpandChanged: () {
+        if (sheet) {
+          timelineSheetOpen.value = false;
+        } else {
+          timelineExpanded.value = !timelineExpanded.value;
+          LocalStorage.instance.setBool(StorageKey.editorTimelineExpanded.name, timelineExpanded.value);
+        }
+      },
+      onAddState: (name) {
+        notifier.addAnimationState(name, 24);
+      },
+      onDeleteState: notifier.removeAnimationState,
+      onRenameState: (id, name) {},
+      onSelectedStateChanged: notifier.selectAnimationState,
+      onDuplicateState: (id) {},
+      onCopyState: (id) {
+        notifier.copyAnimationState(id);
+      },
+    );
+    }
+
+    final session = EditSession.resolve(
+      tool: currentTool.value,
+      hasSelection: hasSelection,
+      hasTransformSession: notifier.hasTransformSession,
+    );
+    final sessionOpen = session != null;
+
+    /// The full selection menu: in the Action Pill, or on its own as a paste
+    /// button when nothing is selected but the clipboard has pixels.
+    Widget selectionMenu({required bool floating}) => SelectionOptionsButton(
+          key: ValueKey(floating ? 'editor-paste-floating' : 'editor-pill-selection-menu'),
+          hasSelection: hasSelection,
+          isFloating: floating,
+          onClearSelection: () => notifier.clearSelection(),
+          onDelete: () => notifier.clearSelectionArea(),
+          onCutToNewLayer: () => notifier.cutToNewLayer(),
+          onCopyToNewLayer: () => notifier.copyToNewLayer(),
+          onCopy: copySelectionToClipboard,
+          onCut: cutSelectionToClipboard,
+          onPaste: clipboard != null ? pasteFromClipboard : null,
+          onInvert: () => notifier.invertSelection(),
+          onGrow: () => notifier.growSelection(),
+          onShrink: () => notifier.shrinkSelection(),
+          onRotate90: () => notifier.transformSelection(PixelTransform.rotate90Clockwise),
+          onRotate180: () => notifier.transformSelection(PixelTransform.rotate180),
+          onFlipHorizontal: () => notifier.flipSelection(horizontal: true),
+          onFlipVertical: () => notifier.flipSelection(horizontal: false),
+          onFill: fillSelection,
+          onOpenTransform: openTransformDialog,
+          onOutline: outlineSelection,
+          onCropToSelection: notifier.canCropToSelection ? cropToSelection : null,
+          onCopyMerged: copyMergedToClipboard,
+          onPasteInPlace: clipboard != null ? () => pasteFromClipboard(inPlace: true) : null,
+        );
+
+    Widget? buildActionPill() {
+      final strings = Strings.of(context);
+      final bounds = state.selectionState?.region.bounds;
+      final selectionStatus =
+          bounds == null ? strings.selection : '${strings.selection} ${bounds.width.round()}×${bounds.height.round()}';
+      EditorQuickAction quick(String key, IconData icon, String label, VoidCallback? onPressed) =>
+          (key: ValueKey('editor-pill-$key'), icon: icon, label: label, onPressed: onPressed);
+      final flipH = quick('flip-h', Icons.flip_rounded, strings.flipHorizontal, () => notifier.flipSelection(horizontal: true));
+      final rotate = quick('rotate', Icons.rotate_90_degrees_cw_outlined, strings.rotate90,
+          () => notifier.transformSelection(PixelTransform.rotate90Clockwise));
+
+      return switch (session) {
+        null => null,
+        SelectionSession() => EditorActionPill(
+            status: selectionStatus,
+            cancelLabel: strings.deselect,
+            onCancel: notifier.clearSelection,
+            applyLabel: strings.done,
+            onApply: notifier.clearSelection,
+            quickActions: [
+              flipH,
+              rotate,
+              quick('fill', Icons.format_color_fill_rounded, strings.fill, fillSelection),
+              quick('outline', Icons.border_outer_rounded, strings.editorOutline, outlineSelection),
+              quick('copy-layer', Icons.library_add_outlined, strings.copyToNewLayer, notifier.copyToNewLayer),
+            ],
+            trailing: selectionMenu(floating: false),
+          ),
+        TransformSession() => EditorActionPill(
+            status: selectionStatus,
+            cancelLabel: strings.cancel,
+            onCancel: notifier.cancelTransformSession,
+            applyLabel: strings.apply,
+            onApply: notifier.commitTransformSession,
+            quickActions: [
+              flipH,
+              quick('flip-v', Icons.flip_rounded, strings.flipVertical, () => notifier.flipSelection(horizontal: false)),
+              rotate,
+            ],
+          ),
+        PenPathSession() => EditorActionPill(
+            status: strings.editorPenPath,
+            cancelLabel: strings.cancel,
+            onCancel: () => notifier.pushEvent(const CancelPenPathEvent()),
+            applyLabel: strings.done,
+            onApply: () => notifier.pushEvent(const ClosePenPathEvent()),
+          ),
+        GradientSession() => EditorActionPill(
+            status: strings.gradient,
+            cancelLabel: strings.cancel,
+            onCancel: () => notifier.pushEvent(const CancelGradientEvent()),
+            applyLabel: strings.apply,
+            onApply: () => notifier.pushEvent(const CommitGradientEvent()),
+          ),
+      };
+    }
+
+    Future<void> createTileset() async {
+
+      final geometry = await showTilesetGeometryDialog(context);
+      if (geometry == null || !context.mounted) return;
+      try {
+        final tileset = await ref.read(projectsProvider.notifier).addProject(
+          newTilesetProject(name: 'New Tileset', geometry: geometry, now: DateTime.now()),
+          source: 'tileset',
+        );
+        if (mounted) widget.onOpenProject?.call(tileset);
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not create tileset: $error')),
+          );
+        }
+      }
+    }
+
+    void openTemplates() {
+      TemplatesDialog.show(context, (template) {
+        notifier.addTemplate(template);
+      });
+    }
+
+    void applyTexture(TexturePattern texture, BlendMode blendMode, bool isFill) {
+      currentTool.value = isFill ? PixelTool.textureFill : PixelTool.textureBrush;
+      notifier.pushEvent(TextureBrushPatternEvent(texture, blendMode: blendMode, isFill: isFill));
+    }
+
+    void selectModifier(PixelModifier modifier) {
+      currentModifier.value = modifier;
+      notifier.setCurrentModifier(modifier);
+    }
+
     return PixelCanvasShortcutsWrapper(
       enabled: widget.isActive,
       shortcutsFocusNode: _shortcutsFocusNode,
@@ -584,9 +880,86 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
         backgroundColor: Theme.of(context).colorScheme.surface,
         body: AnimatedBackground(
           enableAnimation: false,
-          child: Column(
-            children: [
-                ToolBar(
+          child: EditorScaffold(
+            focusMode: !_showUI,
+            leftHanded: editorSettings.leftHandedMode,
+            onExitFocus: _toggleUI,
+            builder: (context, editorClass) => EditorSlots(
+                topBar: EditorTopBar(
+                  editorClass: editorClass,
+                  projectId: project.id,
+                  title: project.name,
+                  sizeLabel: '${project.width}×${project.height}',
+                  hasUnsavedChanges: hasUnsavedChanges,
+                  sessionOpen: sessionOpen,
+                  onUndo: state.canUndo ? notifier.undo : null,
+                  onRedo: state.canRedo ? notifier.redo : null,
+                  onShowHistory: showHistory,
+                  onExport: () => handleExport(context, notifier, state),
+                  viewToggles: [
+                    (
+                      key: const ValueKey('editor-top-grid'),
+                      icon: Icons.grid_on_rounded,
+                      label: Strings.of(context).showGrid,
+                      shortcut: null,
+                      active: editorSettings.showPixelGrid,
+                      onToggle: toggleGrid,
+                    ),
+                    (
+                      key: const ValueKey('editor-top-tile-mode'),
+                      icon: Icons.grid_view_rounded,
+                      label: Strings.of(context).tileModeTooltip,
+                      shortcut: 'Shift + T',
+                      active: tileModeEnabled.value,
+                      onToggle: () => tileModeEnabled.value = !tileModeEnabled.value,
+                    ),
+                    (
+                      key: const ValueKey('editor-top-onion-skin'),
+                      icon: Icons.animation_rounded,
+                      label: Strings.of(context).onionSkinTooltip,
+                      shortcut: 'Shift + O',
+                      active: showPrevFrames.value,
+                      onToggle: () => showPrevFrames.value = !showPrevFrames.value,
+                    ),
+                    (
+                      key: const ValueKey('editor-top-focus'),
+                      icon: Icons.fullscreen_rounded,
+                      label: Strings.of(context).editorFocusMode,
+                      shortcut: 'Tab',
+                      active: false,
+                      onToggle: _toggleUI,
+                    ),
+                  ],
+                  moreMenu: EditorMoreMenu(
+                    includeHistory: editorClass.isStacked,
+                    includeViewToggles: editorClass.isStacked,
+                    // Wide windows have a top-bar button for it.
+                    onFocusMode: editorClass.isStacked ? _toggleUI : null,
+                    onImport: importImage,
+                    onSaveProject: () => notifier.exportJson(context),
+                    onExportAsImage: () => handleExport(context, notifier, state),
+                    onShare: () => notifier.share(context),
+                    onShowHistory: showHistory,
+                    tileModeEnabled: tileModeEnabled.value,
+                    onToggleTileMode: () => tileModeEnabled.value = !tileModeEnabled.value,
+                    showPrevFrames: showPrevFrames.value,
+                    onToggleOnionSkin: () => showPrevFrames.value = !showPrevFrames.value,
+                    onionSkinOpacity: onionSkinOpacity.value,
+                    onionSkinOpacityChanged: (v) => onionSkinOpacity.value = v,
+                    onZoomIn: viewportController.zoomIn,
+                    onZoomOut: viewportController.zoomOut,
+                    onZoomFit: () => _setZoomFit(viewportController),
+                    onZoom100: () => _setZoom100(viewportController),
+                    child: (context, open) => EditorIconButton(
+                      key: const ValueKey('editor-top-more'),
+                      icon: Icons.more_horiz_rounded,
+                      label: Strings.of(context).editorMore,
+                      onPressed: open,
+                      tileSize: 36,
+                    ),
+                  ),
+                ),
+                optionsBar: !editorClass.isWide ? null : ToolBar(
                   project: project,
                   currentTool: currentTool,
                   brushSize: brushSize,
@@ -594,43 +967,20 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                   selectionMode: selectionMode,
                   subscription: subscription,
                   onSelectTool: (tool) => currentTool.value = tool,
+                  // Wide windows have undo and redo in the top bar.
+                  showUndoRedo: editorClass.isStacked,
+                  showViewIndicators: editorClass.isStacked,
                   onUndo: state.canUndo ? notifier.undo : null,
                   onRedo: state.canRedo ? notifier.redo : null,
-                  exportAsImage: () => handleExport(context, notifier, state),
-                  export: () => notifier.exportJson(context),
                   currentColor: state.currentColor,
                   showPrevFrames: showPrevFrames.value,
                   onColorPicker: () {
                     showColorPicker(context, notifier);
                   },
-                  import: () async {
-                    final result = await showImportDialog(context);
-                    if (!context.mounted || result == null) return;
-
-                    notifier.importImage(context, isBackground: result.isBackground, options: result.conversionOptions);
-                  },
                   currentModifier: currentModifier,
-                  onSelectModifier: (modifier) {
-                    currentModifier.value = modifier;
-                    notifier.setCurrentModifier(modifier);
-                  },
-                  onZoomIn: () {
-                    viewportController.zoomIn();
-                  },
-                  onZoomOut: () {
-                    viewportController.zoomOut();
-                  },
-                  onZoomFit: () => _setZoomFit(viewportController),
-                  onZoom100: () => _setZoom100(viewportController),
-                  onShare: () => notifier.share(context),
-                  showPrevFramesOpacity: () {
-                    showPrevFrames.value = !showPrevFrames.value;
-                  },
-                  onionSkinOpacity: onionSkinOpacity.value,
-                  onionSkinOpacityChanged: (v) => onionSkinOpacity.value = v,
+                  onSelectModifier: selectModifier,
                   onEffects: () => handleEffects(context, notifier, state.selectionState?.region),
                   tileModeEnabled: tileModeEnabled.value,
-                  onToggleTileMode: () => tileModeEnabled.value = !tileModeEnabled.value,
                   canPaste: clipboard != null,
                   onCopySelection: copySelectionToClipboard,
                   onCutSelection: cutSelectionToClipboard,
@@ -641,66 +991,21 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                   onOutlineSelection: outlineSelection,
                   onCropToSelection: notifier.canCropToSelection ? cropToSelection : null,
                   onOpenTransform: openTransformDialog,
-                  onTilesetGenerator: widget.onOpenProject == null ? null : () async {
-                    final geometry = await showTilesetGeometryDialog(context);
-                    if (geometry == null || !context.mounted) return;
-                    try {
-                      final tileset = await ref.read(projectsProvider.notifier).addProject(
-                        newTilesetProject(name: 'New Tileset', geometry: geometry, now: DateTime.now()),
-                        source: 'tileset',
-                      );
-                      if (mounted) widget.onOpenProject?.call(tileset);
-                    } catch (error) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Could not create tileset: $error')),
-                        );
-                      }
-                    }
-                  },
-                  onTemplates: () {
-                    TemplatesDialog.show(context, (template) {
-                      notifier.addTemplate(template);
-                    });
-                  },
-                  onShowHistory: () {
-                    UndoHistorySheet.show(
-                      context,
-                      notifier: notifier,
-                      onUndo: notifier.undo,
-                      onRedo: notifier.redo,
-                    );
-                  },
+                  onTilesetGenerator: widget.onOpenProject == null ? null : createTileset,
+                  onTemplates: openTemplates,
                   currentLayerHasEffects: notifier.getCurrentLayer().effects.isNotEmpty,
-                  onFinishPenPath: () => notifier.pushEvent(const ClosePenPathEvent()),
-                  onCancelPenPath: () => notifier.pushEvent(const CancelPenPathEvent()),
                 ),
-                Expanded(
-                  child: Row(
-                    children: [
-                      if (MediaQuery.sizeOf(context).width > 1050)
-                        Container(
-                          width: 45,
-                          color: Theme.of(context).colorScheme.surface,
-                          child: ToolMenu(
-                            currentTool: currentTool,
-                            onSelectTool: (tool) => currentTool.value = tool,
-                            onColorPicker: () {
-                              showColorPicker(context, notifier);
-                            },
-                            currentColor: state.currentColor,
-                            subscription: subscription,
-                            onTextureSelected: (texture, blendMode, isFill) {
-                              currentTool.value = isFill ? PixelTool.textureFill : PixelTool.textureBrush;
-                              notifier.pushEvent(
-                                TextureBrushPatternEvent(texture, blendMode: blendMode, isFill: isFill),
-                              );
-                            },
-                            // onColorSelected: (color) {},
-                          ),
-                        ),
-                      Expanded(
-                        child: Listener(
+                toolRail: EditorToolRail(
+                  currentTool: currentTool,
+                  onSelectTool: (tool) => currentTool.value = tool,
+                  onTextureSelected: applyTexture,
+                  proUnlocked: subscription.isPro,
+                  primaryColor: state.currentColor,
+                  secondaryColor: editorSettings.secondaryColor,
+                  onPickColor: () => showColorPicker(context, notifier),
+                  onSwapColors: () => swapPrimarySecondaryColors(ref, notifier),
+                ),
+                stage: Listener(
                           onPointerDown: (_) => notifier.setSelectionTarget(EditorSelectionTarget.canvas),
                           child: ClipRect(
                             child: CanvasDropTarget(
@@ -709,6 +1014,11 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                               onAsepriteDropped: (result) => _handleDroppedAseprite(context, result),
                               child: PixelViewportGestureLayer(
                                 controller: viewportController,
+                                scrollWheelMode: editorSettings.scrollWheelMode,
+                                invertScrollZoom: editorSettings.invertScrollZoom,
+                                zoomSensitivity: editorSettings.zoomSensitivity,
+                                minScale: editorSettings.minZoom,
+                                maxScale: editorSettings.maxZoom,
                                 child: Stack(
                                   clipBehavior: Clip.hardEdge,
                                   children: [
@@ -718,12 +1028,13 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                                           final viewportWidth = constraints.maxWidth;
                                           final viewportHeight = constraints.maxHeight;
 
+                                          final aspect = (width * editorSettings.pixelAspectRatio.factor) / height;
                                           double canvasWidth = viewportWidth;
-                                          double canvasHeight = canvasWidth * height / width;
+                                          double canvasHeight = canvasWidth / aspect;
 
                                           if (canvasHeight > viewportHeight) {
                                             canvasHeight = viewportHeight;
-                                            canvasWidth = canvasHeight * width / height;
+                                            canvasWidth = canvasHeight * aspect;
                                           }
 
                                           // The canvas is centred and scaled about its own
@@ -765,7 +1076,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                                                         currentColor: state.currentColor,
                                                         brushSize: brushSize.value,
                                                         sprayIntensity: sprayIntensity.value,
-                                                        mirrorAxis: MirrorAxis.vertical,
+                                                        mirrorAxis: editorSettings.mirrorAxis,
                                                         eventStream: notifier.eventStream,
                                                         editorSettings: editorSettings,
                                                         enableMultiTouchViewportNavigation: false,
@@ -785,193 +1096,133 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                                         },
                                       ),
                                     ),
-                                    if (MediaQuery.sizeOf(context).width < 1000) ...[
+                                    if (editorSettings.showMiniPreview)
                                       Positioned(
-                                        left: 16 + safePadding.left,
-                                        right: 16 + safePadding.right,
-                                        top: 16,
-                                        child: _ToolElements(
-                                          currentTool: currentTool,
-                                          brushSize: brushSize,
-                                          sprayIntensity: sprayIntensity,
-                                          selectionMode: selectionMode,
-                                          primaryColor: state.currentColor,
+                                        top: PvSpace.sm,
+                                        right: PvSpace.sm,
+                                        child: EditorMiniPreview(
+                                          frames: state.currentFrames,
+                                          activeFrameIndex: state.currentFrameIndex,
+                                          width: width,
+                                          height: height,
+                                          onClose: () => ref
+                                              .read(editorSettingsNotifierProvider.notifier)
+                                              .setShowMiniPreview(false),
                                         ),
                                       ),
-                                      if (screenSize.isMobile)
-                                        Positioned(
-                                          right: 26 + safePadding.right,
-                                          bottom: 26,
-                                          child: currentTool.value == PixelTool.pen
-                                              ? PenPathActions(
-                                                  isFloating: true,
-                                                  onFinish: () => notifier.pushEvent(const ClosePenPathEvent()),
-                                                  onCancel: () => notifier.pushEvent(const CancelPenPathEvent()),
-                                                )
-                                              // Touch has no Enter/Esc: apply or drop a pending gradient.
-                                              : currentTool.value == PixelTool.gradient
-                                              ? PenPathActions(
-                                                  key: const ValueKey('gradient-actions'),
-                                                  isFloating: true,
-                                                  onFinish: () => notifier.pushEvent(const CommitGradientEvent()),
-                                                  onCancel: () => notifier.pushEvent(const CancelGradientEvent()),
-                                                )
-                                              // Touch has no Enter/Esc: drop or revert a moved,
-                                              // resized or rotated selection here.
-                                              : notifier.hasTransformSession
-                                                  ? PenPathActions(
-                                                      key: const ValueKey('transform-session-actions'),
-                                                      isFloating: true,
-                                                      onFinish: notifier.commitTransformSession,
-                                                      onCancel: notifier.cancelTransformSession,
-                                                    )
-                                                  : SelectionOptionsButton(
-                                                      hasSelection: hasSelection,
-                                                      isFloating: true,
-                                                      onClearSelection: () => notifier.clearSelection(),
-                                                      onDelete: () => notifier.clearSelectionArea(),
-                                                      onCutToNewLayer: () => notifier.cutToNewLayer(),
-                                                      onCopyToNewLayer: () => notifier.copyToNewLayer(),
-                                                      onCopy: copySelectionToClipboard,
-                                                      onCut: cutSelectionToClipboard,
-                                                      onPaste: clipboard != null ? pasteFromClipboard : null,
-                                                      onInvert: () => notifier.invertSelection(),
-                                                      onGrow: () => notifier.growSelection(),
-                                                      onShrink: () => notifier.shrinkSelection(),
-                                                      onRotate90: () =>
-                                                          notifier.transformSelection(PixelTransform.rotate90Clockwise),
-                                                      onRotate180: () =>
-                                                          notifier.transformSelection(PixelTransform.rotate180),
-                                                      onFlipHorizontal: () => notifier.flipSelection(horizontal: true),
-                                                      onFlipVertical: () => notifier.flipSelection(horizontal: false),
-                                                      onFill: fillSelection,
-                                                      onOpenTransform: openTransformDialog,
-                                                      onOutline: outlineSelection,
-                                                      onCropToSelection:
-                                                          notifier.canCropToSelection ? cropToSelection : null,
-                                                      onCopyMerged: copyMergedToClipboard,
-                                                      onPasteInPlace: clipboard != null
-                                                          ? () => pasteFromClipboard(inPlace: true)
-                                                          : null,
-                                                    ),
+                                    // Bottom of the stage: the Action Pill while a session is
+                                    // open, else (stacked only) the contextual strip. A gradient
+                                    // keeps the strip under the pill for its options.
+                                    Positioned(
+                                      left: PvSpace.md + safePadding.left,
+                                      right: PvSpace.md + safePadding.right,
+                                      bottom: editorClass.isWide ? PvSpace.lg : EditorMetrics.floatingPillGap,
+                                      child: Center(
+                                        child: AnimatedSwitcher(
+                                          // A plain cross-fade, kept under reduced motion.
+                                          duration: const Duration(milliseconds: 180),
+                                          switchInCurve: Curves.easeOut,
+                                          switchOutCurve: Curves.easeOut,
+                                          child: KeyedSubtree(
+                                            key: ValueKey('stage-bottom-${session.runtimeType}'),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (buildActionPill() case final pill?) pill,
+                                                if (_showUI &&
+                                                    editorClass.isStacked &&
+                                                    (session == null || session is GradientSession)) ...[
+                                                  if (session != null) const SizedBox(height: PvSpace.sm),
+                                                  EditorContextStrip(
+                                                    currentTool: currentTool,
+                                                    brushSize: brushSize,
+                                                    sprayIntensity: sprayIntensity,
+                                                    selectionMode: selectionMode,
+                                                    currentModifier: currentModifier,
+                                                    onSelectModifier: selectModifier,
+                                                    primaryColor: state.currentColor,
+                                                    onUndo: state.canUndo ? notifier.undo : null,
+                                                    onRedo: state.canRedo ? notifier.redo : null,
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                    ],
+                                      ),
+                                    ),
+                                    // Touch has no Ctrl+V: keep a paste button when the clipboard
+                                    // has pixels and nothing is selected.
+                                    if (_showUI && editorClass.isStacked && session == null && clipboard != null)
+                                      Positioned(
+                                        right: PvSpace.md + safePadding.right,
+                                        bottom: EditorMetrics.floatingPillHeight + EditorMetrics.floatingPillGap * 2,
+                                        child: selectionMenu(floating: true),
+                                      ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      if (MediaQuery.sizeOf(context).width > 1050)
-                        DesktopSidePanel(
-                          width: width,
-                          height: height,
-                          state: state,
-                          notifier: notifier,
-                          currentTool: currentTool,
-                          onLayerSelectionChanged: (indices) {
-                            _selectedLayerIndices = indices;
-                            notifier.selectedLayerIndices = indices;
-                          },
-                        ),
-                    ],
-                  ),
+                inspector: EditorInspectorPanel(data: inspectorData),
+                inspectorSheet: editorClass.isStacked && inspectorTab.value != null
+                    ? EditorInspectorSheet(
+                        data: inspectorData,
+                        tab: inspectorTab.value!,
+                        onTabChanged: (tab) => inspectorTab.value = tab,
+                        onClose: () => inspectorTab.value = null,
+                      )
+                    : null,
+                timeline: editorClass.isWide
+                    ? buildTimeline(sheet: false)
+                    : timelineSheetOpen.value
+                        // Flick down to close, like the inspector sheet.
+                        ? GestureDetector(
+                            onVerticalDragEnd: (details) {
+                              if ((details.primaryVelocity ?? 0) > 200) timelineSheetOpen.value = false;
+                            },
+                            child: buildTimeline(sheet: true),
+                          )
+                        : null,
+                colorStrip: timelineSheetOpen.value ? null : ColorQuickStrip(
+                  editorClass: editorClass,
+                  currentColor: state.currentColor,
+                  secondaryColor: editorSettings.secondaryColor,
+                  onColorSelected: (color) => notifier.currentColor = color,
+                  onOpenPalette: () => inspectorTab.value = EditorInspectorTab.color,
+                  onSwapColors: () => swapPrimarySecondaryColors(ref, notifier),
+                  isEyedropperSelected: currentTool.value == PixelTool.eyedropper,
+                  onSelectEyedropper: () => currentTool.value = PixelTool.eyedropper,
                 ),
-                AnimationTimeline(
-                  width: width,
-                  height: height,
-                  respectBottomSafeArea: MediaQuery.sizeOf(context).width > 1050,
-                  // itemsHeight: 80,
-                  onSelectFrame: notifier.selectFrame,
-                  selectedFrameIds: editorSelection.resolveFrames(state),
-                  onSelectFrames: notifier.selectFrames,
-                  onSelectAllFrames: notifier.selectAllFrames,
-                  onInteract: () => notifier.setSelectionTarget(EditorSelectionTarget.frames),
-                  onRenameFrame: notifier.renameFrame,
-                  onReverseFrames: notifier.reverseFrames,
-                  onMoveFramesToState: (ids, stateId, copy) => notifier.moveFramesToState(ids, stateId, copy: copy),
-                  onAddFrame: () {
-                    notifier.addFrame('Frame ${state.currentFrames.length + 1}');
-                  },
-                  copyFrame: notifier.duplicateFramesByIds,
-                  onDeleteFrame: notifier.removeFramesByIds,
-                  onDurationChanged: notifier.updateFramesDurationByIds,
-                  onFrameReordered: notifier.reorderFramesByIds,
-                  onPlayPause: () {
-                    isPlaying.value = !isPlaying.value;
-                    if (isPlaying.value) {
-                      showAnimationPreviewDialog(
-                        context,
-                        frames: state.currentFrames,
-                        width: width,
-                        height: height,
-                      ).then((_) {
-                        isPlaying.value = false;
-                      });
+                toolDock: EditorToolDock(
+                  editorClass: editorClass,
+                  project: project,
+                  currentTool: currentTool,
+                  onSelectTool: (tool) => currentTool.value = tool,
+                  onTextureSelected: applyTexture,
+                  proUnlocked: subscription.isPro,
+                  layerCount: state.layers.length,
+                  inspectorOpen: inspectorTab.value != null,
+                  onToggleInspector: () =>
+                      inspectorTab.value = inspectorTab.value == null ? EditorInspectorTab.layers : null,
+                  timelineOpen: timelineSheetOpen.value && inspectorTab.value == null,
+                  onToggleTimeline: () {
+                    // The timeline and the sheet share the space above the dock:
+                    // with the sheet open, the button brings the timeline back.
+                    if (inspectorTab.value != null) {
+                      inspectorTab.value = null;
+                      timelineSheetOpen.value = true;
+                    } else {
+                      timelineSheetOpen.value = !timelineSheetOpen.value;
                     }
                   },
-                  onStop: () {
-                    isPlaying.value = false;
-                    notifier.selectFrame(0);
-                  },
-                  onNextFrame: () {
-                    notifier.nextFrame();
-                  },
-                  onPreviousFrame: () {
-                    notifier.prevFrame();
-                  },
-                  frames: state.frames,
-                  states: state.animationStates,
-                  selectedStateId: state.currentAnimationState.id,
-                  selectedFrameId: state.currentFrame.id,
-                  isPlaying: isPlaying.value,
-                  settings: const AnimationSettings(),
-                  onSettingsChanged: (settings) {},
-                  onOpenRig: kEnableRigEditor ? () => _openRigEditor(context, notifier, state, subscription) : null,
-                  rigLocked: !subscription.isPro,
-                  isExpanded: isAnimationTimelineExpanded.value,
-                  onExpandChanged: () {
-                    isAnimationTimelineExpanded.value = !isAnimationTimelineExpanded.value;
-                  },
-                  onAddState: (name) {
-                    notifier.addAnimationState(name, 24);
-                  },
-                  onDeleteState: notifier.removeAnimationState,
-                  onRenameState: (id, name) {},
-                  onSelectedStateChanged: notifier.selectAnimationState,
-                  onDuplicateState: (id) {},
-                  onCopyState: (id) {
-                    notifier.copyAnimationState(id);
-                  },
+                  onTemplates: openTemplates,
+                  onTilesetGenerator: widget.onOpenProject == null ? null : createTileset,
                 ),
-                if (MediaQuery.sizeOf(context).width <= 1050)
-                  MobileColorSelector(
-                    currentColor: state.currentColor,
-                    isEyedropperSelected: currentTool.value == PixelTool.eyedropper,
-                    onSelectEyedropper: () {
-                      currentTool.value = PixelTool.eyedropper;
-                    },
-                    onColorSelected: (color) {
-                      notifier.currentColor = color;
-                    },
-                  ),
-                if (MediaQuery.sizeOf(context).width <= 1050)
-                  ToolsBottomBar(
-                    currentTool: currentTool,
-                    state: state,
-                    notifier: notifier,
-                    subscription: subscription,
-                    width: width,
-                    height: height,
-                    onLayerSelectionChanged: (indices) {
-                      _selectedLayerIndices = indices;
-                      notifier.selectedLayerIndices = indices;
-                    },
-                  ),
-              ],
             ),
           ),
+        ),
       ),
     );
   }
@@ -1179,154 +1430,6 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ToolElements extends StatelessWidget {
-  const _ToolElements({
-    required this.currentTool,
-    required this.brushSize,
-    required this.sprayIntensity,
-    required this.selectionMode,
-    required this.primaryColor,
-  });
-
-  final ValueNotifier<PixelTool> currentTool;
-  final ValueNotifier<int> brushSize;
-  final ValueNotifier<int> sprayIntensity;
-  final ValueNotifier<SelectionMode> selectionMode;
-  final Color primaryColor;
-
-  static bool _isSelectionTool(PixelTool tool) {
-    return tool == PixelTool.select ||
-        tool == PixelTool.ellipseSelect ||
-        tool == PixelTool.lasso ||
-        tool == PixelTool.smartSelect;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isBrushTool = currentTool.value == PixelTool.pencil ||
-        currentTool.value == PixelTool.brush ||
-        currentTool.value == PixelTool.eraser ||
-        currentTool.value == PixelTool.sprayPaint;
-    final isSpray = currentTool.value == PixelTool.sprayPaint;
-    final isWand = currentTool.value == PixelTool.smartSelect;
-
-    if (_isSelectionTool(currentTool.value)) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SelectionModeToggle(mode: selectionMode),
-          if (isWand) ...[
-            const SizedBox(width: 6),
-            const WandOptionsBar(),
-          ],
-        ],
-      );
-    }
-
-    if (currentTool.value == PixelTool.gradient) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: GradientOptionsBar(primaryColor: primaryColor),
-        ),
-      );
-    }
-
-    if (!isBrushTool) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _SliderPill(icon: Icons.brush_rounded, value: brushSize, min: 1, max: 10, accentColor: colorScheme.primary),
-        if (isSpray) ...[
-          const SizedBox(height: 6),
-          _SliderPill(
-            icon: MaterialCommunityIcons.spray,
-            value: sprayIntensity,
-            min: 1,
-            max: 10,
-            accentColor: colorScheme.tertiary,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SliderPill extends StatelessWidget {
-  const _SliderPill({
-    required this.icon,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.accentColor,
-  });
-
-  final IconData icon;
-  final ValueNotifier<int> value;
-  final int min;
-  final int max;
-  final Color accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: value,
-      builder: (context, current, _) {
-        return Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: accentColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 1),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 6, offset: const Offset(0, 2)),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: accentColor),
-              SizedBox(
-                width: 120,
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 2,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-                    activeTrackColor: accentColor,
-                    inactiveTrackColor: accentColor.withValues(alpha: 0.2),
-                    thumbColor: accentColor,
-                    overlayColor: accentColor.withValues(alpha: 0.15),
-                  ),
-                  child: Slider(
-                    value: current.toDouble(),
-                    min: min.toDouble(),
-                    max: max.toDouble(),
-                    onChanged: (v) => value.value = v.toInt(),
-                  ),
-                ),
-              ),
-              Container(
-                alignment: Alignment.center,
-                child: Text(
-                  '$current',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 4),
-            ],
-          ),
-        );
-      },
     );
   }
 }

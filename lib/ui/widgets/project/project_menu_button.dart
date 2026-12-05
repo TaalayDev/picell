@@ -5,6 +5,19 @@ import '../../../data.dart';
 import '../../../l10n/strings.dart';
 import '../dialogs/rename_project_dialog.dart';
 
+/// Offers Duplicate in every project menu below it.
+class ProjectDuplicateScope extends InheritedWidget {
+  const ProjectDuplicateScope({super.key, required this.onDuplicate, required super.child});
+
+  final void Function(Project) onDuplicate;
+
+  static void Function(Project)? of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<ProjectDuplicateScope>()?.onDuplicate;
+
+  @override
+  bool updateShouldNotify(ProjectDuplicateScope oldWidget) => false;
+}
+
 /// Shared project-actions popup menu (rename/edit/sync/delete) plus its
 /// confirmation dialogs. Used by both [ProjectCard] (grid) and
 /// [SidebarProjectListItem] (compact list) so this logic only exists once.
@@ -57,7 +70,7 @@ class ProjectMenuButton extends StatelessWidget {
           children: [
             const Icon(Feather.edit_2),
             const SizedBox(width: 8),
-            Text(Strings.of(context).rename),
+            Flexible(child: Text(Strings.of(context).rename)),
           ],
         ),
       ),
@@ -71,11 +84,26 @@ class ProjectMenuButton extends StatelessWidget {
           children: [
             const Icon(Feather.edit),
             const SizedBox(width: 8),
-            Text(Strings.of(context).edit),
+            Flexible(child: Text(Strings.of(context).edit)),
           ],
         ),
       ),
     );
+
+    if (ProjectDuplicateScope.of(context) != null) {
+      items.add(
+        PopupMenuItem(
+          value: 'duplicate',
+          child: Row(
+            children: [
+              const Icon(Feather.copy),
+              const SizedBox(width: 8),
+              Flexible(child: Text(Strings.of(context).homeDuplicate)),
+            ],
+          ),
+        ),
+      );
+    }
 
     // Cloud-related options
     if (project.isCloudSynced) {
@@ -86,7 +114,7 @@ class ProjectMenuButton extends StatelessWidget {
             children: [
               const Icon(Feather.upload_cloud),
               const SizedBox(width: 8),
-              Text(Strings.of(context).resyncWithCloud),
+              Flexible(child: Text(Strings.of(context).resyncWithCloud)),
             ],
           ),
         ),
@@ -100,7 +128,7 @@ class ProjectMenuButton extends StatelessWidget {
             children: [
               const Icon(Feather.upload),
               const SizedBox(width: 8),
-              Text(Strings.of(context).syncToCloud),
+              Flexible(child: Text(Strings.of(context).syncToCloud)),
             ],
           ),
         ),
@@ -151,6 +179,9 @@ class ProjectMenuButton extends StatelessWidget {
         // The screen confirms (DeleteProjectDialog), so every project card
         // theme asks the same way.
         onDeleteProject?.call(project);
+        break;
+      case 'duplicate':
+        ProjectDuplicateScope.of(context)?.call(project);
         break;
       case 'upload':
         onUploadProject?.call(project);
@@ -245,6 +276,8 @@ class ProjectContextMenuRegion extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onSecondaryTapUp: (details) => _open(context, details.globalPosition),
+      // Touch screens reach the shared menu on themed cards, which draw their own.
+      onLongPressStart: (details) => _open(context, details.globalPosition),
       child: child,
     );
   }

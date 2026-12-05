@@ -20,10 +20,8 @@ void main() {
     await LocalStorage.init();
   });
 
-  testWidgets('top bar groups infrequent actions into File, View and Add', (tester) async {
-    var historyCalls = 0;
+  testWidgets('options row keeps the Add menu; File and View moved to More', (tester) async {
     var effectsCalls = 0;
-    var tileModeCalls = 0;
 
     final project = Project(
       id: 1,
@@ -68,9 +66,7 @@ void main() {
               subscription: const UserSubscription.free(),
               project: project,
               selectionMode: selectionMode,
-              onShowHistory: () => historyCalls++,
               onEffects: () => effectsCalls++,
-              onToggleTileMode: () => tileModeCalls++,
             ),
           ),
         ),
@@ -78,39 +74,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('toolbar-file-menu')), findsOneWidget);
-    expect(find.byKey(const ValueKey('toolbar-view-menu')), findsOneWidget);
+    expect(find.byKey(const ValueKey('toolbar-file-menu')), findsNothing);
+    expect(find.byKey(const ValueKey('toolbar-view-menu')), findsNothing);
     expect(find.byKey(const ValueKey('toolbar-add-menu')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('toolbar-file-menu')));
-    await tester.pumpAndSettle();
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Keyboard Shortcuts'), findsOneWidget);
-    expect(find.text('Editor Settings'), findsOneWidget);
-    await tester.tap(find.text('History'));
-    await tester.pumpAndSettle();
-    expect(historyCalls, 1);
-
-    await tester.tap(find.byKey(const ValueKey('toolbar-view-menu')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tile Mode - preview seamless tiling'), findsOneWidget);
-    expect(find.text('Show Grid'), findsOneWidget);
-    expect(
-      find.text('Onion Skin (long-press to set opacity)'),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find
-          .ancestor(
-            of: find.text('Tile Mode - preview seamless tiling'),
-            matching: find.byWidgetPredicate(
-              (widget) => widget is PopupMenuItem,
-            ),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    expect(tileModeCalls, 1);
+    expect(effectsCalls, 0);
 
     await tester.tap(find.byKey(const ValueKey('toolbar-add-menu')));
     await tester.pumpAndSettle();
@@ -158,7 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   });
 
-  testWidgets('menus display icons and keyboard shortcuts', (tester) async {
+  testWidgets('Add menu displays icons and keyboard shortcuts', (tester) async {
     final project = Project(
       id: 2,
       name: 'Toolbar icon test',
@@ -203,56 +170,12 @@ void main() {
               project: project,
               selectionMode: selectionMode,
               tileModeEnabled: true,
-              onToggleTileMode: () {},
               showPrevFrames: true,
-              showPrevFramesOpacity: () {},
-              onZoomIn: () {},
-              onZoomOut: () {},
-              onZoomFit: () {},
-              onZoom100: () {},
             ),
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
-
-    // 1. Verify View menu icons and shortcuts
-    await tester.tap(find.byKey(const ValueKey('toolbar-view-menu')));
-    await tester.pumpAndSettle();
-
-    Finder findMenuIcon(IconData icon) => find.byWidgetPredicate(
-          (w) => w is Icon && w.icon == icon && w.size == 18.0,
-        );
-
-    expect(findMenuIcon(Icons.grid_view_rounded), findsOneWidget);
-    expect(findMenuIcon(Icons.grid_on_rounded), findsOneWidget);
-    expect(findMenuIcon(Icons.animation_rounded), findsOneWidget);
-    expect(findMenuIcon(Icons.opacity_rounded), findsOneWidget);
-    expect(findMenuIcon(Icons.fit_screen_outlined), findsOneWidget);
-    expect(findMenuIcon(Icons.aspect_ratio_outlined), findsOneWidget);
-
-    expect(find.text('Shift + T'), findsOneWidget);
-    expect(find.text('Shift + O'), findsOneWidget);
-    expect(find.text('+'), findsOneWidget);
-    expect(find.text('-'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-
-    // Dismiss View menu
-    await tester.tapAt(const Offset(1, 1));
-    await tester.pumpAndSettle();
-
-    // 2. Verify File menu shortcuts
-    await tester.tap(find.byKey(const ValueKey('toolbar-file-menu')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('?'), findsOneWidget);
-    expect(find.byIcon(Icons.keyboard_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-
-    // Dismiss File menu
-    await tester.tapAt(const Offset(1, 1));
     await tester.pumpAndSettle();
 
     // 3. Verify Add menu icons and shortcuts
@@ -278,6 +201,90 @@ void main() {
     expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
     expect(find.text('Alt + 4'), findsOneWidget);
     expect(find.text('Alt + 5'), findsOneWidget);
+  });
+
+  Future<void> pumpMore(
+      WidgetTester tester, EditorMoreMenu Function(Widget Function(BuildContext, VoidCallback)) build) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: Strings.localizationsDelegates,
+          supportedLocales: Strings.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topRight,
+              child: build((context, open) => IconButton(
+                    key: const ValueKey('more'),
+                    onPressed: open,
+                    icon: const Icon(Icons.more_horiz),
+                  )),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('more')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('More holds the file actions and view options', (tester) async {
+    var historyCalls = 0;
+    var tileModeCalls = 0;
+    await pumpMore(
+      tester,
+      (child) => EditorMoreMenu(
+        onShowHistory: () => historyCalls++,
+        onToggleTileMode: () => tileModeCalls++,
+        tileModeEnabled: true,
+        showPrevFrames: true,
+        onToggleOnionSkin: () {},
+        onZoomIn: () {},
+        onZoomOut: () {},
+        onZoomFit: () {},
+        onZoom100: () {},
+        child: child,
+      ),
+    );
+
+    expect(find.text('History'), findsOneWidget);
+    expect(find.text('Keyboard Shortcuts'), findsOneWidget);
+    expect(find.text('Editor Settings'), findsOneWidget);
+    expect(find.text('Tile Mode - preview seamless tiling'), findsOneWidget);
+    expect(find.text('Show Grid'), findsOneWidget);
+    expect(find.text('Onion Skin (long-press to set opacity)'), findsOneWidget);
+    expect(find.text('Shift + T'), findsOneWidget);
+    expect(find.text('Shift + O'), findsOneWidget);
+    expect(find.text('?'), findsOneWidget);
+    for (final shortcut in ['+', '-', '0', '1']) {
+      expect(find.text(shortcut), findsOneWidget);
+    }
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(historyCalls, 1);
+
+    await tester.tap(find.byKey(const ValueKey('more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tile Mode - preview seamless tiling'));
+    await tester.pumpAndSettle();
+    expect(tileModeCalls, 1);
+  });
+
+  testWidgets('wide windows leave history and view toggles out of More', (tester) async {
+    await pumpMore(
+      tester,
+      (child) => EditorMoreMenu(
+        includeHistory: false,
+        includeViewToggles: false,
+        onShowHistory: () {},
+        child: child,
+      ),
+    );
+    expect(find.text('History'), findsNothing);
+    expect(find.text('Show Grid'), findsNothing);
+    expect(find.text('Tile Mode - preview seamless tiling'), findsNothing);
+    expect(find.text('Keyboard Shortcuts'), findsOneWidget);
+    expect(find.text('Onion skin opacity'), findsOneWidget);
   });
 }
 

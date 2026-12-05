@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 
 import '../../data/models/selection_region.dart';
 import '../../pixel/tools.dart';
+import '../../providers/editor_settings_provider.dart';
 import '../pixel_point.dart';
+import '../tools/brush_stamp.dart';
 import 'canvas_controller.dart';
 import 'canvas_gesture_handler.dart';
 import 'canvas_runtime_config.dart';
@@ -119,7 +121,47 @@ class PixelCanvasInputAdapter {
     return _config.selectionMode;
   }
 
+  int? _secondaryButtonPointer;
+  PixelTool? _secondaryOverrideTool;
+  Color? _secondaryOverrideColor;
+
   void handlePointerDown(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.mouse &&
+        (event.buttons & kSecondaryMouseButton) != 0) {
+      _secondaryButtonPointer = event.pointer;
+      switch (_config.rightClickAction) {
+        case RightClickAction.eyedropper:
+          _secondaryOverrideTool = PixelTool.eyedropper;
+          _secondaryOverrideColor = null;
+          toolManager.handleTap(
+            PixelTool.eyedropper,
+            _createDrawDetails(event.localPosition),
+          );
+          return;
+        case RightClickAction.eraser:
+          _secondaryOverrideTool = PixelTool.eraser;
+          _secondaryOverrideColor = null;
+          gestureHandler.handlePointerDown(
+            event,
+            PixelTool.eraser,
+            _createDrawDetails(event.localPosition),
+          );
+          return;
+        case RightClickAction.secondaryColor:
+          _secondaryOverrideTool = _config.currentTool;
+          _secondaryOverrideColor = _config.secondaryColor;
+          gestureHandler.handlePointerDown(
+            event,
+            _config.currentTool,
+            _createDrawDetails(
+              event.localPosition,
+              colorOverride: _config.secondaryColor,
+            ),
+          );
+          return;
+      }
+    }
+
     if (_startSelectionHandleInteraction(event)) {
       return;
     }
@@ -157,6 +199,26 @@ class PixelCanvasInputAdapter {
   }
 
   void handlePointerMove(PointerMoveEvent event) {
+    if (_secondaryButtonPointer == event.pointer) {
+      final tool = _secondaryOverrideTool;
+      if (tool == PixelTool.eyedropper) {
+        toolManager.handleTap(
+          PixelTool.eyedropper,
+          _createDrawDetails(event.localPosition),
+        );
+      } else if (tool != null) {
+        gestureHandler.handlePointerMove(
+          event,
+          tool,
+          _createDrawDetails(
+            event.localPosition,
+            colorOverride: _secondaryOverrideColor,
+          ),
+        );
+      }
+      return;
+    }
+
     if (_isActiveSelectionHandlePointer(event.pointer)) {
       _handleSelectionHandleMove(event);
       return;
@@ -197,6 +259,22 @@ class PixelCanvasInputAdapter {
   }
 
   void handlePointerUp(PointerUpEvent event) {
+    if (_secondaryButtonPointer == event.pointer) {
+      final tool = _secondaryOverrideTool;
+      final colorOverride = _secondaryOverrideColor;
+      _secondaryButtonPointer = null;
+      _secondaryOverrideTool = null;
+      _secondaryOverrideColor = null;
+      if (tool != null && tool != PixelTool.eyedropper) {
+        gestureHandler.handlePointerUp(
+          event,
+          tool,
+          _createDrawDetails(event.localPosition, colorOverride: colorOverride),
+        );
+      }
+      return;
+    }
+
     if (_isActiveSelectionHandlePointer(event.pointer)) {
       _finishSelectionHandleInteraction();
       return;
@@ -241,6 +319,22 @@ class PixelCanvasInputAdapter {
   }
 
   void handlePointerCancel(PointerCancelEvent event) {
+    if (_secondaryButtonPointer == event.pointer) {
+      final tool = _secondaryOverrideTool;
+      final colorOverride = _secondaryOverrideColor;
+      _secondaryButtonPointer = null;
+      _secondaryOverrideTool = null;
+      _secondaryOverrideColor = null;
+      if (tool != null && tool != PixelTool.eyedropper) {
+        gestureHandler.handlePointerCancel(
+          event,
+          tool,
+          _createDrawDetails(Offset.zero, colorOverride: colorOverride),
+        );
+      }
+      return;
+    }
+
     toolManager.cancelSelectionGesture();
     if (_curveDefiningPointer == event.pointer) {
       _curveDefiningPointer = null;
@@ -695,15 +789,20 @@ class PixelCanvasInputAdapter {
     }
   }
 
-  PixelDrawDetails _createDrawDetails(Offset position) {
+  PixelDrawDetails _createDrawDetails(
+    Offset position, {
+    Color? colorOverride,
+  }) {
     return PixelDrawDetails(
       position: position,
       size: _getCanvasSize(),
       width: _config.width,
       height: _config.height,
       currentLayer: _config.currentLayer,
-      color: _config.currentColor,
+      color: colorOverride ?? _config.currentColor,
       strokeWidth: _config.brushSize,
+      brushShape: _config.brushShape,
+      pixelPerfect: _config.pixelPerfect,
       modifier: _config.modifier,
       onPixelsUpdated: (pixels) {
         if (_config.currentTool != PixelTool.select &&
@@ -729,7 +828,9 @@ class PixelCanvasInputAdapter {
   }
 
   void _updateHoverPreview(Offset? position) {
-    if (position == null || !_shouldShowHoverPreview(_config.currentTool)) {
+    if (position == null ||
+        !_config.showBrushOutline ||
+        !_shouldShowHoverPreview(_config.currentTool)) {
       _lastHoverCell = null;
       controller.setHoverPosition(null);
       return;
@@ -752,6 +853,31 @@ class PixelCanvasInputAdapter {
         _config.currentColor.withValues(alpha: 0.5),
         canvasSize,
       );
+    } else if (_config.currentTool == PixelTool.pencil ||
+        _config.currentTool == PixelTool.eraser) {
+      final stamped = stampPixels(
+        center: PixelPoint(cell.x, cell.y),
+        strokeWidth: _config.brushSize,
+        shape: _config.brushShape,
+        width: _config.width,
+        height: _config.height,
+        color: _config.currentColor.toARGB32(),
+      );
+      if (_config.modifier != null) {
+        final seen = <int>{for (final p in stamped) p.y * _config.width + p.x};
+        for (final p in List<PixelPoint<int>>.of(stamped)) {
+          for (final mp in _config.modifier!.apply(p, _config.width, _config.height)) {
+            if (mp.x >= 0 &&
+                mp.x < _config.width &&
+                mp.y >= 0 &&
+                mp.y < _config.height &&
+                seen.add(mp.y * _config.width + mp.x)) {
+              stamped.add(mp);
+            }
+          }
+        }
+      }
+      previewPixels = stamped;
     } else {
       previewPixels = toolManager.generateBrushStroke(
         position,

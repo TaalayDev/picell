@@ -292,6 +292,8 @@ class ColorPalettePanel extends HookConsumerWidget {
                       color: isEyedropperSelected ? Colors.blue : null,
                       size: 18,
                     ),
+                    tooltip: Strings.of(context).eyedropper,
+                    isSelected: isEyedropperSelected,
                     onPressed: onSelectEyedropper,
                   ),
                 ],
@@ -495,6 +497,21 @@ class ColorPalettePanel extends HookConsumerWidget {
     bool showDeleteOption, {
     void Function(Color)? onTap,
   }) {
+    // Screen readers announce the swatch by its hex value.
+    final hex = '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    return Semantics(
+      label: hex,
+      selected: color == currentColor,
+      child: _buildColorItemInk(color, customColors, showDeleteOption, onTap: onTap),
+    );
+  }
+
+  Widget _buildColorItemInk(
+    Color color,
+    ValueNotifier<List<Color>> customColors,
+    bool showDeleteOption, {
+    void Function(Color)? onTap,
+  }) {
     return InkWell(
       onTap: () => (onTap ?? onColorSelected)(color),
       borderRadius: BorderRadius.circular(4),
@@ -539,7 +556,9 @@ class ColorPalettePanel extends HookConsumerWidget {
     BuildContext context,
     ValueNotifier<List<Color>> customColors,
   ) {
-    return InkWell(
+    return Semantics(
+      label: Strings.of(context).add,
+      child: InkWell(
       onTap: () => _showColorPicker(context, customColors),
       child: Container(
         decoration: BoxDecoration(
@@ -547,6 +566,7 @@ class ColorPalettePanel extends HookConsumerWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         child: const Icon(Icons.add, size: 16),
+      ),
       ),
     );
   }

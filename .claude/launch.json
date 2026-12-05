@@ -45,6 +45,18 @@
         "dev"
       ],
       "port": 5173
+    },
+    {
+      "name": "design-prototype",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8790",
+        "-d",
+        "design_prototype"
+      ],
+      "port": 8790
     }
   ]
 }

@@ -177,7 +177,7 @@ class _CardContent extends StatelessWidget {
           const SizedBox(height: 8),
 
           // ── Info row — flat text, no chips ───────────────────────────────
-          Row(
+          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '${project.width}×${project.height}',
@@ -197,7 +197,7 @@ class _CardContent extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          )),
         ],
       ),
     );

@@ -138,7 +138,7 @@ class StudioDarkProjectCard extends HookWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Row(
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
                         children: [
                           _StudioMeta(text: '${project.width}×${project.height}'),
                           const SizedBox(width: 10),
@@ -148,7 +148,7 @@ class StudioDarkProjectCard extends HookWidget {
                             _StudioMeta(text: '${project.frames.length}F'),
                           ],
                         ],
-                      ),
+                      )),
                     ],
                   ),
                 ),

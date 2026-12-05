@@ -7,7 +7,7 @@ import '../../../providers/auth_provider.dart';
 import '../dialogs/auth_dialog.dart';
 import '../dialogs/delete_account_dialog.dart';
 
-enum _AccountAction { signIn, plans, feedback, about, logout, deleteAccount }
+enum _AccountAction { signIn, effectStore, whatsNew, plans, feedback, about, logout, deleteAccount }
 
 /// The same account entry point for both projects screen layouts.
 class ProjectsAccountMenu extends ConsumerWidget {
@@ -16,7 +16,14 @@ class ProjectsAccountMenu extends ConsumerWidget {
     required this.onPlans,
     required this.onFeedback,
     required this.onAbout,
+    this.onEffectStore,
+    this.onWhatsNew,
   });
+
+  final VoidCallback? onWhatsNew;
+
+  /// Set where the layout has no Effect store entry of its own.
+  final VoidCallback? onEffectStore;
 
   final VoidCallback onPlans;
   final VoidCallback onFeedback;
@@ -54,6 +61,10 @@ class ProjectsAccountMenu extends ConsumerWidget {
         switch (action) {
           case _AccountAction.signIn:
             AuthDialog.show(context);
+          case _AccountAction.effectStore:
+            onEffectStore?.call();
+          case _AccountAction.whatsNew:
+            onWhatsNew?.call();
           case _AccountAction.plans:
             onPlans();
           case _AccountAction.feedback:
@@ -76,6 +87,9 @@ class ProjectsAccountMenu extends ConsumerWidget {
           const PopupMenuDivider(),
         ],
         if (!auth.isSignedIn) item(_AccountAction.signIn, Icons.login, strings.signInToContinue),
+        if (onEffectStore != null)
+          item(_AccountAction.effectStore, Icons.storefront_outlined, strings.effectStoreTitle),
+        if (onWhatsNew != null) item(_AccountAction.whatsNew, Icons.new_releases_outlined, strings.whatsNew),
         item(_AccountAction.plans, Icons.workspace_premium_outlined, strings.plansTitle),
         item(_AccountAction.feedback, Icons.feedback_outlined, strings.feedback),
         item(_AccountAction.about, Icons.info_outline, strings.about),

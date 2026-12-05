@@ -4826,4 +4826,164 @@ class StringsKy extends Strings {
   String trialBannerEndsToday(String plan) {
     return '$plan trial ends today';
   }
+
+  @override
+  String get homeStudio => 'Студия';
+
+  @override
+  String get homeNew => 'Жаңы';
+
+  @override
+  String get homeDuplicate => 'Көчүрмөсүн жасоо';
+
+  @override
+  String homeCopyName(String name) {
+    return '$name (көчүрмө)';
+  }
+
+  @override
+  String get homeContinue => 'Улантуу';
+
+  @override
+  String get homeLibrary => 'Китепкана';
+
+  @override
+  String get homeCloudSynced => 'Булутта';
+
+  @override
+  String get homeOnDevice => 'Бул түзмөктө';
+
+  @override
+  String get homeSortName => 'Аты боюнча';
+
+  @override
+  String get homeSortSize => 'Кенептин өлчөмү боюнча';
+
+  @override
+  String get homeFilterSort => 'Чыпкалоо жана иреттөө';
+
+  @override
+  String homeToClaim(int count) {
+    return 'Сыйлык: $count';
+  }
+
+  @override
+  String get homeTileset => 'Тайлсет';
+
+  @override
+  String get homePresetTileset => 'Процедуралык тайлдар';
+
+  @override
+  String get homePresetIcons => 'Иконкалар жана буюмдар';
+
+  @override
+  String get homePresetCharacters => 'Каармандар';
+
+  @override
+  String get homePresetDetailed => 'Деталдуу спрайттар';
+
+  @override
+  String get homePresetScenes => 'Чоң сахналар';
+
+  @override
+  String get homeCustomSize => 'Өз өлчөмүңүз…';
+
+  @override
+  String get homeImportFormats => 'Сүрөт, .aseprite же .pxv';
+
+  @override
+  String get homeFirstTitle => 'Биринчи спрайтыңыз ушул жерден башталат';
+
+  @override
+  String get homeFirstBody => 'Кенептин өлчөмүн тандаңыз же мурун тарткан сүрөтүңүздү импорттоңуз.';
+
+  @override
+  String get homeStartCanvas => 'Жаңы кенеп';
+
+  @override
+  String get homeRigExampleTitle => 'Сөөк анимациясынын мисалын ачуу';
+
+  @override
+  String get homeRigExampleBody => 'Скелеттүү спрайттын кыймылын көрүңүз';
+
+  @override
+  String get homeQuickCreate => 'Тез түзүү';
+
+  @override
+  String get homeDropFiles => 'Сүрөт, .aseprite же .pxv файлдарын таштаңыз';
+
+  @override
+  String get homeSearchCommunity => 'Коомчулуктан издөө';
+
+  @override
+  String get homeFeaturedPick => 'Тандалган иш';
+
+  @override
+  String get homeRefresh => 'Жаңыртуу';
+
+  @override
+  String get homeAllProjects => 'Бардык долбоорлор';
+
+  @override
+  String get homeChallengesAndQuests => 'Мелдештер жана тапшырмалар';
+
+  @override
+  String get editorBackToProjects => 'Долбоорлорго кайтуу';
+
+  @override
+  String get editorMore => 'Дагы';
+
+  @override
+  String get editorUnsavedChanges => 'Сакталбаган өзгөртүүлөр бар';
+
+  @override
+  String get editorSaved => 'Сакталды';
+
+  @override
+  String get editorSwitchProject => 'Долбоорду алмаштыруу';
+
+  @override
+  String get editorTextureFill => 'Текстура менен толтуруу';
+
+  @override
+  String get editorTimeline => 'Убакыт тилкеси';
+
+  @override
+  String get editorShapes => 'Фигуралар';
+
+  @override
+  String get editorSwapColors => 'Түстөрдү алмаштыруу';
+
+  @override
+  String get editorSymmetry => 'Симметрия';
+
+  @override
+  String get editorIntensity => 'Күчү';
+
+  @override
+  String get editorOutline => 'Контур';
+
+  @override
+  String get editorPenPath => 'Калем жолу';
+
+  @override
+  String get editorLock => 'Кулпулоо';
+
+  @override
+  String get editorColor => 'Түс';
+
+  @override
+  String get editorBoneRig => 'Сөөк ригги';
+
+  @override
+  String get editorTrialBadge => 'Сыноо';
+
+  @override
+  String get editorProBadge => 'Pro';
+
+  @override
+  String get editorFocusMode => 'Фокус режими';
+
+  @override
+  String get editorExitFocus => 'Фокус режиминен чыгуу';
 }

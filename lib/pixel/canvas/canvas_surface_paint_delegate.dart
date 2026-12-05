@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../providers/editor_settings_provider.dart';
 import 'canvas_surface_image_resolver.dart';
 
 class PixelCanvasSurfacePaintDelegate {
@@ -12,12 +13,16 @@ class PixelCanvasSurfacePaintDelegate {
     required double backgroundOpacity,
     required double backgroundScale,
     required Offset backgroundOffset,
+    CheckerboardStyle checkerboardStyle = CheckerboardStyle.solid,
+    int checkerboardSize = 8,
   }) : _gridWidth = gridWidth,
        _gridHeight = gridHeight,
        _imageResolver = imageResolver,
        _backgroundOpacity = backgroundOpacity,
        _backgroundScale = backgroundScale,
-       _backgroundOffset = backgroundOffset;
+       _backgroundOffset = backgroundOffset,
+       _checkerboardStyle = checkerboardStyle,
+       _checkerboardSize = checkerboardSize;
 
   int _gridWidth;
   int _gridHeight;
@@ -25,6 +30,8 @@ class PixelCanvasSurfacePaintDelegate {
   double _backgroundOpacity;
   double _backgroundScale;
   Offset _backgroundOffset;
+  CheckerboardStyle _checkerboardStyle;
+  int _checkerboardSize;
 
   final Paint _baseFillPaint = Paint()..color = Colors.white;
   final Paint _borderPaint = Paint()
@@ -44,9 +51,16 @@ class PixelCanvasSurfacePaintDelegate {
   int _gridPictureWidth = -1;
   int _gridPictureHeight = -1;
 
+  ui.Picture? _checkerPicture;
+  Rect _checkerPictureRect = Rect.zero;
+  CheckerboardStyle? _checkerPictureStyle;
+  int _checkerPictureSize = -1;
+
   void dispose() {
     _gridPicture?.dispose();
     _gridPicture = null;
+    _checkerPicture?.dispose();
+    _checkerPicture = null;
   }
 
   void update({
@@ -56,6 +70,8 @@ class PixelCanvasSurfacePaintDelegate {
     double? backgroundOpacity,
     double? backgroundScale,
     Offset? backgroundOffset,
+    CheckerboardStyle? checkerboardStyle,
+    int? checkerboardSize,
   }) {
     _gridWidth = gridWidth ?? _gridWidth;
     _gridHeight = gridHeight ?? _gridHeight;
@@ -63,6 +79,8 @@ class PixelCanvasSurfacePaintDelegate {
     _backgroundOpacity = backgroundOpacity ?? _backgroundOpacity;
     _backgroundScale = backgroundScale ?? _backgroundScale;
     _backgroundOffset = backgroundOffset ?? _backgroundOffset;
+    _checkerboardStyle = checkerboardStyle ?? _checkerboardStyle;
+    _checkerboardSize = checkerboardSize ?? _checkerboardSize;
   }
 
   void paint(Canvas canvas, Rect rect) {
@@ -78,7 +96,50 @@ class PixelCanvasSurfacePaintDelegate {
   }
 
   void _paintBaseFill(Canvas canvas, Rect rect) {
-    canvas.drawRect(rect, _baseFillPaint);
+    if (_checkerboardStyle == CheckerboardStyle.solid) {
+      canvas.drawRect(rect, _baseFillPaint);
+      return;
+    }
+
+    if (_checkerPicture == null ||
+        _checkerPictureRect != rect ||
+        _checkerPictureStyle != _checkerboardStyle ||
+        _checkerPictureSize != _checkerboardSize) {
+      _checkerPicture?.dispose();
+      _checkerPicture = _recordCheckerPicture(rect);
+      _checkerPictureRect = rect;
+      _checkerPictureStyle = _checkerboardStyle;
+      _checkerPictureSize = _checkerboardSize;
+    }
+
+    canvas.drawPicture(_checkerPicture!);
+  }
+
+  ui.Picture _recordCheckerPicture(Rect rect) {
+    final recorder = ui.PictureRecorder();
+    final c = Canvas(recorder);
+    final isDark = _checkerboardStyle == CheckerboardStyle.dark;
+    final paintA = Paint()..color = isDark ? const Color(0xFF1B1F2A) : const Color(0xFFEDEAE4);
+    final paintB = Paint()..color = isDark ? const Color(0xFF212634) : const Color(0xFFF7F5F1);
+
+    c.save();
+    c.clipRect(rect);
+    c.drawRect(rect, paintB);
+    final step = _checkerboardSize.clamp(4, 32).toDouble();
+    final cols = (rect.width / step).ceil();
+    final rows = (rect.height / step).ceil();
+    for (var row = 0; row < rows; row++) {
+      for (var col = 0; col < cols; col++) {
+        if ((row + col).isEven) {
+          c.drawRect(
+            Rect.fromLTWH(rect.left + col * step, rect.top + row * step, step, step),
+            paintA,
+          );
+        }
+      }
+    }
+    c.restore();
+    return recorder.endRecording();
   }
 
   void _paintBorder(Canvas canvas, Rect rect) {
@@ -164,8 +225,13 @@ class PixelCanvasSurfacePaintDelegate {
 
     for (final frame in onionSkinFrames) {
       final sourceRect = Rect.fromLTWH(0, 0, frame.image.width.toDouble(), frame.image.height.toDouble());
-      _onionSkinPaint.color = Colors.white.withValues(alpha: frame.opacity);
+      _onionSkinPaint
+        ..color = Colors.white.withValues(alpha: frame.opacity)
+        ..colorFilter = frame.tint != null
+            ? ColorFilter.mode(frame.tint!, BlendMode.modulate)
+            : null;
       canvas.drawImageRect(frame.image, sourceRect, rect, _onionSkinPaint);
     }
+    _onionSkinPaint.colorFilter = null;
   }
 }

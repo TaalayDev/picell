@@ -5090,4 +5090,164 @@ class StringsRu extends Strings {
   String trialBannerEndsToday(String plan) {
     return 'Пробный $plan заканчивается сегодня';
   }
+
+  @override
+  String get homeStudio => 'Студия';
+
+  @override
+  String get homeNew => 'Создать';
+
+  @override
+  String get homeDuplicate => 'Дублировать';
+
+  @override
+  String homeCopyName(String name) {
+    return '$name (копия)';
+  }
+
+  @override
+  String get homeContinue => 'Продолжить';
+
+  @override
+  String get homeLibrary => 'Библиотека';
+
+  @override
+  String get homeCloudSynced => 'В облаке';
+
+  @override
+  String get homeOnDevice => 'На этом устройстве';
+
+  @override
+  String get homeSortName => 'По названию';
+
+  @override
+  String get homeSortSize => 'По размеру холста';
+
+  @override
+  String get homeFilterSort => 'Фильтр и сортировка';
+
+  @override
+  String homeToClaim(int count) {
+    return 'Наград: $count';
+  }
+
+  @override
+  String get homeTileset => 'Тайлсет';
+
+  @override
+  String get homePresetTileset => 'Процедурные тайлы';
+
+  @override
+  String get homePresetIcons => 'Иконки и предметы';
+
+  @override
+  String get homePresetCharacters => 'Персонажи';
+
+  @override
+  String get homePresetDetailed => 'Детальные спрайты';
+
+  @override
+  String get homePresetScenes => 'Большие сцены';
+
+  @override
+  String get homeCustomSize => 'Свой размер…';
+
+  @override
+  String get homeImportFormats => 'Изображение, .aseprite или .pxv';
+
+  @override
+  String get homeFirstTitle => 'Здесь начинается ваш первый спрайт';
+
+  @override
+  String get homeFirstBody => 'Выберите размер холста или импортируйте то, что уже нарисовали.';
+
+  @override
+  String get homeStartCanvas => 'Новый холст';
+
+  @override
+  String get homeRigExampleTitle => 'Открыть пример костной анимации';
+
+  @override
+  String get homeRigExampleBody => 'Посмотрите спрайт со скелетом в движении';
+
+  @override
+  String get homeQuickCreate => 'Быстрое создание';
+
+  @override
+  String get homeDropFiles => 'Перетащите изображения, .aseprite или .pxv';
+
+  @override
+  String get homeSearchCommunity => 'Поиск в сообществе';
+
+  @override
+  String get homeFeaturedPick => 'Выбор редакции';
+
+  @override
+  String get homeRefresh => 'Обновить';
+
+  @override
+  String get homeAllProjects => 'Все проекты';
+
+  @override
+  String get homeChallengesAndQuests => 'Испытания и задания';
+
+  @override
+  String get editorBackToProjects => 'К проектам';
+
+  @override
+  String get editorMore => 'Ещё';
+
+  @override
+  String get editorUnsavedChanges => 'Есть несохранённые изменения';
+
+  @override
+  String get editorSaved => 'Сохранено';
+
+  @override
+  String get editorSwitchProject => 'Сменить проект';
+
+  @override
+  String get editorTextureFill => 'Заливка текстурой';
+
+  @override
+  String get editorTimeline => 'Таймлайн';
+
+  @override
+  String get editorShapes => 'Фигуры';
+
+  @override
+  String get editorSwapColors => 'Поменять цвета';
+
+  @override
+  String get editorSymmetry => 'Симметрия';
+
+  @override
+  String get editorIntensity => 'Интенсивность';
+
+  @override
+  String get editorOutline => 'Обводка';
+
+  @override
+  String get editorPenPath => 'Контур пера';
+
+  @override
+  String get editorLock => 'Заблокировать';
+
+  @override
+  String get editorColor => 'Цвет';
+
+  @override
+  String get editorBoneRig => 'Костный риг';
+
+  @override
+  String get editorTrialBadge => 'Пробная';
+
+  @override
+  String get editorProBadge => 'Pro';
+
+  @override
+  String get editorFocusMode => 'Режим фокуса';
+
+  @override
+  String get editorExitFocus => 'Выйти из режима фокуса';
 }

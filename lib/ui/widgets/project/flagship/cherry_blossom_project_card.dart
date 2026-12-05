@@ -331,7 +331,7 @@ class _SakuraChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _sakura.withValues(alpha: 0.4)),
       ),
-      child: Row(
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text('✿ ', style: TextStyle(fontSize: 8, color: _sakura)),
@@ -345,7 +345,7 @@ class _SakuraChip extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

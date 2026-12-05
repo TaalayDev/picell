@@ -107,4 +107,46 @@ void main() {
     await second.up();
   });
 
+  testWidgets('trackpad pan inside offset chrome does not jump by the stage origin', (tester) async {
+    final controller = PixelViewportController(initialScale: 1.5, initialOffset: const Offset(12, -8))
+      ..origin = const Offset(272, 156);
+    await tester.binding.setSurfaceSize(const Size(1000, 800));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Padding(
+          // Simulate desktop tool rail (56) + top bar & options bar (88).
+          padding: const EdgeInsets.only(left: 56, top: 88),
+          child: PixelViewportGestureLayer(
+            controller: controller,
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (_, __) => Center(
+                child: OverflowBox(
+                  minWidth: 0,
+                  minHeight: 0,
+                  maxWidth: double.infinity,
+                  maxHeight: double.infinity,
+                  child: PixelViewportTransform(
+                    controller: controller,
+                    child: const SizedBox(key: ValueKey('canvas'), width: 400, height: 400),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    final before = canvasTopLeft(tester);
+    final pointer = TestPointer(7, PointerDeviceKind.trackpad);
+    await tester.sendEventToBinding(pointer.panZoomStart(const Offset(500, 400)));
+    await tester.pump();
+    await tester.sendEventToBinding(pointer.panZoomUpdate(const Offset(500, 400), pan: const Offset(10, 5)));
+    await tester.pump();
+    await tester.sendEventToBinding(pointer.panZoomUpdate(const Offset(500, 400), pan: const Offset(24, -6)));
+    await tester.pump();
+    final after = canvasTopLeft(tester);
+    expect(after - before, const Offset(24, -6));
+  });
 }

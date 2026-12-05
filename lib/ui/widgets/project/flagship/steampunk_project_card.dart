@@ -202,7 +202,7 @@ class SteampunkProjectCard extends HookWidget {
                     const SizedBox(height: 8),
 
                     // ── Info chips ──────────────────────────────────────────
-                    Row(
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
                       children: [
                         _BrassChip(
                           label: '${project.width}×${project.height}',
@@ -212,7 +212,7 @@ class SteampunkProjectCard extends HookWidget {
                           label: _formatLastEdited(context, project.editedAt),
                         ),
                       ],
-                    ),
+                    )),
                   ],
                 ),
               ),

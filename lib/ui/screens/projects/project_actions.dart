@@ -98,14 +98,81 @@ mixin _ProjectsScreenActions {
     FeedbackScreen.show(context);
   }
 
+  /// Opens a community project, with an occasional interstitial on free plans.
+  Future<void> _openCommunityProject(
+    BuildContext context,
+    WidgetRef ref,
+    ApiProject project,
+    UserSubscription subscription, {
+    required List<ApiProject> siblings,
+    required String heroTag,
+  }) async {
+    if (Random().nextInt(10) < 2 && !subscription.isPro) {
+      await ref.read(interstitialAdProvider.notifier).showAdIfLoaded(() {});
+    }
+    if (!context.mounted) return;
+    await ProjectDetailScreen.show(context, project, siblings: siblings, heroTag: heroTag);
+  }
+
+  /// The New action: presets, a custom size or an import.
+  Future<void> _showNewSheet(BuildContext context, WidgetRef ref, UserSubscription subscription) async {
+    final choice = await showHomeNewSheet(
+      context,
+      maxCanvasSize: subscription.getFeatureLimit<int>(SubscriptionFeature.maxCanvasSize),
+      lastSize: HomeLastSize.read(ref.read(localStorageProvider)),
+    );
+    if (choice == null || !context.mounted) return;
+    switch (choice) {
+      case HomeNewPreset(:final preset):
+        await _createFromPreset(context, ref, subscription, preset);
+      case HomeNewCustom():
+        _navigateToNewProject(context, ref, subscription);
+      case HomeNewImport():
+        await _importProject(context, ref);
+    }
+  }
+
+  Future<void> _createFromPreset(
+    BuildContext context,
+    WidgetRef ref,
+    UserSubscription subscription,
+    HomePreset preset,
+  ) async {
+    if (preset.lockedAt(subscription.getFeatureLimit<int>(SubscriptionFeature.maxCanvasSize))) {
+      _showSubscriptionScreen(context);
+      return;
+    }
+    final size = preset.size;
+    if (size != null) HomeLastSize.write(ref.read(localStorageProvider), size);
+    await _quickCreateProject(
+      context,
+      ref,
+      size ?? 16,
+      type: size == null ? ProjectType.proceduralTileset : ProjectType.pixelArt,
+    );
+  }
+
+  Future<void> _importProject(BuildContext context, WidgetRef ref) async {
+    final error = await ref.read(projectsProvider.notifier).importProject(context);
+    if (error != null && context.mounted) {
+      showTopFlushbar(context, message: Text(Strings.of(context).invalidFileContent));
+    }
+  }
+
   /// Creates an empty square canvas of [size] and opens it right away.
-  Future<void> _quickCreateProject(BuildContext context, WidgetRef ref, int size) async {
+  Future<void> _quickCreateProject(
+    BuildContext context,
+    WidgetRef ref,
+    int size, {
+    ProjectType type = ProjectType.pixelArt,
+  }) async {
     final now = DateTime.now();
     final project = Project(
       id: 0,
       name: Strings.of(context).untitledProject,
       width: size,
       height: size,
+      type: type,
       createdAt: now,
       editedAt: now,
     );
@@ -145,6 +212,9 @@ mixin _ProjectsScreenActions {
     );
 
     if (result != null && context.mounted) {
+      if (result.type == ProjectType.pixelArt && result.width == result.height) {
+        HomeLastSize.write(ref.read(localStorageProvider), result.width);
+      }
       final template = result.template;
       final project = Project(
         id: 0,

@@ -93,7 +93,12 @@ class PixelCanvasSurfaceImageResolver extends ChangeNotifier {
       final previousImage = previousImagesById[frame.frameId];
       if (previousFrame != null && previousImage != null && frame.hasSameRasterData(previousFrame)) {
         nextImages.add(
-          PixelCanvasResolvedOnionSkinFrame(frameId: frame.frameId, image: previousImage.image, opacity: frame.opacity),
+          PixelCanvasResolvedOnionSkinFrame(
+            frameId: frame.frameId,
+            image: previousImage.image,
+            opacity: frame.opacity,
+            tint: frame.tint,
+          ),
         );
         reusedImages.add(previousImage.image);
         continue;
@@ -110,7 +115,14 @@ class PixelCanvasSurfaceImageResolver extends ChangeNotifier {
         return;
       }
 
-      nextImages.add(PixelCanvasResolvedOnionSkinFrame(frameId: frame.frameId, image: image, opacity: frame.opacity));
+      nextImages.add(
+        PixelCanvasResolvedOnionSkinFrame(
+          frameId: frame.frameId,
+          image: image,
+          opacity: frame.opacity,
+          tint: frame.tint,
+        ),
+      );
     }
 
     if (_isDisposed || generation != _onionSkinGeneration) {
