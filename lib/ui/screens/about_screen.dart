@@ -215,7 +215,7 @@ class PixelArtLogo extends StatelessWidget {
     return SizedBox(
       width: 100,
       height: 100,
-      child: Image.asset(Assets.images.logo),
+      child: Image.asset(Assets.images.logoCat, filterQuality: FilterQuality.none),
     ).animate().scale(duration: 600.ms, curve: Curves.elasticOut);
   }
 }

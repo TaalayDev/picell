@@ -174,7 +174,7 @@ class _BootstrapSplashState extends State<_BootstrapSplash> with SingleTickerPro
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'assets/images/logo.png',
+                    'assets/images/logo_cat.png',
                     width: 144,
                     height: 144,
                     filterQuality: FilterQuality.none,

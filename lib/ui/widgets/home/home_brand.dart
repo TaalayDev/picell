@@ -13,14 +13,11 @@ class HomeBrand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(7),
-          child: Image.asset(
-            Assets.images.logo,
-            width: 28,
-            height: 28,
-            filterQuality: FilterQuality.none,
-          ),
+        Image.asset(
+          Assets.images.logoCat,
+          width: 28,
+          height: 28,
+          filterQuality: FilterQuality.none,
         ),
         const SizedBox(width: 10),
         Text('picell', style: pv.pixelAccent(size: 20)),

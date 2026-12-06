@@ -468,7 +468,7 @@ class _ScreenshotStudioScreenState extends ConsumerState<ScreenshotStudioScreen>
               borderRadius: BorderRadius.circular(10),
             ),
             padding: const EdgeInsets.all(5),
-            child: Image.asset('assets/images/logo.png', filterQuality: FilterQuality.none),
+            child: Image.asset('assets/images/logo_cat.png', filterQuality: FilterQuality.none),
           ),
           const SizedBox(width: 12),
           const Column(

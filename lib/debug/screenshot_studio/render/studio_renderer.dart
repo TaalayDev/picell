@@ -724,7 +724,7 @@ class StudioRenderer {
   Future<ui.Image?> _loadLogo() async {
     if (_logoCache != null) return _logoCache;
     try {
-      final data = await rootBundle.load('assets/images/logo.png');
+      final data = await rootBundle.load('assets/images/logo_cat.png');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final frame = await codec.getNextFrame();
       codec.dispose();

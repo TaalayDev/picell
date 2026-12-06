@@ -18,6 +18,7 @@ class Assets {
     cyberpunkBackground: 'assets/images/cyberpunk_background.webp',
     halloweenBackground: 'assets/images/halloween_background.webp',
     logo: 'assets/images/logo.png',
+    logoCat: 'assets/images/logo_cat.png',
     prismDiamondBackground: 'assets/images/prism_diamond_background.webp',
     prismaticBackground: 'assets/images/prismatic_background.webp',
     winterBackground: 'assets/images/winter_background.webp',
