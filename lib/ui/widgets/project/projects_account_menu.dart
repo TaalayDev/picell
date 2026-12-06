@@ -1,13 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../app/theme/pv_tokens.dart';
+import '../../../debug/screenshot_studio/ui/screenshot_studio_screen.dart';
 import '../../../l10n/strings.dart';
 import '../../../providers/auth_provider.dart';
 import '../dialogs/auth_dialog.dart';
 import '../dialogs/delete_account_dialog.dart';
 
-enum _AccountAction { signIn, effectStore, whatsNew, plans, feedback, about, logout, deleteAccount }
+enum _AccountAction { signIn, effectStore, whatsNew, plans, feedback, about, debugScreenshotStudio, logout, deleteAccount }
 
 /// The same account entry point for both projects screen layouts.
 class ProjectsAccountMenu extends ConsumerWidget {
@@ -71,6 +73,10 @@ class ProjectsAccountMenu extends ConsumerWidget {
             onFeedback();
           case _AccountAction.about:
             onAbout();
+          case _AccountAction.debugScreenshotStudio:
+            if (kDebugMode) {
+              ScreenshotStudioScreen.open(context);
+            }
           case _AccountAction.logout:
             ref.read(authProvider.notifier).signOut();
           case _AccountAction.deleteAccount:
@@ -93,6 +99,14 @@ class ProjectsAccountMenu extends ConsumerWidget {
         item(_AccountAction.plans, Icons.workspace_premium_outlined, strings.plansTitle),
         item(_AccountAction.feedback, Icons.feedback_outlined, strings.feedback),
         item(_AccountAction.about, Icons.info_outline, strings.about),
+        if (kDebugMode) ...[
+          const PopupMenuDivider(),
+          item(
+            _AccountAction.debugScreenshotStudio,
+            Icons.auto_awesome_mosaic_outlined,
+            'Screenshot Studio (Debug)',
+          ),
+        ],
         if (auth.isSignedIn) ...[
           const PopupMenuDivider(),
           item(_AccountAction.logout, Icons.logout, strings.logout),

@@ -143,6 +143,7 @@ flutter:
     - assets/animations/
     - assets/data/
     - assets/data/templates/
+    - studio/copy/
   
   shaders:
     - shaders/pixel_editor.frag
