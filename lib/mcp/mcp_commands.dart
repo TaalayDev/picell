@@ -98,6 +98,15 @@ class McpCommands {
     'save_project': 'Flush pending local project changes to storage.',
     'undo': 'Undo one editor operation.',
     'redo': 'Redo one editor operation.',
+    'add_frame': 'Add a new animation frame to a project (optionally copying an existing frame, with custom name, '
+        'duration in ms, and animation stateId).',
+    'duplicate_frame': 'Duplicate an existing animation frame right after it.',
+    'delete_frame': 'Delete an animation frame by frameId. Cannot delete the only remaining frame in a state.',
+    'update_frame': 'Update an animation frame name and/or duration in milliseconds (10..60000).',
+    'reorder_frames': 'Move frameId to the position of targetFrameId within the same animation state.',
+    'add_animation_state': 'Create a new animation state (clip) with a starting frame and optional frameRate (1..60).',
+    'delete_animation_state': 'Delete an animation state by stateId. Cannot delete the only remaining state.',
+    'set_active_frame': 'Select frameId (and its animation state) as the active frame in the editor.',
   };
 
   static Map<String, dynamic> schema(String name) {
@@ -121,7 +130,20 @@ class McpCommands {
       field('operationId', {'type': 'string', 'minLength': 1, 'maxLength': 120});
     } else {
       field('projectId', integer);
-      if (['set_pixels', 'fill_region', 'apply_gradient', 'undo', 'redo'].contains(name)) {
+      if ([
+        'set_pixels',
+        'fill_region',
+        'apply_gradient',
+        'undo',
+        'redo',
+        'add_frame',
+        'duplicate_frame',
+        'delete_frame',
+        'update_frame',
+        'reorder_frames',
+        'add_animation_state',
+        'delete_animation_state',
+      ].contains(name)) {
         field('expectedRevision', integer);
       }
       if (['set_pixels', 'fill_region', 'apply_gradient'].contains(name)) {
@@ -129,6 +151,29 @@ class McpCommands {
         field('layerId', {'type': 'string', 'minLength': 1});
       }
       if (name == 'get_preview') field('frameId', integer, false);
+      if (['duplicate_frame', 'delete_frame', 'update_frame', 'reorder_frames', 'set_active_frame'].contains(name)) {
+        field('frameId', integer);
+      }
+      if (name == 'add_frame') {
+        field('name', {'type': 'string', 'minLength': 1, 'maxLength': 120}, false);
+        field('copyFrameId', integer, false);
+        field('stateId', integer, false);
+        field('duration', {'type': 'integer', 'minimum': 10, 'maximum': 60000}, false);
+      }
+      if (name == 'update_frame') {
+        field('name', {'type': 'string', 'minLength': 1, 'maxLength': 120}, false);
+        field('duration', {'type': 'integer', 'minimum': 10, 'maximum': 60000}, false);
+      }
+      if (name == 'reorder_frames') {
+        field('targetFrameId', integer);
+      }
+      if (name == 'add_animation_state') {
+        field('name', {'type': 'string', 'minLength': 1, 'maxLength': 120});
+        field('frameRate', {'type': 'integer', 'minimum': 1, 'maximum': 60}, false);
+      }
+      if (name == 'delete_animation_state') {
+        field('stateId', integer);
+      }
       if (name == 'set_pixels') {
         field('pixels', {
           'type': 'array',
@@ -246,10 +291,21 @@ class McpCommands {
       'revision': s.revision,
       'canUndo': state.canUndo,
       'canRedo': state.canRedo,
+      'activeStateId': state.currentAnimationState.id,
+      'activeFrameId': state.currentFrame.id,
+      'animationStates': [
+        for (final animState in state.animationStates)
+          {
+            'stateId': animState.id,
+            'name': animState.name,
+            'frameRate': animState.frameRate,
+          }
+      ],
       'frames': [
         for (final frame in state.frames)
           {
             'frameId': frame.id,
+            'stateId': frame.stateId,
             'name': frame.name,
             'duration': frame.duration,
             'layers': [
@@ -343,6 +399,16 @@ class McpCommands {
       return _result({'projectId': session.project.id, 'frameId': frameId, 'revision': session.revision},
           [mcp.ImageContent(data: base64Encode(img.encodePng(image)), mimeType: 'image/png')]);
     }
+    if (name == 'set_active_frame') {
+      final state = _state(session);
+      final frameId = mcpInt(args, 'frameId');
+      final matches = state.frames.where((frame) => frame.id == frameId);
+      if (matches.isEmpty) throw const McpCommandError('not_found', 'Frame not found');
+      final frame = matches.first;
+      controller.selectAnimationState(frame.stateId);
+      controller.selectFrame(frameId);
+      return _result(_describe(session));
+    }
     if (mcpInt(args, 'expectedRevision') != session.revision) {
       throw const McpCommandError('stale_revision', 'Read get_project again before editing');
     }
@@ -356,6 +422,120 @@ class McpCommands {
         controller.redo();
       }
       return _result(_describe(session));
+    }
+    if (name == 'add_frame') {
+      final state = _state(session);
+      final stateId = args.containsKey('stateId') ? mcpInt(args, 'stateId') : state.currentAnimationState.id;
+      if (!state.animationStates.any((s) => s.id == stateId)) {
+        throw const McpCommandError('not_found', 'Animation state not found');
+      }
+      int? copyFrameId;
+      if (args.containsKey('copyFrameId')) {
+        copyFrameId = mcpInt(args, 'copyFrameId');
+        if (!state.frames.any((f) => f.id == copyFrameId)) {
+          throw const McpCommandError('not_found', 'copyFrameId not found');
+        }
+      }
+      final existingIds = {for (final f in state.frames) f.id};
+      final stateFrameCount = state.frames.where((f) => f.stateId == stateId).length;
+      final frameName = args.containsKey('name') ? mcpString(args, 'name') : 'Frame ${stateFrameCount + 1}';
+      await controller.addFrame(frameName, copyFrameId: copyFrameId, stateId: stateId);
+      final after = _state(session);
+      final created = after.frames.where((f) => !existingIds.contains(f.id)).lastOrNull;
+      if (created != null && args.containsKey('duration')) {
+        final duration = mcpInt(args, 'duration', min: 10, max: 60000);
+        await controller.updateFramesDurationByIds({created.id}, duration);
+      }
+      return _result({
+        ..._describe(session),
+        if (created != null) 'createdFrameId': created.id,
+        'saved': false,
+      });
+    }
+    if (name == 'duplicate_frame') {
+      final state = _state(session);
+      final frameId = mcpInt(args, 'frameId');
+      if (!state.frames.any((f) => f.id == frameId)) {
+        throw const McpCommandError('not_found', 'Frame not found');
+      }
+      final existingIds = {for (final f in state.frames) f.id};
+      await controller.duplicateFramesByIds({frameId});
+      final created = _state(session).frames.where((f) => !existingIds.contains(f.id)).lastOrNull;
+      return _result({
+        ..._describe(session),
+        if (created != null) 'createdFrameId': created.id,
+        'saved': false,
+      });
+    }
+    if (name == 'delete_frame') {
+      final state = _state(session);
+      final frameId = mcpInt(args, 'frameId');
+      final matches = state.frames.where((f) => f.id == frameId);
+      if (matches.isEmpty) throw const McpCommandError('not_found', 'Frame not found');
+      final target = matches.first;
+      final siblings = state.frames.where((f) => f.stateId == target.stateId).length;
+      if (siblings <= 1) {
+        throw const McpCommandError('unsupported_operation', 'Cannot delete the only frame in an animation state');
+      }
+      await controller.removeFramesByIds({frameId});
+      return _result({..._describe(session), 'saved': false});
+    }
+    if (name == 'update_frame') {
+      final state = _state(session);
+      final frameId = mcpInt(args, 'frameId');
+      if (!state.frames.any((f) => f.id == frameId)) {
+        throw const McpCommandError('not_found', 'Frame not found');
+      }
+      if (!args.containsKey('name') && !args.containsKey('duration')) {
+        throw const McpCommandError('invalid_arguments', 'Provide at least one of name or duration');
+      }
+      if (args.containsKey('name')) {
+        controller.renameFrame(frameId, mcpString(args, 'name'));
+      }
+      if (args.containsKey('duration')) {
+        await controller.updateFramesDurationByIds({frameId}, mcpInt(args, 'duration', min: 10, max: 60000));
+      }
+      return _result({..._describe(session), 'saved': false});
+    }
+    if (name == 'reorder_frames') {
+      final state = _state(session);
+      final frameId = mcpInt(args, 'frameId');
+      final targetFrameId = mcpInt(args, 'targetFrameId');
+      final src = state.frames.where((f) => f.id == frameId).firstOrNull;
+      final dst = state.frames.where((f) => f.id == targetFrameId).firstOrNull;
+      if (src == null || dst == null) {
+        throw const McpCommandError('not_found', 'Frame not found');
+      }
+      if (src.stateId != dst.stateId) {
+        throw const McpCommandError('invalid_arguments', 'Both frames must belong to the same animation state');
+      }
+      await controller.reorderFramesByIds({frameId}, targetFrameId);
+      return _result({..._describe(session), 'saved': false});
+    }
+    if (name == 'add_animation_state') {
+      final state = _state(session);
+      final stateName = mcpString(args, 'name');
+      final frameRate = args.containsKey('frameRate') ? mcpInt(args, 'frameRate', min: 1, max: 60) : 12;
+      final existingIds = {for (final s in state.animationStates) s.id};
+      await controller.addAnimationState(stateName, frameRate);
+      final created = _state(session).animationStates.where((s) => !existingIds.contains(s.id)).lastOrNull;
+      return _result({
+        ..._describe(session),
+        if (created != null) 'createdStateId': created.id,
+        'saved': false,
+      });
+    }
+    if (name == 'delete_animation_state') {
+      final state = _state(session);
+      final stateId = mcpInt(args, 'stateId');
+      if (!state.animationStates.any((s) => s.id == stateId)) {
+        throw const McpCommandError('not_found', 'Animation state not found');
+      }
+      if (state.animationStates.length <= 1) {
+        throw const McpCommandError('unsupported_operation', 'Cannot delete the only animation state');
+      }
+      await controller.removeAnimationState(stateId);
+      return _result({..._describe(session), 'saved': false});
     }
     final state = _state(session);
     final frameId = mcpInt(args, 'frameId');

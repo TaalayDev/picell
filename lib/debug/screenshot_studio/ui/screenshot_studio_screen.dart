@@ -1393,13 +1393,15 @@ class _ScreenshotStudioScreenState extends ConsumerState<ScreenshotStudioScreen>
 
   Widget _backgroundSwatchCard({required BackgroundId bg, required bool selected, VoidCallback? onTap}) {
     final gradient = switch (bg) {
-      BackgroundId.scene => const LinearGradient(colors: [Color(0xFF102445), Color(0xFF315576)]),
-      BackgroundId.aurora => const LinearGradient(colors: [Color(0xFF0A1230), Color(0xFF29A79C), Color(0xFF7956C6)]),
-      BackgroundId.spotlight => const LinearGradient(colors: [Color(0xFF0A1021), Color(0xFF3B6B5E)]),
-      BackgroundId.prism => const LinearGradient(colors: [Color(0xFF14152C), Color(0xFF44428B), Color(0xFF24536A)]),
-      BackgroundId.flat => const LinearGradient(colors: [Color(0xFF2C509E), Color(0xFF121C45)]),
-      BackgroundId.retro => const LinearGradient(colors: [Color(0xFF150C38), Color(0xFF58247F), Color(0xFFC45B7A)]),
-      BackgroundId.blueprint => const LinearGradient(colors: [Color(0xFF0E1D33), Color(0xFF1C3F66)]),
+      BackgroundId.scene => const LinearGradient(colors: [Color(0xFF080D24), Color(0xFF5678BE), Color(0xFFFFA89A)]),
+      BackgroundId.synthgrid => const LinearGradient(colors: [Color(0xFF070718), Color(0xFFFF4D8D), Color(0xFF120C2B)]),
+      BackgroundId.aurora => const LinearGradient(colors: [Color(0xFF060B22), Color(0xFF4CE0FF), Color(0xFF8A55F7)]),
+      BackgroundId.spotlight => const LinearGradient(colors: [Color(0xFF060814), Color(0xFF3E6B42), Color(0xFF050712)]),
+      BackgroundId.prism => const LinearGradient(colors: [Color(0xFF120B2E), Color(0xFF44428B), Color(0xFF24536A)]),
+      BackgroundId.flat => const LinearGradient(colors: [Color(0xFF0B1438), Color(0xFF1E3B8A)]),
+      BackgroundId.retro => const LinearGradient(colors: [Color(0xFF0A0622), Color(0xFF64228C), Color(0xFFD4477B)]),
+      BackgroundId.blueprint => const LinearGradient(colors: [Color(0xFF071226), Color(0xFF1C3F66)]),
+      BackgroundId.gallery => const LinearGradient(colors: [Color(0xFF070A1C), Color(0xFF1E2D5E)]),
     };
     return InkWell(
       onTap: onTap,

@@ -31,6 +31,7 @@ class StudioDevices {
     double tiltDegrees = 0,
     double opacity = 1.0,
     bool isMacWindow = false,
+    Color? accentGlow,
   }) {
     final resolved = resolveDevice(device, preset);
     final imgAspect = screen.width / screen.height;
@@ -80,12 +81,37 @@ class StudioDevices {
 
     final outerRRect = RRect.fromRectAndRadius(outerRect, Radius.circular(radius));
 
-    // Soft drop shadow
+    // Scene-matched ambient back-glow behind the hero device
+    if (accentGlow != null && opacity >= 0.999) {
+      final glowR = math.max(outerW, outerH) * 0.66;
+      canvas.drawRect(
+        Rect.fromCenter(center: center.translate(0, outerH * 0.04), width: glowR * 2, height: glowR * 2),
+        Paint()
+          ..shader = ui.Gradient.radial(
+            center.translate(0, outerH * 0.04),
+            glowR,
+            [
+              accentGlow.withValues(alpha: 0.26),
+              accentGlow.withValues(alpha: 0.08),
+              accentGlow.withValues(alpha: 0),
+            ],
+            const [0.0, 0.55, 1.0],
+          ),
+      );
+    }
+
+    // Two-stage elevation shadow (wide diffuse + tighter contact shadow)
     canvas.drawRRect(
-      outerRRect.shift(const Offset(0, 26)),
+      outerRRect.shift(const Offset(0, 28)),
       Paint()
-        ..color = const Color(0x88040614)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 32),
+        ..color = const Color(0xB8040310)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 44),
+    );
+    canvas.drawRRect(
+      outerRRect.shift(const Offset(0, 10)),
+      Paint()
+        ..color = const Color(0x8C040310)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
 
     if (isMacWindow) {
@@ -97,20 +123,31 @@ class StudioDevices {
         canvas.drawCircle(Offset(outerRect.left + 20 + i * 20, dotY), 6, Paint()..color = dotColors[i]);
       }
     } else if (resolved != DeviceChoice.none) {
-      // Hardware bezel body
+      // Sculpted titanium/obsidian bezel body
       canvas.drawRRect(
         outerRRect,
         Paint()
           ..shader = ui.Gradient.linear(
             outerRect.topLeft,
             outerRect.bottomRight,
-            const [Color(0xFF2B314A), Color(0xFF101322)],
+            const [Color(0xFF2B314D), Color(0xFF15192E), Color(0xFF0C0F1F), Color(0xFF1E243C)],
+            const [0.0, 0.28, 0.75, 1.0],
           ),
       );
       canvas.drawRRect(
         outerRRect,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.22)
+          ..shader = ui.Gradient.linear(
+            outerRect.topLeft,
+            outerRect.bottomRight,
+            [
+              (accentGlow ?? const Color(0xFFDCE8FF)).withValues(alpha: 0.58),
+              const Color(0x52B4C4EB),
+              const Color(0x3D414C70),
+              const Color(0x6BC3D2F5),
+            ],
+            const [0.0, 0.32, 0.70, 1.0],
+          )
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3,
       );

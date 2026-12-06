@@ -21,7 +21,30 @@ class McpControl extends StatefulWidget {
 class _McpControlState extends State<McpControl> {
   McpConnection? _connection;
   bool _panelOpen = false;
+  bool _showButton = false;
   bool get supported => Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+
+  @override
+  void initState() {
+    super.initState();
+    if (supported) {
+      HardwareKeyboard.instance.addHandler(_handleGlobalKeyEvent);
+    }
+  }
+
+  bool _handleGlobalKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    if (event.logicalKey != LogicalKeyboardKey.keyM) return false;
+    final primary =
+        Platform.isMacOS ? HardwareKeyboard.instance.isMetaPressed : HardwareKeyboard.instance.isControlPressed;
+    if (primary && HardwareKeyboard.instance.isShiftPressed && !HardwareKeyboard.instance.isAltPressed) {
+      if (mounted) {
+        setState(() => _showButton = !_showButton);
+      }
+      return true;
+    }
+    return false;
+  }
 
   McpConnection _makeConnection() {
     final container = ProviderScope.containerOf(context, listen: false);
@@ -122,6 +145,9 @@ class _McpControlState extends State<McpControl> {
 
   @override
   void dispose() {
+    if (supported) {
+      HardwareKeyboard.instance.removeHandler(_handleGlobalKeyEvent);
+    }
     final connection = _connection;
     if (connection != null) unawaited(connection.stop().whenComplete(connection.dispose));
     super.dispose();
@@ -134,18 +160,19 @@ class _McpControlState extends State<McpControl> {
       child: Stack(
         children: [
           widget.child,
-          // Positioned(
-          //   right: 12,
-          //   bottom: 12,
-          //   child: SafeArea(
-          //     child: FloatingActionButton.small(
-          //       heroTag: 'mcp-connection',
-          //       tooltip: 'AI connection (MCP)',
-          //       onPressed: _panelOpen ? null : _showPanel,
-          //       child: Icon(_connection?.running == true ? Icons.link : Icons.link_off),
-          //     ),
-          //   ),
-          // )
+          if (_showButton)
+            Positioned(
+              right: 12,
+              bottom: 12,
+              child: SafeArea(
+                child: FloatingActionButton.small(
+                  heroTag: 'mcp-connection',
+                  tooltip: 'AI connection (MCP)',
+                  onPressed: _panelOpen ? null : _showPanel,
+                  child: Icon(_connection?.running == true ? Icons.link : Icons.link_off),
+                ),
+              ),
+            ),
         ],
       ),
     );

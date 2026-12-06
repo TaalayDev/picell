@@ -34,20 +34,22 @@ enum StudioLanguage {
 
 /// The 7-shot store listing sequence, matching studio/model.ts.
 enum StudioSceneId {
-  drawing('drawing', 'Drawing tools', Color(0xFFC6F135), Color(0xFF0F1B4D), -2.0),
-  rig('rig', 'Bone rig', Color(0xFF7CF0FF), Color(0xFF0B5F8F), -2.0),
-  effects('effects', 'Animated effects', Color(0xFFFFC857), Color(0xFF6229AA), -2.0),
-  animation('animation', 'Frame animation', Color(0xFFFF879F), Color(0xFFA53468), -2.0),
-  filters('filters', 'Pixel filters', Color(0xFFE1A9FF), Color(0xFF354CB7), -2.0),
-  materials('materials', 'Materials & textures', Color(0xFF9DFFE0), Color(0xFF137F7B), -2.0),
-  export('export', 'Export', Color(0xFFFFD45C), Color(0xFF3B4466), -2.0);
+  drawing('drawing', 'Drawing tools', Color(0xFFC6F135), Color(0xFF14266B), Color(0xFF080D24), Color(0xFF4CE0FF), -2.0),
+  rig('rig', 'Bone rig', Color(0xFF7CF0FF), Color(0xFF0D4E7A), Color(0xFF061428), Color(0xFF9B6BFF), -2.0),
+  effects('effects', 'Animated effects', Color(0xFFFFC857), Color(0xFF5B229E), Color(0xFF110824), Color(0xFFFF4D8D), -2.0),
+  animation('animation', 'Frame animation', Color(0xFFFF879F), Color(0xFF8E2559), Color(0xFF16071C), Color(0xFFFFD166), -2.0),
+  filters('filters', 'Pixel filters', Color(0xFFE1A9FF), Color(0xFF2C3FA8), Color(0xFF0B0B2A), Color(0xFF5CF2D6), -2.0),
+  materials('materials', 'Materials & textures', Color(0xFF9DFFE0), Color(0xFF0E6B6B), Color(0xFF061A20), Color(0xFFFFB85C), -2.0),
+  export('export', 'Export', Color(0xFFFFD45C), Color(0xFF2E3B66), Color(0xFF0B1024), Color(0xFF66A6FF), -2.0);
 
-  const StudioSceneId(this.id, this.label, this.color, this.soft, this.defaultTilt);
+  const StudioSceneId(this.id, this.label, this.color, this.soft, this.bgTop, this.secondary, this.defaultTilt);
 
   final String id;
   final String label;
   final Color color;
   final Color soft;
+  final Color bgTop;
+  final Color secondary;
   final double defaultTilt;
 
   static StudioSceneId? tryFromId(String? id) {
@@ -135,13 +137,15 @@ enum StudioTheme {
 }
 
 enum BackgroundId {
-  scene('scene', 'Pixel world', 'Feature-specific pixel landscapes.'),
-  aurora('aurora', 'Aurora', 'Flowing teal and violet light over midnight blue.'),
-  spotlight('spotlight', 'Studio glow', 'Restrained accent halo on dark editorial backdrop.'),
-  prism('prism', 'Prism', 'Layered diagonal color panels and crisp pixel edges.'),
-  flat('flat', 'Colour field', 'Calm field of the shot colour with stepped pixel glow.'),
-  retro('retro', 'Retro sunset', 'Dithered pixel sky bands, stars and pixel hills.'),
-  blueprint('blueprint', 'Blueprint', 'Fine drafting lines, corner markers and focused grid.');
+  gallery('gallery', 'Pixel icon grid', 'Crisp grid of pixel-art icons with accent-lit highlights.'),
+  scene('scene', 'Pixel world', 'Crafted feature-specific pixel landscapes.'),
+  synthgrid('synthgrid', 'Neon grid', 'Starry horizon with a glowing receding pixel grid.'),
+  aurora('aurora', 'Aurora', 'Luminous dual-tone aurora waves and pixel stardust.'),
+  spotlight('spotlight', 'Studio glow', 'Product-studio cyclorama with key light and reflective floor.'),
+  prism('prism', 'Prism', 'Architectural glass planes with luminous accent edges.'),
+  flat('flat', 'Colour field', 'Vibrant editorial colour field with Bayer-dithered pixel aura.'),
+  retro('retro', 'Retro sunset', '16-bit dithered sunset sky, sliced pixel sun and rim-lit hills.'),
+  blueprint('blueprint', 'Blueprint', 'Pixel CAD drafting grid with margin ticks and focus crosshairs.');
 
   const BackgroundId(this.id, this.label, this.description);
   final String id;
@@ -152,7 +156,7 @@ enum BackgroundId {
     for (final bg in values) {
       if (bg.id == id) return bg;
     }
-    return BackgroundId.scene;
+    return BackgroundId.gallery;
   }
 }
 
@@ -312,7 +316,7 @@ class ShotStyle {
     this.offsetY = 0.0,
     this.accent,
     this.motif = 1.0,
-    this.background = BackgroundId.scene,
+    this.background = BackgroundId.gallery,
     this.callout,
     this.duoScene = StudioSceneId.drawing,
     this.art = 'dragon_boss',

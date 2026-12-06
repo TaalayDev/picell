@@ -163,12 +163,14 @@ class StudioRenderer {
         h: h,
         scene: StudioSceneId.drawing,
         accent: const Color(0xFFC6F135),
-        soft: const Color(0xFF142157),
+        soft: StudioSceneId.drawing.soft,
+        bgTop: StudioSceneId.drawing.bgTop,
+        secondary: StudioSceneId.drawing.secondary,
         theme: StudioTheme.playful,
         wide: true,
         mirror: rtl,
-        detail: 0.75,
-        background: BackgroundId.aurora,
+        detail: 0.9,
+        background: BackgroundId.gallery,
       );
 
       // Copy side
@@ -260,6 +262,7 @@ class StudioRenderer {
         device: deviceChoice,
         preset: screenPreset,
         tiltDegrees: 0,
+        accentGlow: slots[1].color,
       );
 
       final picture = recorder.endRecording();
@@ -418,6 +421,7 @@ class StudioRenderer {
           device: style.device,
           preset: spec.preset,
           tiltDegrees: tilt,
+          accentGlow: accent,
         );
 
       case PortraitLayoutId.duo:
@@ -510,6 +514,7 @@ class StudioRenderer {
           device: style.device,
           preset: spec.preset,
           tiltDegrees: tilt,
+          accentGlow: accent,
         );
     }
 

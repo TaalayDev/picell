@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
+import '../../../config/assets.dart';
 
-/// The pixel mark and wordmark.
+/// The app icon and wordmark.
 class HomeBrand extends StatelessWidget {
   const HomeBrand({super.key});
 
@@ -12,32 +13,18 @@ class HomeBrand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CustomPaint(size: const Size.square(20), painter: _MarkPainter(pv.primary)),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(7),
+          child: Image.asset(
+            Assets.images.logo,
+            width: 28,
+            height: 28,
+            filterQuality: FilterQuality.none,
+          ),
+        ),
         const SizedBox(width: 10),
         Text('picell', style: pv.pixelAccent(size: 20)),
       ],
     );
   }
-}
-
-class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cell = size.width / 3;
-    final solid = Paint()..color = color;
-    final soft = Paint()..color = color.withValues(alpha: 0.55);
-    void square(int x, int y, Paint paint) => canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), paint);
-    square(1, 0, solid);
-    square(1, 1, solid);
-    square(0, 1, soft);
-    square(2, 1, soft);
-    square(1, 2, soft);
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter old) => old.color != color;
 }

@@ -443,7 +443,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
             }
             break;
         }
-        notifier.selectFrame(nextIndex);
+        notifier.selectFrame(frames[nextIndex].id);
       });
       return timer.cancel;
     }, [isPlaying.value, state.currentFrameIndex, state.currentFrames.length, editorSettings.playbackLoopMode]);
@@ -683,7 +683,9 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
       },
       onStop: () {
         isPlaying.value = false;
-        notifier.selectFrame(0);
+        if (state.currentFrames.isNotEmpty) {
+          notifier.selectFrame(state.currentFrames.first.id);
+        }
       },
       onNextFrame: () {
         notifier.nextFrame();
