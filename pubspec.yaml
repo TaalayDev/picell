@@ -95,7 +95,7 @@ dependencies:
   lottie: ^3.3.1
   window_manager: ^0.4.3
 
-  google_mobile_ads: ^5.2.0
+  google_mobile_ads: ^9.2.0
   flutter_box_transform: ^0.4.7
   animated_glitch: ^2.0.0+2
   vector_math: ^2.1.4
