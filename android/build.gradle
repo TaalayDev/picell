@@ -10,6 +10,19 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
+// Some plugins (desktop_drop, in_app_review) still compile against API 33, but
+// their AndroidX dependencies require 34+. finalizeDsl runs after each plugin's
+// own build.gradle, so this raises them to at least the app's compileSdk.
+def minPluginCompileSdk = 37
+subprojects {
+    plugins.withId("com.android.library") {
+        androidComponents.finalizeDsl { ext ->
+            if (ext.compileSdk == null || ext.compileSdk < minPluginCompileSdk) {
+                ext.compileSdk = minPluginCompileSdk
+            }
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }
