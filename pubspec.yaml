@@ -132,6 +132,12 @@ dev_dependencies:
   flutter_lints: ^3.0.0
 
 flutter:
+  # Flutter 3.50+ enables Swift Package Manager by default. Several plugins
+  # (google_mobile_ads, file_picker, sqflite, ...) are CocoaPods-only, and a
+  # mixed setup breaks pod install, so keep this project on CocoaPods.
+  config:
+    enable-swift-package-manager: false
+
   uses-material-design: true
   generate: true
 
