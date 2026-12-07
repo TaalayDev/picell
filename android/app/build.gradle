@@ -34,7 +34,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "io.github.taalaydev.pixelverse"
-    compileSdk = flutter.compileSdkVersion
+    // androidx.lifecycle 2.11 (pulled in transitively) requires compileSdk >= 37,
+    // above Flutter 3.50's default of 36. targetSdk stays on Flutter's default.
+    compileSdk = Math.max(flutter.compileSdkVersion, 37)
     ndkVersion = "28.2.13676358"
 
     compileOptions {
