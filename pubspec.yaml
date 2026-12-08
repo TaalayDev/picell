@@ -2,7 +2,7 @@ name: picell
 description: "Powerful and intuitive pixel art editor for all platforms."
 
 version: 4.1.0+40
-android_version: 3.1.0+14
+android_version: 3.1.0+15
 
 environment:
   sdk: ">=3.4.4 <4.0.0"

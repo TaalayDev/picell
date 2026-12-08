@@ -39,6 +39,14 @@ android {
     compileSdk = Math.max(flutter.compileSdkVersion, 37)
     ndkVersion = "28.2.13676358"
 
+    // Flutter 3.50 feeds flutter_assets through AGP's asset merge, whose default
+    // ignore pattern drops dotfiles (".*") and "_"-prefixed folders. That removed
+    // the bundled .env, so bootstrap failed with FileNotFoundError. This is AGP's
+    // default list minus those two entries.
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
