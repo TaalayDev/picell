@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(flutter pub run build_runner build:*)",
+      "Bash(find /Users/admin/dev/flutter/PixelVerse/lib -name *.dart -path *import* -o -name *.dart -path *convert*)",
+      "Bash(flutter gen-l10n:*)",
+      "Bash(find /Users/admin/dev/flutter/PixelVerse -name *test* -type f)",
+      "Bash(xargs basename:*)",
+      "Bash(dart run:*)",
+      "Bash(find /Users/admin/dev/flutter/PixelVerse/lib/pixel/tools -name *.dart)",
+      "Bash(grep -E \"\\\\.dart$\")",
+      "Bash(flutter build:*)",
+      "Bash(/Users/admin/dev/flutter/bin/flutter analyze:*)",
+      "Read(//Users/admin/.fvm/default/bin/**)",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//Users/admin/**)",
+      "Bash(ls /Users/admin/.fvm/versions/*/bin/flutter)",
+      "Bash(/Users/admin/fvm/versions/3.24.1/bin/flutter analyze:*)",
+      "Bash(/Users/admin/dev/tools/flutter/bin/flutter analyze:*)",
+      "Bash(/Users/admin/dev/flutter/flutter/bin/flutter analyze:*)",
+      "Bash(grep -E \"\\\\.\\(dart\\)$\")",
+      "Bash(find /Users/admin/dev/flutter/PixelVerse/lib -name \"*.dart\" -exec grep -l \"showGrid.*pixelGrid\\\\|GridPainter\" {} \\\\;)",
+      "Bash(xargs ls -lh)",
+      "Bash(grep -n \"function create\\\\|function update\\\\|->\\\\$\\\\|public \\\\$\\\\|'title'\\\\|'description'\\\\|'width'\\\\|'height'\\\\|'project_data'\\\\|'is_public'\" ~/dev/backend/pixelverse/src/Models/Project.php)",
+      "Bash(git add *)",
+      "Bash(git check-ignore *)",
+      "Bash(git commit -m ' *)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 gen_templates2.py)",
+      "Bash(dart analyze *)",
+      "Bash(flutter test *)",
+      "Bash(security find-identity *)"
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/project_model.dart';
+import '../../../data/models/layer.dart';
+import '../../../pixel/pixel_utils.dart';
 import '../../../data/models/rig/rig.dart';
 import '../../../data/models/subscription_model.dart';
 import '../../../pixel/effects/effects.dart';
@@ -68,6 +70,18 @@ class StudioSceneRecipes {
     );
   }
 
+  static Layer _previewLayer(Project project, List<Effect> effects) {
+    final layers = project.frames.first.layers;
+    final base = layers.last;
+    if (layers.length == 1) return base.effects.isEmpty ? base.copyWith(effects: effects) : base;
+    // Apply the preview to a composite, leaving the editable project intact.
+    return base.copyWith(
+      name: project.name,
+      pixels: PixelUtils.mergeLayersPixels(width: project.width, height: project.height, layers: layers),
+      effects: effects,
+    );
+  }
+
   static Future<Widget> _buildEffectsScene(StudioPreset preset, Project? userProject) async {
     final effects = [
       EffectsManager.createEffect(EffectType.glow),
@@ -86,8 +100,7 @@ class StudioSceneRecipes {
         effects: effects,
       );
     }
-    final baseLayer = project.frames.first.layers.last;
-    final previewLayer = baseLayer.effects.isEmpty ? baseLayer.copyWith(effects: effects) : baseLayer;
+    final previewLayer = _previewLayer(project, effects);
 
     return _CanvasWithSideOrBottomOverlay(
       project: project,
@@ -129,8 +142,7 @@ class StudioSceneRecipes {
         effects: effects,
       );
     }
-    final baseLayer = project.frames.first.layers.last;
-    final previewLayer = baseLayer.effects.isEmpty ? baseLayer.copyWith(effects: effects) : baseLayer;
+    final previewLayer = _previewLayer(project, effects);
 
     return _CanvasWithSideOrBottomOverlay(
       project: project,
@@ -226,7 +238,11 @@ class _CanvasWithSideOrBottomOverlay extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        PixelCanvasScreen(project: project),
+        // Reserve space for the portrait panel so it leaves the artwork visible.
+        Padding(
+          padding: EdgeInsets.only(bottom: isLandscape ? 0 : MediaQuery.sizeOf(context).height * .32),
+          child: PixelCanvasScreen(project: project),
+        ),
         Align(
           alignment: isLandscape ? Alignment.centerRight : Alignment.bottomCenter,
           child: Padding(
@@ -239,8 +255,21 @@ class _CanvasWithSideOrBottomOverlay extends StatelessWidget {
               elevation: 14,
               child: SizedBox(
                 width: isLandscape ? 340 : double.infinity,
-                height: isLandscape ? 540 : 410,
-                child: overlay,
+                height: isLandscape ? 540 : MediaQuery.sizeOf(context).height * .45,
+                child: LayoutBuilder(builder: (context, box) {
+                  // The panel needs room for its fixed preview and effect rows.
+                  const height = 520.0;
+                  return FittedBox(
+                    child: SizedBox(
+                      width: height * box.maxWidth / box.maxHeight,
+                      height: height,
+                      child: MediaQuery(
+                        data: MediaQuery.of(context).copyWith(size: Size(box.maxWidth, height)),
+                        child: overlay,
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
