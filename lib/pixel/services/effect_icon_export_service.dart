@@ -237,39 +237,34 @@ class EffectIconExportService {
 
   static Uint32List buildSmileyPixels() {
     final pixels = Uint32List(canvasSize * canvasSize);
+    const yellow = 0xFFFFCF36;
+    const ink = 0xFF30231C;
     const center = (canvasSize - 1) / 2;
 
     for (var y = 0; y < canvasSize; y++) {
       for (var x = 0; x < canvasSize; x++) {
         final dx = x - center;
         final dy = y - center;
-        final distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared <= 25 * 25) {
-          pixels[y * canvasSize + x] = distanceSquared >= 23 * 23 ? 0xFF5A3513 : (y < 25 ? 0xFFFFD84A : 0xFFFFC928);
-        }
+        if (dx * dx + dy * dy <= 26 * 26) pixels[y * canvasSize + x] = yellow;
       }
     }
 
-    void fillRect(int left, int top, int right, int bottom, int color) {
-      for (var y = top; y <= bottom; y++) {
-        for (var x = left; x <= right; x++) {
-          pixels[y * canvasSize + x] = color;
-        }
+    void mark(int x, int y, int width, int height) {
+      for (var row = y; row < y + height; row++) {
+        final start = row * canvasSize + x;
+        pixels.fillRange(start, start + width, ink);
       }
     }
 
-    fillRect(21, 23, 25, 30, 0xFF3B2414);
-    fillRect(39, 23, 43, 30, 0xFF3B2414);
-    fillRect(22, 23, 23, 25, 0xFFFFFFFF);
-    fillRect(40, 23, 41, 25, 0xFFFFFFFF);
-
-    for (var x = 25; x <= 39; x++) {
-      final normalized = (x - 32).abs() / 12;
-      final y = 39 - (normalized * normalized * 7).round();
-      fillRect(x, y, x, y + 2, 0xFF5A2418);
+    // Bold, symmetric features stay legible in small picker thumbnails.
+    for (final x in [21, 38]) {
+      mark(x, 21, 5, 8);
     }
-    // fillRect(24, 44, 40, 46, 0xFF5A2418);
-
+    mark(18, 35, 4, 5);
+    mark(42, 35, 4, 5);
+    mark(21, 39, 5, 4);
+    mark(38, 39, 5, 4);
+    mark(25, 42, 14, 4);
     return pixels;
   }
 }

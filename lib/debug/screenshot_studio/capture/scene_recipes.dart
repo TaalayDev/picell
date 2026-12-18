@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../../../data/models/project_model.dart';
 import '../../../data/models/layer.dart';
@@ -7,7 +8,6 @@ import '../../../data/models/rig/rig.dart';
 import '../../../data/models/subscription_model.dart';
 import '../../../pixel/effects/effects.dart';
 import '../../../pixel/pixel_canvas_state.dart';
-import '../../../pixel/rig/rig_example.dart';
 import '../../../pixel/tools.dart';
 import '../../../ui/screens/pixel_canvas_screen.dart';
 import '../../../ui/screens/rig_editor/rig_editor_screen.dart';
@@ -46,27 +46,19 @@ class StudioSceneRecipes {
   }
 
   static Future<Widget> _buildRigScene() async {
-    final tpl = await StudioTemplateLoader.load('simple_hero_32x32') ??
-        await StudioTemplateLoader.load('paladin_knight');
-    final project = tpl!.toProject(id: -9002, title: 'Hero Rig');
-    final restLayers = project.frames.first.layers;
-    final rig = buildBoneRigExample(
-      base: const Rig(
-        id: 'debug_rig',
-        name: 'Hero Rig',
-        stateId: 1,
-        restFrameIndex: 0,
-      ),
-      restLayers: restLayers,
-      width: project.width,
-      height: project.height,
-    );
+    final data = await rootBundle.load('assets/data/FriendlyRobot.pxv');
+    final project = Project.fromBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    final rig = RigDocument.decode(project.rigData).single;
+    final state = project.states.firstWhere((state) => state.id == rig.stateId);
+    final frames = project.frames.where((frame) => frame.stateId == rig.stateId);
+    final restLayers = frames.elementAt(rig.restFrameIndex).layers;
     return RigEditorScreen(
       rig: rig,
       restLayers: restLayers,
       width: project.width,
       height: project.height,
-      title: 'Hero Rig',
+      title: project.name,
+      fps: state.frameRate,
     );
   }
 
@@ -116,11 +108,11 @@ class StudioSceneRecipes {
   }
 
   static Future<Widget> _buildAnimationScene(Project? userProject) async {
-    final project = (userProject != null && userProject.frames.length > 1)
-        ? userProject
-        : (await StudioTemplateLoader.load('trail_scout_walk_cycle_8_frames') ??
-                await StudioTemplateLoader.load('woodland_fox'))!
-            .toProject(id: -9004, title: 'Trail Scout');
+    if (userProject != null && userProject.frames.length > 1) {
+      return PixelCanvasScreen(project: userProject);
+    }
+    final data = await rootBundle.load('assets/data/stickman_walk.pxv');
+    final project = Project.fromBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     return PixelCanvasScreen(project: project);
   }
 
@@ -196,7 +188,11 @@ class StudioSceneRecipes {
     return Stack(
       fit: StackFit.expand,
       children: [
-        PixelCanvasScreen(project: project),
+        // Keep the portrait artwork above the export sheet.
+        Padding(
+          padding: EdgeInsets.only(bottom: preset.isLandscape ? 0 : preset.viewport.height * .32),
+          child: PixelCanvasScreen(project: project),
+        ),
         ColoredBox(
           color: const Color(0x88000000),
           child: Align(

@@ -26,8 +26,8 @@
  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
 --- /dev/null
 +++ b/studio/FlutterCapture.tsx
-@@ -0,0 +1,94 @@
-+import { ART_TEMPLATES, SHOWCASE } from './style';
+@@ -0,0 +1,92 @@
++import { ART_TEMPLATES, SHOWCASE, showcaseProject } from './style';
 +import { useEffect, useRef, useState } from 'react';
 +import { importScreenshot, sourceFor } from './capture';
 +import { SCENES, type Language, type Preset, type SceneId } from './model';
@@ -40,10 +40,8 @@
 +  const frame = useRef<HTMLIFrameElement>(null);
 +  const [open, setOpen] = useState(false);
 +  const [designs, setDesigns] = useState<string[]>([]);
-+  const defaults: Partial<Record<SceneId, string>> = {
-+    drawing: 'pencil_scout', effects: 'ember_koi', filters: 'neon_noodles', export: 'pencil_scout',
-+  };
-+  const [design, setDesign] = useState(defaults[scene] ?? '');
++  const supportsDesign = ['drawing', 'effects', 'filters', 'export'].includes(scene);
++  const [design, setDesign] = useState<string>(supportsDesign ? showcaseProject(preset) : '');
 +  const [status, setStatus] = useState<'loading' | 'ready' | 'capturing' | 'saving' | 'failed'>('loading');
 +  const [error, setError] = useState('');
 +  const [attempt, setAttempt] = useState(0);
@@ -97,7 +95,7 @@
 +      onCancel={event => { if (status === 'saving') event.preventDefault(); }}
 +      style={{ border: 0, borderRadius: 16, maxWidth: '94vw', color: '#252044' }}>
 +      <strong>{SCENES[scene].label} · {locale.toUpperCase()} · {preset.label}</strong>
-+      {['drawing', 'effects', 'filters', 'export'].includes(scene) &&
++      {supportsDesign &&
 +        <select aria-label="Flutter design" value={design} disabled={locked}
 +          onChange={event => { setDesign(event.target.value); reload(); }}>
 +          <option value="">Default scene design</option>
@@ -123,7 +121,7 @@
 +}
 --- /dev/null
 +++ b/studio/tests/visual/flutter.spec.ts
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,103 @@
 +import { writeFile } from 'node:fs/promises';
 +import { expect, test } from '@playwright/test';
 +if (process.env.STUDIO_CHROMIUM) test.use({ launchOptions: { executablePath: process.env.STUDIO_CHROMIUM } });
@@ -155,105 +153,239 @@
 +  expect(size).toEqual([1179, 2556]);
 +});
 +
-+for (const [label, scene, project] of [
-+  ['Drawing tools', 'drawing', 'pencil_scout'],
-+  ['Animated effects', 'effects', 'ember_koi'],
-+  ['Pixel filters', 'filters', 'neon_noodles'],
-+  ['Export', 'export', 'pencil_scout'],
-+]) {
-+  test('captures Picell project for ' + scene, async ({ page }, info) => {
-+    test.skip(!process.env.FLUTTER_CAPTURE, 'Requires the Flutter web preview');
++for (const preset of ['iphone', 'play', 'macos', 'ipad']) {
++  const project = ['ipad', 'macos'].includes(preset) ? 'wandering_lighthouse' : 'last_train_at_dusk';
++  for (const [label, scene] of [
++    ['Drawing tools', 'drawing'],
++    ['Bone rig', 'rig'],
++    ['Animated effects', 'effects'],
++    ['Pixel filters', 'filters'],
++    ['Export', 'export'],
++  ]) {
++    test('captures Picell project for ' + preset + ' ' + scene, async ({ page }, info) => {
++      test.skip(!process.env.FLUTTER_CAPTURE, 'Requires the Flutter web preview');
++      await page.goto('/');
++      await page.locator('#studio-format').selectOption(preset);
++      await page.getByLabel('Edit ' + label + ' screenshot').click();
++      await page.getByText('Capture from Flutter').click();
++      const dialog = page.getByRole('dialog');
++      if (scene === 'rig') {
++        await expect(dialog.locator('iframe')).toHaveAttribute('src', /scene=rig&/);
++      } else {
++        await expect(page.getByLabel('Flutter design')).toHaveValue(project);
++      }
++      await expect(dialog.getByText('Use screenshot')).toBeEnabled({ timeout: 45000 });
++      await dialog.locator('iframe').screenshot({ path: info.outputPath(preset + '-' + scene + '.png') });
++      await dialog.getByText('Use screenshot').click();
++      await expect(page.getByText(/Using your screenshot/)).toBeVisible({ timeout: 10000 });
++      const png = await page.evaluate(async ({scene, preset}) => {
++        const db = indexedDB.open('picell-screenshot-studio');
++        await new Promise(resolve => db.onsuccess = resolve);
++        const image = db.result.transaction('screens').objectStore('screens').get('en:' + scene + ':' + preset);
++        await new Promise(resolve => image.onsuccess = resolve);
++        const reader = new FileReader();
++        reader.readAsDataURL(image.result);
++        await new Promise(resolve => reader.onload = resolve);
++        return String(reader.result).split(',')[1];
++      }, { scene, preset });
++      await writeFile(info.outputPath(preset + '-' + scene + '-full.png'), Buffer.from(png, 'base64'));
++    });
++  }
++  test('bundled English captures render for ' + preset, async ({ page }) => {
++    const folder = preset === 'iphone' ? '' : preset + '/';
 +    await page.goto('/');
-+    await page.getByLabel('Edit ' + label + ' screenshot').click();
-+    await page.getByText('Capture from Flutter').click();
-+    const dialog = page.getByRole('dialog');
-+    await expect(page.getByLabel('Flutter design')).toHaveValue(project);
-+    await expect(dialog.getByText('Use screenshot')).toBeEnabled({ timeout: 45000 });
-+    await dialog.locator('iframe').screenshot({ path: info.outputPath(scene + '.png') });
-+    await dialog.getByText('Use screenshot').click();
-+    await expect(page.getByText(/Using your screenshot/)).toBeVisible({ timeout: 10000 });
-+    const png = await page.evaluate(async scene => {
-+      const db = indexedDB.open('picell-screenshot-studio');
-+      await new Promise(resolve => db.onsuccess = resolve);
-+      const image = db.result.transaction('screens').objectStore('screens').get('en:' + scene + ':iphone');
-+      await new Promise(resolve => image.onsuccess = resolve);
-+      const reader = new FileReader();
-+      reader.readAsDataURL(image.result);
-+      await new Promise(resolve => reader.onload = resolve);
-+      return String(reader.result).split(',')[1];
-+    }, scene);
-+    await writeFile(info.outputPath(scene + '-full.png'), Buffer.from(png, 'base64'));
++    await page.locator('#studio-format').selectOption(preset);
++    const gallery = page.locator('.studio-grid .studio-shot-image img');
++    await expect(gallery).toHaveCount(7);
++    const sources = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
++    for (const scene of ['drawing', 'rig', 'effects', 'filters', 'export']) {
++      const file = '/picell-assets/showcase/' + folder + scene + '.png';
++      expect(sources.some(url => url.endsWith(file))).toBe(true);
++    }
 +  });
 +}
 +
-+test('bundled English iPhone captures render in the gallery', async ({ page }) => {
-+  const loaded = new Set<string>();
-+  page.on('response', response => {
-+    if (response.ok() && response.url().includes('/picell-assets/showcase/')) loaded.add(response.url().split('/').pop()!);
++for (const preset of ['iphone', 'play', 'macos', 'ipad']) {
++  test('exports the featured drawing for ' + preset, async ({ page }, info) => {
++    await page.goto('/');
++    await page.locator('#studio-format').selectOption(preset);
++    await page.getByLabel('Edit Drawing tools screenshot').click();
++    const download = page.waitForEvent('download');
++    await page.getByRole('button', { name: 'Export selected PNG' }).click();
++    await (await download).saveAs(info.outputPath(preset + '-listing.png'));
 +  });
-+  await page.goto('/');
-+  await expect(page.locator('.studio-grid .studio-shot-image img')).toHaveCount(7);
-+  expect([...loaded].sort()).toEqual(['drawing.png', 'effects.png', 'export.png', 'filters.png']);
-+});
++}
++for (const preset of ['iphone', 'play', 'macos', 'ipad']) {
++  test('exports the Friendly Robot rig for ' + preset, async ({ page }, info) => {
++    await page.goto('/');
++    await page.locator('#studio-format').selectOption(preset);
++    await page.getByLabel('Edit Bone rig screenshot').click();
++    const download = page.waitForEvent('download');
++    await page.getByRole('button', { name: 'Export selected PNG' }).click();
++    await (await download).saveAs(info.outputPath(preset + '-rig-listing.png'));
++  });
++}
 --- a/studio/style.ts
 +++ b/studio/style.ts
-@@ -23,8 +23,9 @@
+@@ -1,5 +1,5 @@
+ import { BACKGROUNDS, DEFAULT_BACKGROUND, type BackgroundId } from './backdrops';
+-import { LEGACY_SCENES, SCENE_IDS, type SceneId } from './model';
++import { type Preset, LEGACY_SCENES, SCENE_IDS, type SceneId } from './model';
+
+ /** Compositions for portrait formats (phone, tablet). Landscape formats keep their own. */
+ export const PORTRAIT_LAYOUTS = [
+@@ -23,8 +23,12 @@
  export type DeviceId = Exclude<DeviceChoice, 'auto'>;
- 
+
  /** Large templates that read well as the art-only hero. */
-+export const SHOWCASE = ['pencil_scout', 'ember_koi', 'neon_noodles'] as const;
++export function showcaseProject(preset: Preset) {
++  return preset.viewport.width > preset.viewport.height ? 'wandering_lighthouse' : 'last_train_at_dusk';
++}
++export const SHOWCASE = ['last_train_at_dusk', 'wandering_lighthouse', 'pencil_scout', 'ember_koi', 'neon_noodles'] as const;
  export const ART_TEMPLATES = ['dragon_boss', 'phoenix_bird', 'paladin_knight', 'forest_witch', 'crystal_ice_mage',
 -  'battle_mech', 'woodland_fox', 'hooded_ranger', 'scarlet_pirate', 'sunset_lighthouse', 'woodland_cabin'] as const;
 +  'battle_mech', 'woodland_fox', 'hooded_ranger', 'scarlet_pirate', 'sunset_lighthouse', 'woodland_cabin', ...SHOWCASE] as const;
- 
+
  /** A region of the app screenshot, as fractions of its width and height. */
  export type Rect = { x: number; y: number; w: number; h: number };
 --- a/studio/scene.ts
 +++ b/studio/scene.ts
-@@ -45,7 +45,7 @@
- 
+@@ -1,8 +1,8 @@
+ import { ensureFonts, fontFor } from './fonts';
+ import type { Language, Preset, SceneId } from './model';
+-import type { Rect } from './style';
++import { showcaseProject, type Rect } from './style';
+
+-export type PixelTemplate = {name: string; width: number; height: number; pixels: number[]};
++export type PixelTemplate = {name: string; width: number; height: number; pixels: number[]; bones?: [number, number, number, number][]};
+ const templates = new Map<string, Promise<PixelTemplate>>();
+ export async function loadTemplate(name: string): Promise<PixelTemplate> {
+   if (!templates.has(name)) templates.set(name, fetch(`/picell-assets/templates/${name}.json`).then(async response => {
+@@ -45,8 +45,9 @@
+
  /** Illustrative layouts using actual Picell pixel assets, not app screenshots. */
  export async function renderSampleScene(scene: SceneId, locale: Language, preset: Preset): Promise<string> {
 -  const names = ['woodland_cabin', 'forest_owl', 'sunset_lighthouse', 'friendly_robot', 'koi_garden', 'trail_scout_walk_cycle_8_frames', 'knight', 'paladin_knight'];
-+  const names = ['woodland_cabin', 'ember_koi', 'neon_noodles', 'friendly_robot', 'koi_garden', 'trail_scout_walk_cycle_8_frames', 'pencil_scout', 'paladin_knight'];
-   const art = await Promise.all(names.map(loadTemplate));
+-  const art = await Promise.all(names.map(loadTemplate));
++  const selected = await loadTemplate(scene === 'rig' ? 'FriendlyRobot'
++    : scene === 'animation' ? 'trail_scout_walk_cycle_8_frames'
++    : scene === 'materials' ? 'friendly_robot' : showcaseProject(preset));
    const text = words[locale];
    const family = fontFor(locale);
-@@ -73,7 +73,7 @@
+   await ensureFonts(locale, `${text.join('')}FiltersMaterialsDitheringPalette reductionRetroWoodMetalTextureFireRainRig editorMotion presetsWalkRunJumpExportFormatPNGAnimated GIFSprite sheet0123456789×·▶⟳SAMPLE LAYOUT · IMPORT A REAL APP SCREENSHOT`);
+@@ -72,33 +73,21 @@
+     for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
        rect(x + col * aw / 8, y + row * ah / 8, aw / 8, ah / 8, (col + row) % 2 ? '#27354C' : '#304059');
      }
-     const selected = scene === 'drawing' ? art[6] : scene === 'rig' ? art[7] : scene === 'animation' || scene === 'export' ? art[5] : scene === 'effects' ? art[1] : scene === 'materials' ? art[3] : scene === 'filters' ? art[2] : art[0];
+-    const selected = scene === 'drawing' ? art[6] : scene === 'rig' ? art[7] : scene === 'animation' || scene === 'export' ? art[5] : scene === 'effects' ? art[1] : scene === 'materials' ? art[3] : scene === 'filters' ? art[2] : art[0];
 -    if (scene === 'effects') { ctx.shadowColor = '#FACC72'; ctx.shadowBlur = 18; }
-+
-     if (scene === 'export') {
-       // The walk cycle laid out as a 4 × 2 sprite sheet, one framed cell per frame.
-       const cell = Math.floor(Math.min((aw - 48) / 4, (ah - 48) / 2)), ox = x + (aw - cell * 4) / 2, oy = y + (ah - cell * 2) / 2;
+-    if (scene === 'export') {
+-      // The walk cycle laid out as a 4 × 2 sprite sheet, one framed cell per frame.
+-      const cell = Math.floor(Math.min((aw - 48) / 4, (ah - 48) / 2)), ox = x + (aw - cell * 4) / 2, oy = y + (ah - cell * 2) / 2;
+-      ctx.strokeStyle = '#FFD45C88'; ctx.lineWidth = 1.5;
+-      for (let i = 0; i < 8; i++) {
+-        const cx = ox + (i % 4) * cell, cy = oy + Math.floor(i / 4) * cell;
+-        drawPixels(ctx, selected, cx + 4, cy + 4, cell - 8, cell - 8, i); ctx.strokeRect(cx, cy, cell, cell);
++    drawPixels(ctx, selected, x + 24, y + 24, aw - 48, ah - 48, scene === 'animation' ? 1 : undefined);
++    if (scene === 'rig') {
++      // Match drawPixels' whole-pixel scaling and centering for the saved rest pose.
++      const scale = Math.max(1, Math.floor(Math.min((aw - 48) / selected.width, (ah - 48) / selected.height)));
++      const ox = x + (aw - selected.width * scale) / 2;
++      const oy = y + (ah - selected.height * scale) / 2;
++      ctx.strokeStyle = '#FF906C'; ctx.lineWidth = 3;
++      for (const [x1, y1, x2, y2] of selected.bones ?? []) {
++        ctx.beginPath(); ctx.moveTo(ox + x1 * scale, oy + y1 * scale);
++        ctx.lineTo(ox + x2 * scale, oy + y2 * scale); ctx.stroke();
++        for (const [jx, jy] of [[x1, y1], [x2, y2]]) {
++          ctx.beginPath(); ctx.arc(ox + jx * scale, oy + jy * scale, 3, 0, Math.PI * 2);
++          ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
++        }
+       }
+-    } else drawPixels(ctx, selected, x + 24, y + 24, aw - 48, ah - 48, scene === 'animation' ? 1 : undefined);
+-    ctx.shadowBlur = 0;
+-    if (scene === 'rig') {
+-      // Bones over the sprite: lines between joints, joints as rings.
+-      const bx = x + 24, by = y + 24, bw = aw - 48, bh = ah - 48;
+-      const at = (fx: number, fy: number): [number, number] => [bx + bw * fx, by + bh * fy];
+-      const joints: Record<string, [number, number]> = { head: at(.5, .2), chest: at(.5, .42), hip: at(.5, .62), handL: at(.24, .56), handR: at(.76, .5), footL: at(.38, .93), footR: at(.63, .93) };
+-      ctx.strokeStyle = '#FF906C'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+-      for (const [a, b] of [['head', 'chest'], ['chest', 'hip'], ['chest', 'handL'], ['chest', 'handR'], ['hip', 'footL'], ['hip', 'footR']]) {
+-        ctx.beginPath(); ctx.moveTo(...joints[a]); ctx.lineTo(...joints[b]); ctx.stroke();
+-      }
+-      for (const [jx, jy] of Object.values(joints)) {
+-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(jx, jy, 5.5, 0, Math.PI * 2); ctx.fill();
+-        ctx.fillStyle = '#FF906C'; ctx.beginPath(); ctx.arc(jx, jy, 3, 0, Math.PI * 2); ctx.fill();
+-      }
+-      // IK target ring on the raised hand.
+-      ctx.strokeStyle = '#7CF0FF'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(...joints.handR, 12, 0, Math.PI * 2); ctx.stroke();
+     }
+     rect(x + 12, y + 12, 80, 21, '#0D0F21CC', 5); label(`${selected.width} × ${selected.height}`, x + 20, y + 27, 10, '#CED6E6');
+     const py = desktop ? y : y + ah + 24, px = desktop ? w - side + 4 : 22, pw = desktop ? side - 26 : aw;
+@@ -106,13 +95,13 @@
+       label(text[1] + ' · 8 FPS', px, py + 18, 13); const fw = (pw - 21) / 4;
+       for (let i = 0; i < 4; i++) {
+         rect(px + i * (fw + 7), py + 32, fw, fw + 25, i === 1 ? '#F35939' : '#24314E', 7);
+-        drawPixels(ctx, art[5], px + i * (fw + 7), py + 33, fw, fw, i); label(`${i + 1}`, px + i * (fw + 7) + 9, py + fw + 48, 11);
++        drawPixels(ctx, selected, px + i * (fw + 7), py + 33, fw, fw, i); label(`${i + 1}`, px + i * (fw + 7) + 9, py + fw + 48, 11);
+       }
+       label('▶     00:00.50    ⟳', px, py + fw + 89, 14, '#A9B8D2');
+     } else if (LIST_SCENES.includes(scene)) {
+       label(scene === 'rig' ? 'Motion presets' : scene === 'export' ? 'Format' : labels[scene], px, py + 18, 15);
+       const choices = scene === 'effects' ? [text[10], 'Fire', 'Rain'] : scene === 'filters' ? ['Dithering', 'Palette reduction', 'Retro']
+-        : scene === 'rig' ? ['Walk', 'Run', 'Jump'] : scene === 'export' ? ['Sprite sheet', 'Animated GIF', 'PNG'] : ['Wood', 'Metal', 'Texture'];
++        : scene === 'rig' ? ['Walk', 'Run', 'Jump'] : scene === 'export' ? ['PNG', 'Animated GIF', 'Sprite sheet'] : ['Wood', 'Metal', 'Texture'];
+       choices.forEach((name, i) => {
+         rect(px, py + 32 + i * 49, pw, 39, i === 0 ? '#4C4051' : '#1C2540', 8); label(name, px + 13, py + 57 + i * 49, 13);
+       });
 --- a/studio/capture.ts
 +++ b/studio/capture.ts
-@@ -39,6 +39,10 @@
+@@ -39,6 +39,11 @@
    await restoreScreens();
    const key = keyFor(scene, locale, preset), screenshot = importedFor(scene, locale, preset)?.screenshot;
    if (screenshot) return Promise.resolve(screenshot);
 +  // Curated Flutter captures are examples. Keep user imports and other locales independent.
-+  if (locale === "en" && preset.id === "iphone" && ["drawing", "effects", "filters", "export"].includes(scene)) {
-+    return "/picell-assets/showcase/" + scene + ".png";
++  if (locale === 'en' && preset.id !== 'universal' && ['drawing', 'rig', 'effects', 'filters', 'export'].includes(scene)) {
++    const folder = preset.id === 'iphone' ? '' : preset.id + '/';
++    return '/picell-assets/showcase/' + folder + scene + '.png';
 +  }
    if (!captures.has(key)) captures.set(key, renderSampleScene(scene, locale, preset).catch(error => { captures.delete(key); throw error; }));
    return captures.get(key)!;
  }
 --- a/studio/scripts/sync-assets.mjs
 +++ b/studio/scripts/sync-assets.mjs
-@@ -13,3 +13,26 @@
+@@ -1,5 +1,6 @@
+ import { readFile, mkdir, copyFile, writeFile } from 'node:fs/promises';
+ import { fileURLToPath } from 'node:url';
++import { inflateSync } from 'node:zlib';
+ import path from 'node:path';
+ const studio = fileURLToPath(new URL('..', import.meta.url));
+ const source = path.resolve(studio, '../assets/data/templates');
+@@ -13,3 +14,48 @@
  await writeFile(path.join(target, 'index.json'), JSON.stringify(index));
  await copyFile(path.resolve(studio, '../assets/images/logo.png'), path.join(studio, 'public/picell-assets/logo.png'));
  console.log(`Synced ${index.length} Picell templates and the app logo.`);
 +
-+// Flatten the showcase projects for canvas previews only. Flutter imports the
-+// original layered .pxv files. Visible pixels are opaque, with higher layers drawn last.
-+for (const id of ['pencil_scout', 'ember_koi', 'neon_noodles']) {
-+  const { name, width, height, frames } = JSON.parse(await readFile(path.join(source, '..', id + '.pxv'), 'utf8'));
++// ProjectBinaryCodec v2 stores little-endian ARGB buffers after the manifest.
++// Existing projects may also use the original JSON format.
++function readProject(bytes) {
++  if (!bytes.subarray(0, 4).equals(Buffer.from([80, 88, 86, 2]))) return JSON.parse(bytes.toString('utf8'));
++  const data = inflateSync(bytes.subarray(4));
++  const start = 4 + data.readUInt32LE(0);
++  const project = JSON.parse(data.toString('utf8', 4, start));
++  for (const layer of project.frames[0].layers) {
++    const { offset, byteLength } = layer.pixelsBlob;
++    if (byteLength !== project.width * project.height * 4) throw Error('Unexpected project pixel count');
++    layer.pixels = Array.from({length: byteLength / 4}, (_, i) => data.readUInt32LE(start + offset + i * 4));
++  }
++  return project;
++}
++
++for (const id of ['pencil_scout', 'ember_koi', 'neon_noodles', 'last_train_at_dusk', 'wandering_lighthouse', 'FriendlyRobot']) {
++  const { name, width, height, frames, rigData } = readProject(await readFile(path.join(source, '..', id + '.pxv')));
++  const rig = id === 'FriendlyRobot' ? JSON.parse(rigData).rigs[0] : undefined;
++  const frame = rig ? frames.filter(f => f.stateId === rig.stateId)[rig.restFrameIndex] : frames[0];
 +  const pixels = Array(width * height).fill(0);
-+  for (const layer of frames[0].layers) {
++  for (const layer of frame.layers) {
 +    if (!layer.isVisible) continue;
 +    if (layer.opacity !== 1 || layer.pixels.length !== pixels.length) throw Error('Invalid showcase layer in ' + id);
 +    layer.pixels.forEach((color, i) => {
@@ -262,11 +394,18 @@
 +      pixels[i] = color;
 +    });
 +  }
-+  await writeFile(path.join(target, id + '.json'), JSON.stringify({ name, width, height, pixels }));
++  const bones = rig?.bones.map(({ head, restAngle, length }) => {
++    const radians = restAngle * Math.PI / 180;
++    return [head.dx, head.dy, head.dx + length * Math.cos(radians), head.dy + length * Math.sin(radians)];
++  });
++  await writeFile(path.join(target, id + '.json'), JSON.stringify({ name, width, height, pixels, bones }));
 +}
 +
 +const showcase = path.join(studio, 'public/picell-assets/showcase');
-+await mkdir(showcase, { recursive: true });
-+for (const scene of ['drawing', 'effects', 'filters', 'export']) {
-+  await copyFile(path.resolve(studio, '../docs/picell-showcase', scene + '.png'), path.join(showcase, scene + '.png'));
++for (const folder of ['', 'play', 'ipad', 'macos']) {
++  await mkdir(path.join(showcase, folder), { recursive: true });
++  for (const scene of ['drawing', 'rig', 'effects', 'filters', 'export']) {
++    const file = scene + '.png';
++    await copyFile(path.resolve(studio, '../docs/picell-showcase', folder, file), path.join(showcase, folder, file));
++  }
 +}

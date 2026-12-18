@@ -46,7 +46,7 @@ Future<void> main() async {
     }
     Project? project;
     if (design != null) {
-      if (const {'pencil_scout', 'ember_koi', 'neon_noodles'}.contains(design)) {
+      if (const {'pencil_scout', 'ember_koi', 'neon_noodles', 'last_train_at_dusk', 'wandering_lighthouse'}.contains(design)) {
         final data = await rootBundle.load('assets/data/$design.pxv');
         project = Project.fromBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
       } else {

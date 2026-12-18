@@ -24,6 +24,9 @@ class EffectPreviewCache {
 
   static const EffectIconExportService _service = EffectIconExportService();
 
+  // Bump when the artwork used for effect previews changes.
+  static const _sourceVersion = 'v2';
+
   static const int maxCacheEntries = 256;
 
   // In-memory cache for static first-frame image bytes (PNG)
@@ -47,17 +50,17 @@ class EffectPreviewCache {
 
   /// Generates a cache key based on effect type and parameters.
   static String cacheKey(Effect effect) {
-    return '${effect.type.name}:${jsonEncode(effect.parameters)}';
+    return '$_sourceVersion-${effect.type.name}:${jsonEncode(effect.parameters)}';
   }
 
   /// Generates a filesystem-safe base name for the effect file.
   static String getFileNameBase(Effect effect) {
     final paramsJson = jsonEncode(effect.parameters);
     if (paramsJson == '{}') {
-      return '${effect.type.name}_default';
+      return '$_sourceVersion-${effect.type.name}_default';
     }
     final hash = _hashString(paramsJson);
-    return '${effect.type.name}_$hash';
+    return '$_sourceVersion-${effect.type.name}_$hash';
   }
 
   static String _hashString(String input) {

@@ -15,6 +15,18 @@ void main() {
     expect(generator.every((pixel) => pixel == 0), isTrue);
   });
 
+  test('smiley uses two flat colors with a transparent background', () {
+    final face = EffectIconExportService.buildSmileyPixels();
+    const size = EffectIconExportService.canvasSize;
+    expect(face.toSet(), {0, 0xFFFFCF36, 0xFF30231C});
+    expect(face.first, 0);
+    expect(face[32 * size + 32], 0xFFFFCF36);
+    for (final x in [23, 40]) {
+      expect(face[24 * size + x], 0xFF30231C);
+    }
+    expect(face[44 * size + 32], 0xFF30231C);
+  });
+
   test('exports static effects as JPEG', () async {
     final asset = await service.buildAsset(
       BrightnessEffect(),

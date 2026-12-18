@@ -382,9 +382,9 @@ SPEC CHECKSUMS:
   sqlite3: a51c07cf16e023d6c48abd5e5791a61a47354921
   sqlite3_flutter_libs: b3e120efe9a82017e5552a620f696589ed4f62ab
   url_launcher_macos: de10e46d8d8b9e3a7b8a133e8de92b104379f05e
-  webview_flutter_wkwebview: 1821ceac936eba6f7984d89a9f3bcb4dea99ebb2
+  webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
   window_manager: 1d01fa7ac65a6e6f83b965471b1a7fdd3f06166c
 
-PODFILE CHECKSUM: ce6cee3bfb20854aebbee6ec04a11a556c4dfd2d
+PODFILE CHECKSUM: 93e9f8c4e090fa1f842d9f6de7b60d817936c533
 
 COCOAPODS: 1.17.0

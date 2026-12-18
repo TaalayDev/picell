@@ -33,14 +33,13 @@ The preview creates a separate Flutter session. It does not attach to another ta
 
 ## Featured Picell projects
 
-The current featured artwork supersedes the suggested dragon and shop in the storyboard. Open the layered projects directly with Picell’s project importer or select them in **Capture from Flutter → Picell projects**. Each file uses the JSON .pxv format, a 96 × 96 canvas and four editable illustration layers. The [drawing source](../tool/draw_showcase.mjs) uses hand-authored pixel coordinates and no input images. Running `node tool/draw_showcase.mjs` from the repository root replaces these three projects and their artwork previews. Back up any manual edits first.
+Drawing, Effects, Filters and Export use these defaults in the gallery and in **Capture from Flutter**. Personal imports still take priority. The “Rig it. Animate it.” shot uses [FriendlyRobot.pxv](../assets/data/FriendlyRobot.pxv) with its saved 11-bone skeleton in the rig editor. Animation and Materials keep their specialized scenes.
 
-| Project | English iPhone captures |
+| Project | English Flutter captures |
 | --- | --- |
-| [Pencil Scout](../assets/data/pencil_scout.pxv) | [Drawing](picell-showcase/drawing.png) and [Export](picell-showcase/export.png) |
-| [Ember Koi](../assets/data/ember_koi.pxv) | [Effects](picell-showcase/effects.png) |
-| [Neon Noodles](../assets/data/neon_noodles.pxv) | [Filters](picell-showcase/filters.png) |
+| [Last Train at Dusk](../assets/data/last_train_at_dusk.pxv) | [iPhone](picell-showcase/drawing.png) and [Android](picell-showcase/play/drawing.png) |
+| [The Wandering Lighthouse](../assets/data/wandering_lighthouse.pxv) | [macOS](picell-showcase/macos/drawing.png) and [Landscape iPad](picell-showcase/ipad/drawing.png) |
 
-The English iPhone examples are real Flutter captures. They remain labeled as samples so they never replace personal imports. Other devices and languages use the project artwork in the illustrated Drawing, Effects and Filters layouts. Use live capture for localized app screens. The studio overlays are for preview only. To save project edits, open the .pxv in Picell.
+Localized sample layouts use the same artwork based on the app viewport. The universal banner uses a portrait phone viewport. Use live capture for localized app screens. Pencil Scout, Ember Koi and Neon Noodles remain available in the picker.
 
-After editing a project, rebuild Flutter, run the live tests above, review the *-full.png files under studio/test-results and copy approved captures into docs/picell-showcase using the scene names. Run npm run assets to refresh studio assets.
+To refresh the bundled captures, rebuild Flutter and run the live tests above. Review the full-size files in studio/test-results. Copy each approved `<preset>-<scene>-full.png` to `docs/picell-showcase/<preset>/<scene>.png`, omitting the preset folder for iPhone. Run `npm run assets` in studio.
