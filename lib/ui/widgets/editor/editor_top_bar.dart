@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -34,6 +35,7 @@ class EditorTopBar extends StatelessWidget {
     super.key,
     required this.editorClass,
     required this.projectId,
+    this.zoom = 1,
     required this.title,
     required this.sizeLabel,
     required this.moreMenu,
@@ -47,6 +49,7 @@ class EditorTopBar extends StatelessWidget {
   });
 
   final EditorClass editorClass;
+  final double zoom;
   final int projectId;
   final String title;
 
@@ -119,6 +122,13 @@ class EditorTopBar extends StatelessWidget {
                   )
                 : _TabStrip(scope: scope),
           ),
+          if (context.atelier && MediaQuery.sizeOf(context).width >= 1080)
+            Row(children: [
+              CustomPaint(size: const Size.square(26), painter: PressureDial((zoom - .5) / 4.5)),
+              const SizedBox(width: 4),
+              Text('${(zoom * 100).round()}%', style: pv.mono(size: 11, color: Atelier.paper)),
+              const SizedBox(width: 8)
+            ]),
           const _Hairline(),
           EditorIconButton(
             key: const ValueKey('editor-top-undo'),
@@ -181,7 +191,7 @@ class EditorTopBar extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: _ProjectPill(
                 title: title,
-                sizeLabel: sizeLabel,
+                sizeLabel: context.atelier && zoom != 1 ? '${(zoom * 100).round()}%' : sizeLabel,
                 unsaved: hasUnsavedChanges,
                 onTap: scope == null ? null : () => _showProjectSwitcher(context, scope),
               ),
@@ -200,18 +210,22 @@ class EditorTopBar extends StatelessWidget {
     return Material(
       color: pv.surface,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: pv.divider))),
-        child: duo != null
-            ? Padding(
-                padding: EdgeInsets.fromLTRB(
-                  padding.left,
-                  duo.topOffset,
-                  math.max(padding.right, duo.trailingClearance),
-                  duo.bottomPadding,
-                ),
-                child: bar,
-              )
-            : SafeArea(bottom: false, child: bar),
+        decoration: context.atelier
+            ? Atelier.plate(radius: 0, vertical: false)
+            : BoxDecoration(border: Border(bottom: BorderSide(color: pv.divider))),
+        child: CustomPaint(
+            foregroundPainter: context.atelier ? const WorkshopFinish() : null,
+            child: duo != null
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      padding.left,
+                      duo.topOffset,
+                      math.max(padding.right, duo.trailingClearance),
+                      duo.bottomPadding,
+                    ),
+                    child: bar,
+                  )
+                : SafeArea(bottom: false, child: bar)),
       ),
     );
   }
@@ -241,12 +255,16 @@ class _ExportIconButton extends StatelessWidget {
             child: Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
-                color: filled ? pv.primary : pv.accentMuted,
-                shape: BoxShape.circle,
-                border: Border.all(color: hovered ? pv.primary : pv.primary.withValues(alpha: 0), width: 2),
-              ),
-              child: Icon(Icons.file_upload_outlined, size: 20, color: filled ? pv.ink : pv.accentText),
+              decoration: context.atelier
+                  ? Atelier.plate(gold: filled)
+                  : BoxDecoration(
+                      color: filled ? pv.primary : pv.accentMuted,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: hovered ? pv.primary : pv.primary.withValues(alpha: 0), width: 2),
+                    ),
+              child: context.atelier
+                  ? Atelier.icon(Icons.file_upload_outlined, filled ? pv.ink : pv.accentText)
+                  : Icon(Icons.file_upload_outlined, size: 20, color: filled ? pv.ink : pv.accentText),
             ),
           ),
         ),

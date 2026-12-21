@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import '../../providers/providers.dart';
 import '../../core/services/analytics_features.dart';
 import 'dart:async';
@@ -7,7 +8,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -40,7 +40,6 @@ import '../widgets/painter/tiled_canvas_wrap.dart';
 import '../widgets/painter/pixel_viewport_gesture_layer.dart';
 import '../widgets/painter/pixel_viewport_transform.dart';
 import '../widgets/pixel_canvas_shortcuts.dart';
-import '../widgets/dialogs/animation_preview_dialog.dart';
 import '../widgets/animation_timeline.dart';
 import '../../pixel/rig/rig_example.dart';
 import 'rig_editor/rig_editor_screen.dart';
@@ -83,6 +82,7 @@ class PixelCanvasScreen extends StatefulHookConsumerWidget {
     this.isActive = true,
     this.onOpenProject,
     this.openBoneRigExample = false,
+    this.openTimeline = false,
   });
 
   final Project project;
@@ -90,6 +90,7 @@ class PixelCanvasScreen extends StatefulHookConsumerWidget {
   /// Opens the rig editor once, with the example skeleton and animations in
   /// place, when the screen first appears.
   final bool openBoneRigExample;
+  final bool openTimeline;
 
   /// Optional pre-rendered pixels from a tilemap editor
   final Uint32List? tilemapPixels;
@@ -177,27 +178,37 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
           final width = options['exportWidth'] as double;
           final height = options['exportHeight'] as double;
 
-          switch (format) {
-            case 'png':
-              notifier.exportImage(context, background: !transparent, exportWidth: width, exportHeight: height);
-              break;
+          final gauge = context.atelier
+              ? OverlayEntry(builder: (_) => const IgnorePointer(child: Center(child: WorkshopLoader())))
+              : null;
+          if (gauge != null) Overlay.of(context).insert(gauge);
+          try {
+            switch (format) {
+              case 'png':
+                await notifier.exportImage(context, background: !transparent, exportWidth: width, exportHeight: height);
+                break;
 
-            case 'gif':
-              notifier.exportAnimation(context, background: !transparent, exportWidth: width, exportHeight: height);
-              break;
+              case 'gif':
+                await notifier.exportAnimation(context,
+                    background: !transparent, exportWidth: width, exportHeight: height);
+                break;
 
-            case 'sprite-sheet':
-              final spriteOptions = options['spriteSheetOptions'] as Map<String, dynamic>;
-              await notifier.exportSpriteSheet(
-                context,
-                columns: spriteOptions['columns'] as int,
-                spacing: spriteOptions['spacing'] as int,
-                includeAllFrames: spriteOptions['includeAllFrames'] as bool,
-                withBackground: !transparent,
-                exportWidth: width,
-                exportHeight: height,
-              );
-              break;
+              case 'sprite-sheet':
+                final spriteOptions = options['spriteSheetOptions'] as Map<String, dynamic>;
+                await notifier.exportSpriteSheet(
+                  context,
+                  columns: spriteOptions['columns'] as int,
+                  spacing: spriteOptions['spacing'] as int,
+                  includeAllFrames: spriteOptions['includeAllFrames'] as bool,
+                  withBackground: !transparent,
+                  exportWidth: width,
+                  exportHeight: height,
+                );
+                break;
+            }
+          } finally {
+            gauge?.remove();
+            gauge?.dispose();
           }
         },
       );
@@ -398,7 +409,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     final isPlaying = useState(false);
     final showPrevFrames = useState(false);
     final timelineExpanded = useState(LocalStorage.instance.getBool(StorageKey.editorTimelineExpanded.name) ?? true);
-    final timelineSheetOpen = useState(false);
+    final timelineSheetOpen = useState(widget.openTimeline);
     // Phone and compact: the inspector sheet's tab, or null while it is closed.
     final inspectorTab = useState<EditorInspectorTab?>(null);
     final tileModeEnabled = useState(false);
@@ -889,6 +900,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
             builder: (context, editorClass) => EditorSlots(
                 topBar: EditorTopBar(
                   editorClass: editorClass,
+                  zoom: viewportController.scale,
                   projectId: project.id,
                   title: project.name,
                   sizeLabel: '${project.width}×${project.height}',
@@ -1187,7 +1199,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                             child: buildTimeline(sheet: true),
                           )
                         : null,
-                colorStrip: timelineSheetOpen.value ? null : ColorQuickStrip(
+                colorStrip: !editorClass.isWide && timelineSheetOpen.value ? null : ColorQuickStrip(
                   editorClass: editorClass,
                   currentColor: state.currentColor,
                   secondaryColor: editorSettings.secondaryColor,

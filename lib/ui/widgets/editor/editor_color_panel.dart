@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -256,9 +257,8 @@ class DesktopColorPanel extends HookConsumerWidget {
                   color: color,
                   selected: selected,
                   onTap: () => onColorSelected(color),
-                  onLongPress: isEditableUserPalette
-                      ? () => palettesNotifier.removeColorAt(activeSaved!.id, index)
-                      : null,
+                  onLongPress:
+                      isEditableUserPalette ? () => palettesNotifier.removeColorAt(activeSaved!.id, index) : null,
                 );
               },
             ),
@@ -511,6 +511,20 @@ class _SwatchTile extends StatelessWidget {
         onTap: onTap,
         semanticLabel: label,
         builder: (context, hovered) {
+          if (context.atelier) {
+            return DecoratedBox(
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                    border: Border.all(
+                        color: selected
+                            ? Atelier.teal
+                            : hovered
+                                ? Atelier.paper
+                                : Atelier.brass,
+                        width: selected ? 3 : 1),
+                    boxShadow: const [BoxShadow(offset: Offset(0, 2), color: Colors.black54)]));
+          }
           if (selected) {
             return Container(
               padding: const EdgeInsets.all(1.5),

@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -33,13 +34,13 @@ class SteampunkProjectCard extends HookWidget {
     this.onDeleteCloudProject,
   });
 
-  static const _copper = Color(0xFFB87333);
-  static const _brass = Color(0xFF8B6914);
-  static const _bg = Color(0xFF2C1810);
-  static const _bgLight = Color(0xFF3D2B1F);
+  static const _copper = Atelier.brass;
 
   @override
   Widget build(BuildContext context) {
+    final pressed = useState(false);
+    useValueListenable(Atelier.motion);
+    final moves = context.workshopMoves;
     final steamController = useAnimationController(
       duration: const Duration(milliseconds: 2000),
     );
@@ -47,8 +48,16 @@ class SteampunkProjectCard extends HookWidget {
       duration: const Duration(milliseconds: 200),
     );
 
+    useEffect(() {
+      if (!moves) {
+        steamController.reset();
+        hoverController.reset();
+      }
+      return null;
+    }, [moves]);
     return MouseRegion(
       onEnter: (_) {
+        if (!moves) return;
         hoverController.forward();
         steamController.repeat();
       },
@@ -60,50 +69,47 @@ class SteampunkProjectCard extends HookWidget {
       child: AnimatedBuilder(
         animation: hoverController,
         builder: (context, child) {
-          return Container(
-            decoration: BoxDecoration(
-              color: _bg,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: _copper, width: 2.0),
-              boxShadow: [
-                BoxShadow(
-                  color: _copper.withValues(
-                      alpha: 0.2 + hoverController.value * 0.25),
-                  blurRadius: 10 + hoverController.value * 8,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: child,
-          );
+          return AnimatedScale(
+              scale: moves && pressed.value ? .98 : 1,
+              duration: Duration(milliseconds: moves ? 120 : 0),
+              child: Transform.translate(
+                  offset: Offset(0, -3 * hoverController.value),
+                  child: Container(
+                    decoration: Atelier.plate(radius: 8).copyWith(
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: _copper, width: 2.0),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _copper.withValues(alpha: 0.2 + hoverController.value * 0.25),
+                          blurRadius: 10 + hoverController.value * 8,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: CustomPaint(painter: const WorkshopFinish(leather: true), child: child),
+                  )));
         },
         child: InkWell(
           borderRadius: BorderRadius.circular(5),
+          onHighlightChanged: (v) => pressed.value = v,
           onTap: () => onTapProject?.call(project),
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(7),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ── Brass name plate ─────────────────────────────────────
                     Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: _brass.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(3),
-                        border: Border.all(
-                            color: _copper.withValues(alpha: 0.6), width: 1),
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: Atelier.plate(gold: true, radius: 3),
                       child: Row(
                         children: [
                           // Gear icon
-                          CustomPaint(
-                            size: const Size(14, 14),
-                            painter: _GearPainter(color: _copper),
-                          ),
+                          RotationTransition(
+                              turns: steamController,
+                              child: CustomPaint(size: const Size(14, 14), painter: _GearPainter(color: Atelier.iron))),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -111,7 +117,7 @@ class SteampunkProjectCard extends HookWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: _copper,
+                                color: Atelier.iron,
                                 fontSize: MediaQuery.sizeOf(context).adaptiveValue(
                                   11.0,
                                   {ScreenSize.md: 13.0, ScreenSize.lg: 14.0},
@@ -122,26 +128,34 @@ class SteampunkProjectCard extends HookWidget {
                             ),
                           ),
                           if (project.isCloudSynced)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 1),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: _copper.withValues(alpha: 0.5)),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: Text(
-                                '⚙ SYNC',
-                                style: TextStyle(
-                                  color: _copper.withValues(alpha: 0.8),
-                                  fontSize: 8,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
+                            TweenAnimationBuilder<double>(
+                                tween: Tween(begin: moves ? 0 : 1, end: 1),
+                                duration: Duration(milliseconds: moves ? 240 : 0),
+                                builder: (_, v, child) => Container(
+                                    decoration: BoxDecoration(
+                                        color: Atelier.iron,
+                                        borderRadius: BorderRadius.circular(4),
+                                        boxShadow: [
+                                          BoxShadow(color: Atelier.teal.withValues(alpha: 1 - v), blurRadius: 6)
+                                        ]),
+                                    child: child),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: _copper.withValues(alpha: 0.5)),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                  child: Text(
+                                    'SYNC',
+                                    style: TextStyle(
+                                      color: Atelier.teal,
+                                      fontSize: 8,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                )),
                           PopupMenuButton<String>(
-                            icon: Icon(Feather.more_vertical,
-                                size: 16, color: _copper),
+                            icon: Icon(Feather.more_vertical, size: 16, color: Atelier.iron),
                             style: IconButton.styleFrom(
                               padding: EdgeInsets.zero,
                               minimumSize: const Size(22, 22),
@@ -163,9 +177,7 @@ class SteampunkProjectCard extends HookWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(3),
-                              border: Border.all(
-                                  color: _copper.withValues(alpha: 0.5),
-                                  width: 1.5),
+                              border: Border.all(color: _copper.withValues(alpha: 0.5), width: 1.5),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(2),
@@ -191,8 +203,7 @@ class SteampunkProjectCard extends HookWidget {
                             animation: steamController,
                             builder: (_, __) => CustomPaint(
                               size: const Size(30, 20),
-                              painter: _SteamPainter(
-                                  progress: steamController.value),
+                              painter: SteamPainter(progress: steamController.value),
                             ),
                           ),
                         ),
@@ -202,17 +213,23 @@ class SteampunkProjectCard extends HookWidget {
                     const SizedBox(height: 8),
 
                     // ── Info chips ──────────────────────────────────────────
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _BrassChip(
-                          label: '${project.width}×${project.height}',
-                        ),
-                        const SizedBox(width: 6),
-                        _BrassChip(
-                          label: _formatLastEdited(context, project.editedAt),
-                        ),
-                      ],
-                    )),
+                    FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _BrassChip(
+                              label: '${project.width}×${project.height}',
+                            ),
+                            const SizedBox(width: 6),
+                            _BrassChip(
+                              label: project.frames.length > 1
+                                  ? '▶ ${project.frames.length.toString().padLeft(2, '0')}  ·  ${_formatLastEdited(context, project.editedAt)}'
+                                  : _formatLastEdited(context, project.editedAt),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
               ),
@@ -224,10 +241,10 @@ class SteampunkProjectCard extends HookWidget {
   }
 
   static const _rivetPositions = [
-    [3.0, 3.0, null, null],   // top-left
-    [3.0, null, 3.0, null],   // top-right
-    [null, 3.0, null, 3.0],   // bottom-left
-    [null, null, 3.0, 3.0],   // bottom-right
+    [3.0, 3.0, null, null], // top-left
+    [3.0, null, 3.0, null], // top-right
+    [null, 3.0, null, 3.0], // bottom-left
+    [null, null, 3.0, 3.0], // bottom-right
   ];
 
   List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) => [
@@ -271,8 +288,7 @@ class SteampunkProjectCard extends HookWidget {
           child: Row(children: [
             const Icon(Feather.trash_2, size: 16, color: Colors.red),
             const SizedBox(width: 8),
-            Text(Strings.of(context).delete,
-                style: const TextStyle(color: Colors.red)),
+            Text(Strings.of(context).delete, style: const TextStyle(color: Colors.red)),
           ]),
         ),
       ];
@@ -313,8 +329,11 @@ class _Rivet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 6,
-      height: 6,
+      width: 7,
+      height: 7,
+      child: Transform.rotate(
+          angle: -.7,
+          child: const Center(child: SizedBox(width: 5, height: 1, child: ColoredBox(color: Atelier.iron)))),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
@@ -334,7 +353,7 @@ class _BrassChip extends StatelessWidget {
   final String label;
   const _BrassChip({required this.label});
 
-  static const _copper = Color(0xFFB87333);
+  static const _copper = Atelier.paper;
 
   @override
   Widget build(BuildContext context) {
@@ -392,30 +411,4 @@ class _GearPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_) => false;
-}
-
-class _SteamPainter extends CustomPainter {
-  final double progress;
-  _SteamPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress <= 0) return;
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: (1 - progress) * 0.35)
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-
-    for (int i = 0; i < 3; i++) {
-      final x = size.width * (0.2 + i * 0.3);
-      final y = size.height * (1 - progress) - i * 4.0;
-      final radius = 3.0 + progress * 5 + i * 2.0;
-      if (y > -radius) {
-        canvas.drawCircle(Offset(x, y), radius, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SteamPainter old) => old.progress != progress;
 }

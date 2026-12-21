@@ -1,9 +1,11 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../app/theme/theme.dart';
+import '../../data/storage/local_storage.dart';
 import '../../data/models/subscription_model.dart';
 import '../../l10n/strings.dart';
 import '../../providers/subscription_provider.dart';
@@ -12,9 +14,7 @@ import 'animated_background.dart';
 import 'theme_selector.dart';
 
 // Flagship theme types — lazily computed once.
-final _flagshipTypes = ThemeType.values
-    .where((t) => AppTheme.fromType(t).flagship != null)
-    .toList();
+final _flagshipTypes = ThemeType.values.where((t) => AppTheme.fromType(t).flagship != null).toList();
 
 class ThemeSelectorBottomSheet extends HookConsumerWidget {
   const ThemeSelectorBottomSheet({super.key});
@@ -94,15 +94,11 @@ class _ThemeSelectorContent extends HookConsumerWidget {
     final subscription = ref.watch(subscriptionStateProvider);
 
     final unlockedThemeTypes = useState(
-      ThemeType.values
-          .where((type) => !type.isLocked || subscription.isPro)
-          .toList(),
+      ThemeType.values.where((type) => !type.isLocked || subscription.isPro).toList(),
     );
 
     final selectedTheme = useState<ThemeType?>(null);
-    final previewTheme = selectedTheme.value != null
-        ? AppTheme.fromType(selectedTheme.value!)
-        : currentTheme;
+    final previewTheme = selectedTheme.value != null ? AppTheme.fromType(selectedTheme.value!) : currentTheme;
 
     final isSmallScreen = MediaQuery.sizeOf(context).width < 600;
 
@@ -118,9 +114,7 @@ class _ThemeSelectorContent extends HookConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           color: previewTheme.surface.withValues(alpha: 0.95),
-          borderRadius: showHandle
-              ? const BorderRadius.vertical(top: Radius.circular(20))
-              : BorderRadius.circular(20),
+          borderRadius: showHandle ? const BorderRadius.vertical(top: Radius.circular(20)) : BorderRadius.circular(20),
           border: Border.all(
             color: previewTheme.divider.withValues(alpha: 0.3),
             width: 1,
@@ -145,8 +139,7 @@ class _ThemeSelectorContent extends HookConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  Icon(Icons.palette_outlined,
-                      color: previewTheme.primaryColor, size: 28),
+                  Icon(Icons.palette_outlined, color: previewTheme.primaryColor, size: 28),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -162,8 +155,7 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                         ),
                         Text(
                           selectedTheme.value != null
-                              ? s.previewingTheme(
-                                  selectedTheme.value!.displayName)
+                              ? s.previewingTheme(selectedTheme.value!.displayName)
                               : s.currentTheme(currentTheme.type.displayName),
                           style: TextStyle(
                             fontSize: isSmallScreen ? 12 : 14,
@@ -177,9 +169,7 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                     if (!isSmallScreen) ...[
                       TextButton(
                         onPressed: () => selectedTheme.value = null,
-                        child: Text(s.cancel,
-                            style:
-                                TextStyle(color: previewTheme.textSecondary)),
+                        child: Text(s.cancel, style: TextStyle(color: previewTheme.textSecondary)),
                       ),
                       const SizedBox(width: 8),
                     ],
@@ -217,13 +207,33 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                   ] else
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon:
-                          Icon(Icons.close, color: previewTheme.textSecondary),
+                      icon: Icon(Icons.close, color: previewTheme.textSecondary),
                     ),
                 ],
               ),
             ),
 
+            if (previewTheme.type == ThemeType.steampunk)
+              ValueListenableBuilder<WorkshopMotion>(
+                  valueListenable: Atelier.motion,
+                  builder: (context, mode, _) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SegmentedButton<WorkshopMotion>(
+                          segments: const [
+                            ButtonSegment(value: WorkshopMotion.still, label: Text('Static'), icon: Icon(Icons.pause)),
+                            ButtonSegment(
+                                value: WorkshopMotion.subtle,
+                                label: Text('Subtle'),
+                                icon: Icon(Icons.slow_motion_video)),
+                            ButtonSegment(value: WorkshopMotion.full, label: Text('Full'), icon: Icon(Icons.settings)),
+                          ],
+                          selected: {
+                            mode
+                          },
+                          onSelectionChanged: (m) {
+                            Atelier.motion.value = m.single;
+                            LocalStorage().setString(Atelier.motionKey, m.single.name);
+                          }))),
             // ── Pro promo banner ─────────────────────────────────────────
             if (!subscription.isPro) ...[
               Container(
@@ -237,26 +247,20 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                     ],
                   ),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: previewTheme.primaryColor.withValues(alpha: 0.2)),
+                  border: Border.all(color: previewTheme.primaryColor.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
-                    Icon(MaterialCommunityIcons.crown,
-                        color: previewTheme.primaryColor, size: 20),
+                    Icon(MaterialCommunityIcons.crown, color: previewTheme.primaryColor, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(s.unlockPremiumThemes,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: previewTheme.textPrimary)),
+                              style: TextStyle(fontWeight: FontWeight.bold, color: previewTheme.textPrimary)),
                           Text(s.getAccessToAllThemesWithPro,
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: previewTheme.textSecondary)),
+                              style: TextStyle(fontSize: 12, color: previewTheme.textSecondary)),
                         ],
                       ),
                     ),
@@ -266,9 +270,7 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                         SubscriptionOfferScreen.show(context);
                       },
                       child: Text(s.getPro,
-                          style: TextStyle(
-                              color: previewTheme.primaryColor,
-                              fontWeight: FontWeight.bold)),
+                          style: TextStyle(color: previewTheme.primaryColor, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -298,15 +300,11 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: previewTheme.primaryColor
-                                  .withValues(alpha: 0.15),
+                              color: previewTheme.primaryColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                  color: previewTheme.primaryColor
-                                      .withValues(alpha: 0.3)),
+                              border: Border.all(color: previewTheme.primaryColor.withValues(alpha: 0.3)),
                             ),
                             child: Text(
                               s.free.toUpperCase(),
@@ -333,14 +331,8 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                     // Free themes (non-flagship)
                     _ThemeList(
                       title: Text(s.freeThemes,
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: previewTheme.textPrimary)),
-                      themes: ThemeType.values
-                          .where(
-                              (t) => !t.isLocked && !_flagshipTypes.contains(t))
-                          .toList(),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: previewTheme.textPrimary)),
+                      themes: ThemeType.values.where((t) => !t.isLocked && !_flagshipTypes.contains(t)).toList(),
                       currentTheme: currentTheme,
                       selectedTheme: selectedTheme,
                       unlockedThemes: unlockedThemeTypes.value,
@@ -351,14 +343,8 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                     // Premium themes (non-flagship)
                     _ThemeList(
                       title: Text(s.premiumThemes,
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: previewTheme.textPrimary)),
-                      themes: ThemeType.values
-                          .where(
-                              (t) => t.isLocked && !_flagshipTypes.contains(t))
-                          .toList(),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: previewTheme.textPrimary)),
+                      themes: ThemeType.values.where((t) => t.isLocked && !_flagshipTypes.contains(t)).toList(),
                       currentTheme: currentTheme,
                       selectedTheme: selectedTheme,
                       unlockedThemes: unlockedThemeTypes.value,
@@ -421,11 +407,9 @@ class _ThemeList extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final themeType = themes[index];
                 final theme = AppTheme.fromType(themeType);
-                final isLocked =
-                    !unlockedThemes.contains(themeType) && !subscription.isPro;
+                final isLocked = !unlockedThemes.contains(themeType) && !subscription.isPro;
                 final isSelected = selectedTheme.value == themeType;
-                final isCurrent = currentTheme.type == themeType &&
-                    selectedTheme.value == null;
+                final isCurrent = currentTheme.type == themeType && selectedTheme.value == null;
 
                 return ThemePreviewCard(
                   themeType: themeType,
@@ -484,8 +468,7 @@ class ThemePreviewCard extends HookWidget {
           boxShadow: [
             if (isSelected || isCurrent)
               BoxShadow(
-                color: (isSelected ? theme.primaryColor : theme.accentColor)
-                    .withValues(alpha: 0.3),
+                color: (isSelected ? theme.primaryColor : theme.accentColor).withValues(alpha: 0.3),
                 blurRadius: 8,
                 spreadRadius: 0,
                 offset: const Offset(0, 2),
@@ -523,6 +506,8 @@ class ThemePreviewCard extends HookWidget {
                 ),
               ),
 
+              if (themeType == ThemeType.steampunk)
+                Align(alignment: const Alignment(.65, -.3), child: Atelier.sprite('victorian_clock', 54)),
               // Overlay for better contrast
               // Container(
               //   decoration: BoxDecoration(
@@ -567,13 +552,13 @@ class ThemePreviewCard extends HookWidget {
                           }
                           return Container(
                             margin: EdgeInsets.only(left: isLocked ? 4 : 0),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color:
-                                  flagship.badgeColor.withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            decoration: themeType == ThemeType.steampunk
+                                ? Atelier.plate(gold: true, radius: 3)
+                                : BoxDecoration(
+                                    color: flagship.badgeColor.withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
                             child: Text(
                               flagship.badgeLabel,
                               style: TextStyle(
@@ -588,8 +573,7 @@ class ThemePreviewCard extends HookWidget {
                         const Spacer(),
                         if (isCurrent)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: theme.accentColor,
                               borderRadius: BorderRadius.circular(8),
@@ -713,8 +697,7 @@ class ThemeShowcase extends StatelessWidget {
             Container(
               height: 120,
               decoration: BoxDecoration(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -728,8 +711,7 @@ class ThemeShowcase extends StatelessWidget {
                 children: [
                   // Mini animated background
                   ClipRRect(
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                     child: AnimatedBackground(
                       appTheme: theme,
                       intensity: 0.8,
@@ -889,8 +871,7 @@ class _ColorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor =
-        color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final textColor = color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
 
     return Column(
       children: [

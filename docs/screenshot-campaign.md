@@ -33,7 +33,7 @@ The preview creates a separate Flutter session. It does not attach to another ta
 
 ## Featured Picell projects
 
-Drawing, Effects, Filters and Export use these defaults in the gallery and in **Capture from Flutter**. Personal imports still take priority. The “Rig it. Animate it.” shot uses [FriendlyRobot.pxv](../assets/data/FriendlyRobot.pxv) with its saved 11-bone skeleton in the rig editor. Animation and Materials keep their specialized scenes.
+Drawing, Effects, Filters and Export use these defaults in the gallery and in **Capture from Flutter**. Personal imports still take priority. The “Rig it. Animate it.” shot uses [FriendlyRobot.pxv](../assets/data/FriendlyRobot.pxv) with its saved 11-bone skeleton in the rig editor. “Bring sprites to life” uses [Stickman Walk](../assets/data/stickman_walk.pxv), an eight-frame loop at 8 fps. [Preview the cycle](picell-showcase/stickman_walk.gif). Materials keeps its specialized scene.
 
 | Project | English Flutter captures |
 | --- | --- |
@@ -43,3 +43,16 @@ Drawing, Effects, Filters and Export use these defaults in the gallery and in **
 Localized sample layouts use the same artwork based on the app viewport. The universal banner uses a portrait phone viewport. Use live capture for localized app screens. Pencil Scout, Ember Koi and Neon Noodles remain available in the picker.
 
 To refresh the bundled captures, rebuild Flutter and run the live tests above. Review the full-size files in studio/test-results. Copy each approved `<preset>-<scene>-full.png` to `docs/picell-showcase/<preset>/<scene>.png`, omitting the preset folder for iPhone. Run `npm run assets` in studio.
+
+## Clockwork Atelier
+
+Select **Steampunk** in Picell’s theme picker. The motion selector saves the workshop preference immediately. Subtle is the default. Full adds steam, sparks and debris. Static and system reduced motion keep the workshop still. The editor uses a still backdrop in all modes.
+
+In Screenshot Studio, open **Drawing tools → Capture from Flutter**, check **Steampunk** and select a design under **Clockwork Atelier**. This changes the preview without replacing the app’s saved theme. **Use screenshot** saves the result for the selected scene, device and language.
+
+| Preview | Editable project |
+| --- | --- |
+| [iPhone](picell-showcase/iphone-steampunk.png) and [Android](picell-showcase/play-steampunk.png) | [Steam Robot](../assets/data/steam_robot.pxv) |
+| [macOS](picell-showcase/macos-steampunk.png) and [iPad](picell-showcase/ipad-steampunk.png) | [Alchemist Workshop](../assets/data/alchemist_workshop.pxv) |
+
+The [owl](../assets/data/clockwork_owl.pxv), [cat](../assets/data/mechanical_cat.pxv), [airship](../assets/data/brass_airship.pxv), [clock](../assets/data/victorian_clock.pxv) and [gearbox](../assets/data/gearbox.pxv) are available in the same design menu. Each project has three layers per frame and an eight-frame loop at 8 fps. Running `node tool/draw_atelier.mjs` with Node 22 or later regenerates all seven projects and their PNG sprites, overwriting those generated files.

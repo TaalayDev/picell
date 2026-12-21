@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -30,7 +31,12 @@ class HomeSectionHeader extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: pv.body(size: 17, weight: FontWeight.w600),
+                      style: context.atelier
+                          ? Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontSize: 16,
+                              color: Atelier.brass,
+                              shadows: const [Shadow(offset: Offset(0, 1), color: Colors.black)])
+                          : pv.body(size: 17, weight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -41,6 +47,7 @@ class HomeSectionHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (context.atelier) const SizedBox(width: 24, child: Divider(indent: 4, endIndent: 4, color: Atelier.rim)),
           if (trailing != null) trailing!,
         ],
       ),

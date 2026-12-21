@@ -109,11 +109,11 @@ class StudioSceneRecipes {
 
   static Future<Widget> _buildAnimationScene(Project? userProject) async {
     if (userProject != null && userProject.frames.length > 1) {
-      return PixelCanvasScreen(project: userProject);
+      return PixelCanvasScreen(project: userProject, openTimeline: true);
     }
     final data = await rootBundle.load('assets/data/stickman_walk.pxv');
     final project = Project.fromBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
-    return PixelCanvasScreen(project: project);
+    return PixelCanvasScreen(project: project, openTimeline: true);
   }
 
   static Future<Widget> _buildFiltersScene(StudioPreset preset, Project? userProject) async {

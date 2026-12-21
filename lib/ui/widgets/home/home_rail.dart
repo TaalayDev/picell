@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -192,7 +193,9 @@ class HomeRailRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: selected ? pv.accentText : pv.textSecondary),
+              context.atelier
+                  ? Atelier.icon(icon, selected ? Atelier.teal : Atelier.paper)
+                  : Icon(icon, size: 20, color: selected ? pv.accentText : pv.textSecondary),
               const SizedBox(width: PvSpace.md),
               Expanded(
                 child: Text(

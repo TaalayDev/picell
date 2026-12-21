@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -39,10 +40,12 @@ class EditorToolRail extends StatelessWidget {
     return Container(
       key: const ValueKey('editor-tool-rail'),
       width: EditorClass.wide.metrics.toolRail,
-      decoration: BoxDecoration(
-        color: pv.surface,
-        border: Border(right: BorderSide(color: pv.divider)),
-      ),
+      decoration: context.atelier
+          ? Atelier.plate(radius: 0, vertical: true)
+          : BoxDecoration(
+              color: pv.surface,
+              border: Border(right: BorderSide(color: pv.divider)),
+            ),
       child: ValueListenableBuilder<PixelTool>(
         valueListenable: currentTool,
         builder: (context, tool, _) => Column(

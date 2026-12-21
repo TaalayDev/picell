@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -213,7 +214,9 @@ class AnimationTimeline extends HookWidget {
         key: const ValueKey('editor-timeline'),
         color: pv.surface,
         child: DecoratedBox(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: pv.divider))),
+          decoration: context.atelier
+              ? Atelier.plate(radius: 0)
+              : BoxDecoration(border: Border(top: BorderSide(color: pv.divider))),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -534,6 +537,12 @@ class _PlaybackControls extends StatelessWidget {
           ),
         IconButton(
           key: const ValueKey('timeline-play'),
+          style: context.atelier
+              ? IconButton.styleFrom(
+                  backgroundColor: Atelier.brass,
+                  foregroundColor: Atelier.iron,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)))
+              : null,
           constraints: buttonConstraints,
           padding: EdgeInsets.zero,
           icon: Icon(isPlaying ? Feather.pause : Feather.play, size: 15),
@@ -1128,65 +1137,67 @@ class _FrameThumbnail extends StatelessWidget {
       selected: isSelected,
       focused: isActive,
       label: frame.name,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: primaryColor.withValues(alpha: isActive ? 0.38 : 0.2),
-                    blurRadius: isActive ? 5 : 3,
-                    spreadRadius: isActive ? 1 : 0,
-                  ),
-                ]
-              : null,
-        ),
-        // Draw the selection ring above the preview. A background decoration's
-        // border is hidden by the edge-to-edge thumbnail image.
-        foregroundDecoration: BoxDecoration(
-          border: Border.all(
-            color: isActive
-                ? primaryColor
-                : isSelected
-                    ? primaryColor.withValues(alpha: 0.9)
-                    : context.pv.divider,
-            width: isActive || isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: PvCheckerboard(
-                cell: 6,
-                child: LayersPreview(
-                  width: width,
-                  height: height,
-                  layers: frame.layers,
-                  builder: (context, image) =>
-                      image != null ? CustomPaint(painter: ImagePainter(image)) : const SizedBox.expand(),
-                ),
-              ),
+      child: CustomPaint(
+          foregroundPainter: context.atelier ? const FilmEdge() : null,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: primaryColor.withValues(alpha: isActive ? 0.38 : 0.2),
+                        blurRadius: isActive ? 5 : 3,
+                        spreadRadius: isActive ? 1 : 0,
+                      ),
+                    ]
+                  : null,
             ),
-            if (RigBakePlanner.isRigFrame(frame))
-              Positioned(
-                top: 2,
-                left: 2,
-                child: Container(
-                  key: ValueKey('rig-badge-${frame.id}'),
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Icon(Icons.accessibility_new, size: 10, color: Colors.white),
-                ),
+            // Draw the selection ring above the preview. A background decoration's
+            // border is hidden by the edge-to-edge thumbnail image.
+            foregroundDecoration: BoxDecoration(
+              border: Border.all(
+                color: isActive
+                    ? primaryColor
+                    : isSelected
+                        ? primaryColor.withValues(alpha: 0.9)
+                        : context.pv.divider,
+                width: isActive || isSelected ? 2 : 1,
               ),
-          ],
-        ),
-      ),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: PvCheckerboard(
+                    cell: 6,
+                    child: LayersPreview(
+                      width: width,
+                      height: height,
+                      layers: frame.layers,
+                      builder: (context, image) =>
+                          image != null ? CustomPaint(painter: ImagePainter(image)) : const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+                if (RigBakePlanner.isRigFrame(frame))
+                  Positioned(
+                    top: 2,
+                    left: 2,
+                    child: Container(
+                      key: ValueKey('rig-badge-${frame.id}'),
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Icon(Icons.accessibility_new, size: 10, color: Colors.white),
+                    ),
+                  ),
+              ],
+            ),
+          )),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -317,7 +318,8 @@ class _ActionButtonsBar extends StatelessWidget {
                               },
                             ),
                             ListTile(
-                              leading: Icon(Icons.subdirectory_arrow_right_rounded, color: context.pv.primary, size: 18),
+                              leading:
+                                  Icon(Icons.subdirectory_arrow_right_rounded, color: context.pv.primary, size: 18),
                               contentPadding: EdgeInsets.zero,
                               title: Text(
                                 selectedLayer.clippingMask ? 'Clipping Mask: On' : 'Clipping Mask: Off',
@@ -386,7 +388,7 @@ class _ActionButtonsBar extends StatelessWidget {
                                 showDialog(
                                   context: context,
                                   builder: (context) {
-                                    double opacity = selectedLayer!.opacity;
+                                    double opacity = selectedLayer.opacity;
                                     return AlertDialog(
                                       title: Text(
                                         s.adjustLayerOpacity,
@@ -485,7 +487,7 @@ class _ActionButtonsBar extends StatelessWidget {
                               contentPadding: EdgeInsets.zero,
                               onTap: () {
                                 Navigator.of(context).pop();
-                                onLayerToTemplate(selectedLayer!);
+                                onLayerToTemplate(selectedLayer);
                               },
                             ),
                           ],
@@ -696,7 +698,12 @@ class _LayerTile extends StatelessWidget {
     final contentColor = isActive ? pv.accentText : pv.textPrimary;
     final mutedColor = isActive ? pv.accentText : pv.textMuted;
 
-    Widget toggle({required bool on, required IconData onIcon, required IconData offIcon, required String label, required VoidCallback onTap}) {
+    Widget toggle(
+        {required bool on,
+        required IconData onIcon,
+        required IconData offIcon,
+        required String label,
+        required VoidCallback onTap}) {
       return Tooltip(
         message: label,
         child: Semantics(
@@ -720,14 +727,20 @@ class _LayerTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Material(
-          color: isActive
-              ? pv.accentMuted
-              : isSelected
-                  ? pv.primary.withValues(alpha: 0.10)
-                  : Colors.transparent,
+          color: context.atelier
+              ? (isActive ? const Color(0xff16423c) : Atelier.wood)
+              : isActive
+                  ? pv.accentMuted
+                  : isSelected
+                      ? pv.primary.withValues(alpha: 0.10)
+                      : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-            side: isSelected && !isActive ? BorderSide(color: pv.primary.withValues(alpha: 0.6)) : BorderSide.none,
+            side: context.atelier
+                ? BorderSide(color: isActive || isSelected ? Atelier.teal : Atelier.rim)
+                : isSelected && !isActive
+                    ? BorderSide(color: pv.primary.withValues(alpha: 0.6))
+                    : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -768,7 +781,8 @@ class _LayerTile extends StatelessWidget {
                         layer.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: pv.body(size: 13, color: contentColor, weight: isActive ? FontWeight.w600 : FontWeight.w400),
+                        style: pv.body(
+                            size: 13, color: contentColor, weight: isActive ? FontWeight.w600 : FontWeight.w400),
                       ),
                       const SizedBox(height: 5),
                       // Opacity at a glance: a 3 px bar, full width at 100%.

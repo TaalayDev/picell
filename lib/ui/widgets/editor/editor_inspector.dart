@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -316,10 +317,12 @@ class _EditorInspectorPanelState extends State<EditorInspectorPanel> {
       duration: Duration(milliseconds: reduceMotion ? 0 : 180),
       curve: Curves.easeOut,
       width: _collapsed ? _collapsedWidth : width,
-      decoration: BoxDecoration(
-        color: pv.surface,
-        border: Border(left: BorderSide(color: pv.divider)),
-      ),
+      decoration: context.atelier
+          ? Atelier.plate(radius: 0, vertical: true)
+          : BoxDecoration(
+              color: pv.surface,
+              border: Border(left: BorderSide(color: pv.divider)),
+            ),
       clipBehavior: Clip.hardEdge,
       child: _collapsed
           ? Column(
@@ -376,7 +379,8 @@ class _EditorInspectorPanelState extends State<EditorInspectorPanel> {
                       key: const ValueKey('editor-inspector-palette'),
                       currentColor: widget.data.state.currentColor,
                       onColorSelected: (color) => widget.data.notifier.currentColor = color,
-                      getCurrentLayerPixels: () => widget.data.currentLayer?.pixels ?? widget.data.notifier.currentLayer.pixels,
+                      getCurrentLayerPixels: () =>
+                          widget.data.currentLayer?.pixels ?? widget.data.notifier.currentLayer.pixels,
                       onReplaceColor: (from, to, {tolerance = 0}) =>
                           widget.data.notifier.replaceColorInCurrentLayer(from, to, tolerance: tolerance),
                     ),
@@ -414,14 +418,16 @@ class EditorInspectorSheet extends StatelessWidget {
     final strings = Strings.of(context);
     return Container(
       key: const ValueKey('editor-inspector-sheet'),
-      decoration: BoxDecoration(
-        color: pv.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(PvRadius.sheet)),
-        border: Border(top: BorderSide(color: pv.divider)),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4))
-        ],
-      ),
+      decoration: context.atelier
+          ? Atelier.plate(radius: 8)
+          : BoxDecoration(
+              color: pv.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(PvRadius.sheet)),
+              border: Border(top: BorderSide(color: pv.divider)),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4))
+              ],
+            ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -439,11 +445,20 @@ class EditorInspectorSheet extends StatelessWidget {
                 height: 20,
                 width: double.infinity,
                 child: Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(color: pv.divider, borderRadius: BorderRadius.circular(2)),
-                  ),
+                  child: Stack(alignment: Alignment.center, children: [
+                    if (context.atelier && context.workshopMoves)
+                      TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: const Duration(milliseconds: 240),
+                          builder: (_, v, child) =>
+                              CustomPaint(size: const Size(60, 18), painter: SteamPainter(progress: v))),
+                    Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                          color: context.atelier ? Atelier.brass : pv.divider, borderRadius: BorderRadius.circular(2)),
+                    )
+                  ]),
                 ),
               ),
             ),
@@ -510,10 +525,12 @@ class _Segmented<T> extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 150),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: value == selected ? pv.accentMuted : null,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    decoration: context.atelier
+                        ? Atelier.plate(lit: value == selected)
+                        : BoxDecoration(
+                            color: value == selected ? pv.accentMuted : null,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

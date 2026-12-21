@@ -26,7 +26,7 @@
  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
 --- /dev/null
 +++ b/studio/FlutterCapture.tsx
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,101 @@
 +import { ART_TEMPLATES, SHOWCASE, showcaseProject } from './style';
 +import { useEffect, useRef, useState } from 'react';
 +import { importScreenshot, sourceFor } from './capture';
@@ -39,16 +39,20 @@
 +  const dialog = useRef<HTMLDialogElement>(null);
 +  const frame = useRef<HTMLIFrameElement>(null);
 +  const [open, setOpen] = useState(false);
++  const [steampunk, setSteampunk] = useState(false);
 +  const [designs, setDesigns] = useState<string[]>([]);
 +  const supportsDesign = ['drawing', 'effects', 'filters', 'export'].includes(scene);
 +  const [design, setDesign] = useState<string>(supportsDesign ? showcaseProject(preset) : '');
 +  const [status, setStatus] = useState<'loading' | 'ready' | 'capturing' | 'saving' | 'failed'>('loading');
 +  const [error, setError] = useState('');
 +  const [attempt, setAttempt] = useState(0);
-+  const { width, height } = preset.viewport;
++  // Full screen macOS shots need a 16:10 viewport to keep both toolbars visible.
++  const { width } = preset.viewport;
++  const height = steampunk && preset.id === 'macos' ? Math.round(width * preset.height / preset.width) : preset.viewport.height;
 +  const scale = Math.min(1, (innerWidth - 80) / width, (innerHeight - 230) / height);
 +  const locked = status === 'capturing' || status === 'saving';
 +  const query = new URLSearchParams({ scene, locale, preset: preset.id, studio: location.origin });
++  if (steampunk) query.set('theme', 'steampunk');
 +  if (design) query.set('design', design);
 +
 +  useEffect(() => {
@@ -95,10 +99,15 @@
 +      onCancel={event => { if (status === 'saving') event.preventDefault(); }}
 +      style={{ border: 0, borderRadius: 16, maxWidth: '94vw', color: '#252044' }}>
 +      <strong>{SCENES[scene].label} · {locale.toUpperCase()} · {preset.label}</strong>
++      <label><input type="checkbox" checked={steampunk} disabled={locked}
++        onChange={event => { setSteampunk(event.target.checked); reload(); }} /> Steampunk</label>
 +      {supportsDesign &&
 +        <select aria-label="Flutter design" value={design} disabled={locked}
 +          onChange={event => { setDesign(event.target.value); reload(); }}>
 +          <option value="">Default scene design</option>
++          <optgroup label="Clockwork Atelier">
++            {['steam_robot', 'alchemist_workshop', 'victorian_clock', 'mechanical_cat', 'clockwork_owl', 'brass_airship', 'gearbox'].map(id => <option key={id} value={id}>{id.replaceAll('_', ' ')}.pxv</option>)}
++          </optgroup>
 +          <optgroup label="Picell projects">
 +            {SHOWCASE.map(id => <option key={id} value={id}>{id.replaceAll('_', ' ')}.pxv</option>)}
 +          </optgroup>
@@ -121,7 +130,7 @@
 +}
 --- /dev/null
 +++ b/studio/tests/visual/flutter.spec.ts
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,135 @@
 +import { writeFile } from 'node:fs/promises';
 +import { expect, test } from '@playwright/test';
 +if (process.env.STUDIO_CHROMIUM) test.use({ launchOptions: { executablePath: process.env.STUDIO_CHROMIUM } });
@@ -159,6 +168,7 @@
 +    ['Drawing tools', 'drawing'],
 +    ['Bone rig', 'rig'],
 +    ['Animated effects', 'effects'],
++    ['Frame animation', 'animation'],
 +    ['Pixel filters', 'filters'],
 +    ['Export', 'export'],
 +  ]) {
@@ -169,8 +179,8 @@
 +      await page.getByLabel('Edit ' + label + ' screenshot').click();
 +      await page.getByText('Capture from Flutter').click();
 +      const dialog = page.getByRole('dialog');
-+      if (scene === 'rig') {
-+        await expect(dialog.locator('iframe')).toHaveAttribute('src', /scene=rig&/);
++      if (scene === 'rig' || scene === 'animation') {
++        await expect(dialog.locator('iframe')).toHaveAttribute('src', new RegExp('scene=' + scene + '&'));
 +      } else {
 +        await expect(page.getByLabel('Flutter design')).toHaveValue(project);
 +      }
@@ -198,7 +208,7 @@
 +    const gallery = page.locator('.studio-grid .studio-shot-image img');
 +    await expect(gallery).toHaveCount(7);
 +    const sources = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
-+    for (const scene of ['drawing', 'rig', 'effects', 'filters', 'export']) {
++    for (const scene of ['drawing', 'rig', 'effects', 'animation', 'filters', 'export']) {
 +      const file = '/picell-assets/showcase/' + folder + scene + '.png';
 +      expect(sources.some(url => url.endsWith(file))).toBe(true);
 +    }
@@ -223,6 +233,37 @@
 +    const download = page.waitForEvent('download');
 +    await page.getByRole('button', { name: 'Export selected PNG' }).click();
 +    await (await download).saveAs(info.outputPath(preset + '-rig-listing.png'));
++  });
++}
++for (const preset of ['iphone', 'play', 'macos', 'ipad']) {
++  test('exports the stickman walk for ' + preset, async ({ page }, info) => {
++    await page.goto('/');
++    await page.locator('#studio-format').selectOption(preset);
++    await page.getByLabel('Edit Frame animation screenshot').click();
++    const download = page.waitForEvent('download');
++    await page.getByRole('button', { name: 'Export selected PNG' }).click();
++    await (await download).saveAs(info.outputPath(preset + '-animation-listing.png'));
++  });
++}
++
++for (const preset of ['iphone','play','ipad','macos']) {
++  test('captures Steampunk for ' + preset, async ({ page }, info) => {
++    test.skip(!process.env.FLUTTER_CAPTURE, 'Requires the Flutter web preview');
++    await page.goto('/');
++    await page.locator('#studio-format').selectOption(preset);
++    await page.getByLabel('Edit Drawing tools screenshot').click();
++    await page.getByText('Capture from Flutter').click();
++    await page.getByLabel('Steampunk').check();
++    const design = ['iphone','play'].includes(preset) ? 'steam_robot' : 'alchemist_workshop';
++    await page.getByLabel('Flutter design').selectOption(design);
++    const dialog = page.getByRole('dialog');
++    await expect(dialog.locator('iframe')).toHaveAttribute('src', /theme=steampunk&design=/);
++    await expect(dialog.getByText('Use screenshot')).toBeEnabled({ timeout: 45000 });
++    await dialog.getByText('Use screenshot').click();
++    await expect(page.getByText(/Using your screenshot/)).toBeVisible({timeout:10000});
++    const download = page.waitForEvent('download');
++    await page.getByRole('button', { name: 'Export selected PNG' }).click();
++    await (await download).saveAs(info.outputPath(preset + '-steampunk.png'));
 +  });
 +}
 --- a/studio/style.ts
@@ -268,12 +309,12 @@
 -  const names = ['woodland_cabin', 'forest_owl', 'sunset_lighthouse', 'friendly_robot', 'koi_garden', 'trail_scout_walk_cycle_8_frames', 'knight', 'paladin_knight'];
 -  const art = await Promise.all(names.map(loadTemplate));
 +  const selected = await loadTemplate(scene === 'rig' ? 'FriendlyRobot'
-+    : scene === 'animation' ? 'trail_scout_walk_cycle_8_frames'
++    : scene === 'animation' ? 'stickman_walk'
 +    : scene === 'materials' ? 'friendly_robot' : showcaseProject(preset));
    const text = words[locale];
    const family = fontFor(locale);
    await ensureFonts(locale, `${text.join('')}FiltersMaterialsDitheringPalette reductionRetroWoodMetalTextureFireRainRig editorMotion presetsWalkRunJumpExportFormatPNGAnimated GIFSprite sheet0123456789×·▶⟳SAMPLE LAYOUT · IMPORT A REAL APP SCREENSHOT`);
-@@ -72,33 +73,21 @@
+@@ -72,47 +73,35 @@
      for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
        rect(x + col * aw / 8, y + row * ah / 8, aw / 8, ah / 8, (col + row) % 2 ? '#27354C' : '#304059');
      }
@@ -286,7 +327,7 @@
 -      for (let i = 0; i < 8; i++) {
 -        const cx = ox + (i % 4) * cell, cy = oy + Math.floor(i / 4) * cell;
 -        drawPixels(ctx, selected, cx + 4, cy + 4, cell - 8, cell - 8, i); ctx.strokeRect(cx, cy, cell, cell);
-+    drawPixels(ctx, selected, x + 24, y + 24, aw - 48, ah - 48, scene === 'animation' ? 1 : undefined);
++    drawPixels(ctx, selected, x + 24, y + 24, aw - 48, ah - 48, scene === 'animation' ? 0 : undefined);
 +    if (scene === 'rig') {
 +      // Match drawPixels' whole-pixel scaling and centering for the saved rest pose.
 +      const scale = Math.max(1, Math.floor(Math.min((aw - 48) / selected.width, (ah - 48) / selected.height)));
@@ -319,13 +360,15 @@
 -      // IK target ring on the raised hand.
 -      ctx.strokeStyle = '#7CF0FF'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(...joints.handR, 12, 0, Math.PI * 2); ctx.stroke();
      }
-     rect(x + 12, y + 12, 80, 21, '#0D0F21CC', 5); label(`${selected.width} × ${selected.height}`, x + 20, y + 27, 10, '#CED6E6');
+-    rect(x + 12, y + 12, 80, 21, '#0D0F21CC', 5); label(`${selected.width} × ${selected.height}`, x + 20, y + 27, 10, '#CED6E6');
++    rect(x + 12, y + 12, 80, 21, '#0D0F21CC', 5); label(`${scene === 'animation' ? selected.height : selected.width} × ${selected.height}`, x + 20, y + 27, 10, '#CED6E6');
      const py = desktop ? y : y + ah + 24, px = desktop ? w - side + 4 : 22, pw = desktop ? side - 26 : aw;
-@@ -106,13 +95,13 @@
+     if (scene === 'animation') {
        label(text[1] + ' · 8 FPS', px, py + 18, 13); const fw = (pw - 21) / 4;
        for (let i = 0; i < 4; i++) {
-         rect(px + i * (fw + 7), py + 32, fw, fw + 25, i === 1 ? '#F35939' : '#24314E', 7);
+-        rect(px + i * (fw + 7), py + 32, fw, fw + 25, i === 1 ? '#F35939' : '#24314E', 7);
 -        drawPixels(ctx, art[5], px + i * (fw + 7), py + 33, fw, fw, i); label(`${i + 1}`, px + i * (fw + 7) + 9, py + fw + 48, 11);
++        rect(px + i * (fw + 7), py + 32, fw, fw + 25, i === 0 ? '#F35939' : '#24314E', 7);
 +        drawPixels(ctx, selected, px + i * (fw + 7), py + 33, fw, fw, i); label(`${i + 1}`, px + i * (fw + 7) + 9, py + fw + 48, 11);
        }
        label('▶     00:00.50    ⟳', px, py + fw + 89, 14, '#A9B8D2');
@@ -344,7 +387,7 @@
    const key = keyFor(scene, locale, preset), screenshot = importedFor(scene, locale, preset)?.screenshot;
    if (screenshot) return Promise.resolve(screenshot);
 +  // Curated Flutter captures are examples. Keep user imports and other locales independent.
-+  if (locale === 'en' && preset.id !== 'universal' && ['drawing', 'rig', 'effects', 'filters', 'export'].includes(scene)) {
++  if (locale === 'en' && preset.id !== 'universal' && ['drawing', 'rig', 'effects', 'animation', 'filters', 'export'].includes(scene)) {
 +    const folder = preset.id === 'iphone' ? '' : preset.id + '/';
 +    return '/picell-assets/showcase/' + folder + scene + '.png';
 +  }
@@ -353,14 +396,7 @@
  }
 --- a/studio/scripts/sync-assets.mjs
 +++ b/studio/scripts/sync-assets.mjs
-@@ -1,5 +1,6 @@
- import { readFile, mkdir, copyFile, writeFile } from 'node:fs/promises';
- import { fileURLToPath } from 'node:url';
-+import { inflateSync } from 'node:zlib';
- import path from 'node:path';
- const studio = fileURLToPath(new URL('..', import.meta.url));
- const source = path.resolve(studio, '../assets/data/templates');
-@@ -13,3 +14,48 @@
+@@ -14,3 +14,52 @@
  await writeFile(path.join(target, 'index.json'), JSON.stringify(index));
  await copyFile(path.resolve(studio, '../assets/images/logo.png'), path.join(studio, 'public/picell-assets/logo.png'));
  console.log(`Synced ${index.length} Picell templates and the app logo.`);
@@ -372,7 +408,7 @@
 +  const data = inflateSync(bytes.subarray(4));
 +  const start = 4 + data.readUInt32LE(0);
 +  const project = JSON.parse(data.toString('utf8', 4, start));
-+  for (const layer of project.frames[0].layers) {
++  for (const layer of project.frames.flatMap(frame => frame.layers)) {
 +    const { offset, byteLength } = layer.pixelsBlob;
 +    if (byteLength !== project.width * project.height * 4) throw Error('Unexpected project pixel count');
 +    layer.pixels = Array.from({length: byteLength / 4}, (_, i) => data.readUInt32LE(start + offset + i * 4));
@@ -380,31 +416,35 @@
 +  return project;
 +}
 +
-+for (const id of ['pencil_scout', 'ember_koi', 'neon_noodles', 'last_train_at_dusk', 'wandering_lighthouse', 'FriendlyRobot']) {
++for (const id of ['pencil_scout', 'ember_koi', 'neon_noodles', 'last_train_at_dusk', 'wandering_lighthouse', 'FriendlyRobot', 'stickman_walk']) {
 +  const { name, width, height, frames, rigData } = readProject(await readFile(path.join(source, '..', id + '.pxv')));
 +  const rig = id === 'FriendlyRobot' ? JSON.parse(rigData).rigs[0] : undefined;
 +  const frame = rig ? frames.filter(f => f.stateId === rig.stateId)[rig.restFrameIndex] : frames[0];
-+  const pixels = Array(width * height).fill(0);
-+  for (const layer of frame.layers) {
-+    if (!layer.isVisible) continue;
-+    if (layer.opacity !== 1 || layer.pixels.length !== pixels.length) throw Error('Invalid showcase layer in ' + id);
-+    layer.pixels.forEach((color, i) => {
-+      if (!color) return;
-+      if (color >>> 24 !== 255) throw Error('Expected opaque showcase colors in ' + id);
-+      pixels[i] = color;
-+    });
++  const strip = id === 'stickman_walk' ? frames : [frame];
++  const pixels = Array(width * height * strip.length).fill(0);
++  for (const [index, pose] of strip.entries()) {
++    for (const layer of pose.layers) {
++      if (!layer.isVisible) continue;
++      if (layer.opacity !== 1 || layer.pixels.length !== width * height) throw Error('Invalid showcase layer in ' + id);
++      layer.pixels.forEach((color, i) => {
++        if (!color) return;
++        if (color >>> 24 !== 255) throw Error('Expected opaque showcase colors in ' + id);
++        const row = Math.floor(i / width);
++        pixels[(row * strip.length + index) * width + i % width] = color;
++      });
++    }
 +  }
 +  const bones = rig?.bones.map(({ head, restAngle, length }) => {
 +    const radians = restAngle * Math.PI / 180;
 +    return [head.dx, head.dy, head.dx + length * Math.cos(radians), head.dy + length * Math.sin(radians)];
 +  });
-+  await writeFile(path.join(target, id + '.json'), JSON.stringify({ name, width, height, pixels, bones }));
++  await writeFile(path.join(target, id + '.json'), JSON.stringify({ name, width: width * strip.length, height, pixels, bones }));
 +}
 +
 +const showcase = path.join(studio, 'public/picell-assets/showcase');
 +for (const folder of ['', 'play', 'ipad', 'macos']) {
 +  await mkdir(path.join(showcase, folder), { recursive: true });
-+  for (const scene of ['drawing', 'rig', 'effects', 'filters', 'export']) {
++  for (const scene of ['drawing', 'rig', 'effects', 'animation', 'filters', 'export']) {
 +    const file = scene + '.png';
 +    await copyFile(path.resolve(studio, '../docs/picell-showcase', folder, file), path.join(showcase, folder, file));
 +  }

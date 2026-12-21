@@ -1,3 +1,4 @@
+import 'atelier.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'app_theme_geometry.dart';
 import 'flagship/steampunk_flagship.dart';
 import 'theme.dart';
 
@@ -15,53 +15,53 @@ import 'theme.dart';
 
 AppTheme buildSteampunkTheme() {
   final baseTextTheme = GoogleFonts.cinzelDecorativeTextTheme();
-  final bodyTextTheme = GoogleFonts.spectralTextTheme();
+  final bodyTextTheme = appBaseTextTheme();
 
   return AppTheme(
     type: ThemeType.steampunk,
     isDark: true,
 
     // Primary colors - aged brass and gold
-    primaryColor: const Color(0xFFD4AF37), // Old gold
+    primaryColor: const Color(0xFFD6A84B), // Old gold
     primaryVariant: const Color(0xFFAA8C2C), // Antique brass
     onPrimary: const Color(0xFF1A1410),
 
-    // Secondary colors - copper highlights
-    accentColor: const Color(0xFFB87333), // Copper
-    onAccent: Colors.white,
+    // Verdigris indicators
+    accentColor: Atelier.teal,
+    onAccent: Atelier.iron,
 
     // Background colors - dark mahogany and iron
-    background: const Color(0xFF0D0B09), // Deep dark brown-black
-    surface: const Color(0xFF1A1612), // Dark wood tone
-    surfaceVariant: const Color(0xFF252019), // Lighter wood
+    background: const Color(0xFF100E0D), // Deep dark brown-black
+    surface: const Color(0xFF291A14), // Dark wood tone
+    surfaceVariant: const Color(0xFF372720), // Lighter wood
 
     // Text colors - parchment and brass
     textPrimary: const Color(0xFFF5E6C8), // Parchment
     textSecondary: const Color(0xFFCDB891), // Aged paper
-    textDisabled: const Color(0xFF6B5D4D), // Faded ink
+    textDisabled: const Color(0xFF998372), // Faded ink
 
     // UI colors
-    divider: const Color(0xFF3D352B),
-    toolbarColor: const Color(0xFF1A1612),
-    error: const Color(0xFFB22222), // Firebrick
-    success: const Color(0xFF8B9A46), // Olive brass
-    warning: const Color(0xFFCD853F), // Peru (warm warning)
+    divider: const Color(0xFF61452F),
+    toolbarColor: const Color(0xFF291A14),
+    error: const Color(0xFFFF8571), // Firebrick
+    success: const Color(0xFF65D6AA), // Olive brass
+    warning: const Color(0xFFFFB547), // Peru (warm warning)
 
     // Grid colors
     gridLine: const Color(0xFF2A241D),
-    gridBackground: const Color(0xFF1A1612),
+    gridBackground: const Color(0xFF291A14),
 
     // Canvas colors
-    canvasBackground: const Color(0xFF0D0B09),
-    selectionOutline: const Color(0xFFD4AF37),
-    selectionFill: const Color(0x30D4AF37),
+    canvasBackground: const Color(0xFF121212),
+    selectionOutline: Atelier.teal,
+    selectionFill: const Color(0x30D6A84B),
 
     // Icon colors
-    activeIcon: const Color(0xFFD4AF37),
+    activeIcon: Atelier.teal,
     inactiveIcon: const Color(0xFFCDB891),
 
     // Typography
-    textTheme: baseTextTheme.copyWith(
+    textTheme: bodyTextTheme.copyWith(
       displayLarge: baseTextTheme.displayLarge!.copyWith(
         color: const Color(0xFFF5E6C8),
         fontWeight: FontWeight.w700,
@@ -76,7 +76,7 @@ AppTheme buildSteampunkTheme() {
         fontWeight: FontWeight.w600,
         letterSpacing: 1.5,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
+      titleMedium: bodyTextTheme.titleMedium!.copyWith(
         color: const Color(0xFFF5E6C8),
         fontWeight: FontWeight.w500,
       ),
@@ -87,7 +87,7 @@ AppTheme buildSteampunkTheme() {
         color: const Color(0xFFCDB891),
       ),
       labelLarge: bodyTextTheme.labelLarge!.copyWith(
-        color: const Color(0xFFD4AF37),
+        color: const Color(0xFFD6A84B),
         fontWeight: FontWeight.w600,
         letterSpacing: 1,
       ),
@@ -116,145 +116,85 @@ class SteampunkBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Controller acts purely as a ticker to drive the frame loop
-    final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
-    );
-
+    final mode = useValueListenable(Atelier.motion);
+    final full = mode == WorkshopMotion.full;
+    final running = enableAnimation && context.workshopMoves && TickerMode.valuesOf(context).enabled;
+    final controller = useAnimationController(duration: Duration(seconds: full ? 120 : 240));
     useEffect(() {
-      if (enableAnimation) {
+      if (running) {
         controller.repeat();
       } else {
         controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    // 2. Persist state for smooth infinite time accumulation
-    final steamState = useMemoized(() => _SteampunkState());
-
-    return RepaintBoundary(
-      child: CustomPaint(
-        painter: _SteampunkPainter(
-          repaint: controller,
-          state: steamState,
-          primaryColor: theme.primaryColor,
-          accentColor: theme.accentColor,
-          backgroundColor: theme.background,
-          surfaceColor: theme.surface,
-          intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
-        ),
-        size: Size.infinite,
-      ),
-    );
+    }, [running, full]);
+    final amount = intensity.clamp(0.0, 1.0);
+    return ClipRect(
+        child: Stack(fit: StackFit.expand, children: [
+      for (final fixed in [true, false])
+        RepaintBoundary(
+            child: CustomPaint(
+                isComplex: fixed,
+                willChange: !fixed && running,
+                painter: _SteampunkPainter(controller, amount, fixed, full))),
+      if (amount > 0)
+        AnimatedBuilder(
+            animation: controller,
+            child: Opacity(opacity: amount * .55, child: Atelier.sprite('brass_airship', 100)),
+            builder: (_, child) => Align(
+                alignment: Alignment(.52 + .23 * math.sin(controller.value * math.pi * 2),
+                    -.76 + .025 * math.sin(controller.value * math.pi * 12)),
+                child: child)),
+    ]));
   }
 }
 
-// State class to hold accumulated time
-class _SteampunkState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-}
-
 class _SteampunkPainter extends CustomPainter {
-  final _SteampunkState state;
-  final Color primaryColor;
-  final Color accentColor;
-  final Color backgroundColor;
-  final Color surfaceColor;
+  final Animation<double> clock;
   final double intensity;
-  final bool animationEnabled;
-
+  final bool fixed, full;
+  _SteampunkPainter(this.clock, this.intensity, this.fixed, this.full) : super(repaint: fixed ? null : clock);
+  double get _slowTime => fixed ? 0 : clock.value * 2;
+  double get _mediumTime => fixed ? 0 : clock.value * 6;
+  double get _fastTime => fixed ? 0 : clock.value * 15;
   // Color constants
-  static const Color _brass = Color(0xFFD4AF37);
-  static const Color _copper = Color(0xFFB87333);
-  static const Color _bronze = Color(0xFFCD7F32);
+  static const Color _brass = Color(0xFFD6A84B);
+  static const Color _copper = Color(0xFFB86B38);
   static const Color _iron = Color(0xFF3D3D3D);
   static const Color _steam = Color(0xFFE8E4D9);
-  static const Color _rust = Color(0xFF8B4513);
-  static const Color _verdigris = Color(0xFF40826D);
   static const Color _fireGlow = Color(0xFFFF6B35);
   static const Color _parchment = Color(0xFFF5E6C8);
 
-  final math.Random _rng = math.Random(42);
-
-  _SteampunkPainter({
-    required Listenable repaint,
-    required this.state,
-    required this.primaryColor,
-    required this.accentColor,
-    required this.backgroundColor,
-    required this.surfaceColor,
-    required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
-
-  // Helper getters to map accumulated time to the original speeds
-  // Slow: 60s cycle -> rate 1/60
-  double get _slowTime => state.time / 60.0;
-  // Medium: 20s cycle -> rate 1/20
-  double get _mediumTime => state.time / 20.0;
-  // Fast: 8s cycle -> rate 1/8
-  double get _fastTime => state.time / 8.0;
-
   @override
   void paint(Canvas canvas, Size size) {
-    // Time Accumulation Logic
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
-
-    // Reset RNG for consistent layout (but not particle motion, which is time-based)
-    // _rng logic in paint methods will be deterministic based on loops if we are careful,
-    // but the original code reset it at start of paint.
-    // However, original code used _rng for debris positions which were animated by time.
-    // We will stick to the pattern but ensure time drives motion.
-    // Note: The previous implementation reset _rng at the start of paint.
-    // We will re-seed inside specific methods if needed, or rely on deterministic math.
-
-    // === LAYER 1: Deep industrial background ===
-    _paintBackground(canvas, size);
-
-    // === LAYER 2: Distant factory silhouettes ===
-    _paintFactorySilhouettes(canvas, size);
-
-    // === LAYER 3: Massive background gears ===
+    if (size.isEmpty) return;
+    if (fixed) {
+      _paintBackground(canvas, size);
+      if (intensity == 0) return;
+      _paintFactorySilhouettes(canvas, size);
+      _paintPipeNetwork(canvas, size);
+      _paintBoilers(canvas, size);
+      _paintChainDrives(canvas, size);
+      _paintAtmosphere(canvas, size);
+      _paintVignette(canvas, size);
+      return;
+    }
+    if (intensity == 0) return;
     _paintBackgroundGears(canvas, size);
-
-    // === LAYER 4: Pipe network ===
-    _paintPipeNetwork(canvas, size);
-
-    // === LAYER 5: Mid-layer clockwork ===
     _paintClockwork(canvas, size);
-
-    // === LAYER 6: Interlocking gear systems ===
     _paintGearSystems(canvas, size);
-
-    // === LAYER 7: Pressure vessels and boilers ===
-    _paintBoilers(canvas, size);
-
-    // === LAYER 8: Gauges and dials ===
     _paintGauges(canvas, size);
-
-    // === LAYER 9: Chain drives ===
-    _paintChainDrives(canvas, size);
-
-    // === LAYER 10: Steam and smoke ===
-    _paintSteamEffects(canvas, size);
-
-    // === LAYER 11: Sparks and embers ===
-    _paintSparks(canvas, size);
-
-    // === LAYER 12: Floating debris ===
-    _paintFloatingDebris(canvas, size);
-
-    // === LAYER 13: Light rays and atmosphere ===
-    _paintAtmosphere(canvas, size);
-
-    // === LAYER 14: Vignette ===
-    _paintVignette(canvas, size);
+    if (full) {
+      _paintSteamEffects(canvas, size);
+      _paintSparks(canvas, size);
+      _paintFloatingDebris(canvas, size);
+    }
+    // Keep the reading area clear of moving details.
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = ui.Gradient.radial(
+              size.center(Offset.zero), size.longestSide * .54, const [Color(0xad100e0d), Color(0x00100e0d)]));
   }
 
   void _paintBackground(Canvas canvas, Size size) {
@@ -277,6 +217,30 @@ class _SteampunkPainter extends CustomPainter {
       Paint()..shader = bgGradient,
     );
 
+    for (final (position, tint) in [
+      (const Alignment(.65, -.8), const Color(0xff40747c)),
+      (const Alignment(-.8, .9), const Color(0xffb45020))
+    ]) {
+      canvas.drawRect(
+          Offset.zero & size,
+          Paint()
+            ..shader = ui.Gradient.radial(position.alongSize(size), size.longestSide * .66,
+                [tint.withValues(alpha: .55 * intensity), tint.withValues(alpha: 0)]));
+    }
+    // Quarter-sawn wood grain and faint blueprint rulings are cached with the skyline.
+    final grain = Paint()
+      ..color = Atelier.brass.withValues(alpha: .045 * intensity)
+      ..strokeWidth = .8;
+    for (double y = 4; y < size.height; y += 8) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..relativeCubicTo(size.width * .3, math.sin(y) * 12, size.width * .6, -6, size.width, 0),
+          grain..style = PaintingStyle.stroke);
+    }
+    for (double x = 0; x < size.width; x += 32) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grain);
+    }
     // Subtle grain texture
     final grainRng = math.Random(123); // Deterministic seed
     final grainPaint = Paint()..color = _parchment.withValues(alpha: 0.008 * intensity);
@@ -325,10 +289,22 @@ class _SteampunkPainter extends CustomPainter {
       ..close();
 
     canvas.drawPath(factory2, paint);
+    for (final side in [0, 1]) {
+      for (int i = 0; i < 5; i++) {
+        final x = (side == 0 ? i : 5 - i) * .045 * size.width + side * .73 * size.width;
+        final y = size.height * (.58 + .025 * (i * 7 % 5));
+        canvas.drawRect(Rect.fromLTWH(x, y, size.width * .044, size.height - y), paint);
+        for (int row = 0; row < 6; row++) {
+          if ((i + row) % 3 == 0) continue;
+          canvas.drawRect(Rect.fromLTWH(x + 3, y + 8 + row * 12, 4, 6),
+              Paint()..color = Atelier.amber.withValues(alpha: .32 * intensity));
+        }
+      }
+    }
   }
 
   void _paintBackgroundGears(Canvas canvas, Size size) {
-    final gears = [
+    const gears = [
       _GearDef(0.0, 0.3, 180, 36, 1.0),
       _GearDef(1.0, 0.2, 150, 30, -0.7),
       _GearDef(0.5, 0.0, 200, 40, 0.5),
@@ -621,40 +597,15 @@ class _SteampunkPainter extends CustomPainter {
   }
 
   void _paintGearSystems(Canvas canvas, Size size) {
-    // Gear cluster configurations
-    final clusters = [
-      // Top-left cluster
-      [
-        _GearDef(0.15, 0.2, 40, 12, 1.0),
-        _GearDef(0.22, 0.13, 28, 8, -1.43),
-        _GearDef(0.08, 0.26, 22, 7, 1.82),
-      ],
-      // Right cluster
-      [
-        _GearDef(0.85, 0.45, 45, 14, -0.8),
-        _GearDef(0.92, 0.38, 30, 9, 1.2),
-        _GearDef(0.78, 0.52, 25, 8, -1.44),
-      ],
-      // Bottom cluster
-      [
-        _GearDef(0.35, 0.85, 35, 10, 1.0),
-        _GearDef(0.28, 0.78, 25, 7, -1.4),
-        _GearDef(0.42, 0.92, 28, 8, -1.25),
-      ],
-    ];
-
-    for (final cluster in clusters) {
-      for (int i = 0; i < cluster.length; i++) {
-        final gear = cluster[i];
-        final center = Offset(size.width * gear.x, size.height * gear.y);
-        final radius = gear.radius * intensity;
-        final rotation = _mediumTime * 2 * math.pi * gear.speed;
-
-        final breathe = math.sin(_mediumTime * 4 * math.pi + i * 1.5) * 0.03 + 0.1;
-        final color = Color.lerp(_brass, _copper, i / cluster.length)!.withValues(alpha: breathe * intensity);
-
-        _drawDetailedGear(canvas, center, radius, gear.teeth, rotation, color);
-      }
+    // The two pitch radii share a tooth pitch. Opposite angular speeds
+    // preserve equal tangential speed at the contact point.
+    final r = math.min(48.0, size.shortestSide * .085);
+    for (final side in [-1, 1]) {
+      final center = Offset(side < 0 ? r : size.width - r, size.height * (side < 0 ? .21 : .74));
+      final angle = _mediumTime * 2 * math.pi * side;
+      _drawDetailedGear(canvas, center, r, 12, angle, _brass.withValues(alpha: .29 * intensity));
+      _drawDetailedGear(canvas, center - Offset(side * r * 1.825, 0), r * 8 / 12, 8, -angle * 12 / 8 + math.pi / 8,
+          _copper.withValues(alpha: .38 * intensity));
     }
   }
 
@@ -927,7 +878,7 @@ class _SteampunkPainter extends CustomPainter {
     for (int v = 0; v < vents.length; v++) {
       final vent = vents[v];
 
-      for (int p = 0; p < 6; p++) {
+      for (int p = 0; p < (size.shortestSide < 600 ? 2 : 4); p++) {
         // Continuous linear progress using _fastTime
         final progress = (_fastTime + p * 0.15 + v * 0.1) % 1.0;
         final rise = progress * size.height * 0.25;
@@ -1159,13 +1110,12 @@ class _SteampunkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SteampunkPainter oldDelegate) {
-    return animationEnabled;
+    return oldDelegate.fixed != fixed ||
+        oldDelegate.full != full ||
+        oldDelegate.intensity != intensity ||
+        oldDelegate.clock != clock;
   }
 }
-
-// ============================================================================
-// HELPER CLASS
-// ============================================================================
 
 class _GearDef {
   final double x;

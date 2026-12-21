@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -35,7 +36,12 @@ class HomeFirstRun extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: PvSpace.lg),
-            const ExcludeSemantics(child: _Sprites()),
+            if (context.atelier)
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [Atelier.sprite('mechanical_cat', 72), Atelier.sprite('clockwork_owl', 96)])
+            else
+              const ExcludeSemantics(child: _Sprites()),
             const SizedBox(height: PvSpace.xl),
             Text(
               strings.homeFirstTitle,

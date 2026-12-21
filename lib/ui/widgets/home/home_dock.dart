@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -135,7 +136,9 @@ class _DockItem extends StatelessWidget {
                       color: selected ? pv.accentMuted : null,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(icon, size: 20, color: selected ? pv.accentText : pv.textSecondary),
+                    child: context.atelier
+                        ? Atelier.icon(icon, selected ? Atelier.teal : Atelier.paper)
+                        : Icon(icon, size: 20, color: selected ? pv.accentText : pv.textSecondary),
                   ),
                   if (dot)
                     Positioned(

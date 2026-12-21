@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -50,10 +51,12 @@ class ColorQuickStrip extends ConsumerWidget {
       key: const ValueKey('editor-color-strip'),
       height: editorClass.metrics.colorStrip,
       padding: EdgeInsets.only(left: padding.left + PvSpace.sm, right: padding.right),
-      decoration: BoxDecoration(
-        color: pv.surface,
-        border: Border(top: BorderSide(color: pv.divider)),
-      ),
+      decoration: context.atelier
+          ? Atelier.plate(radius: 0, vertical: false)
+          : BoxDecoration(
+              color: pv.surface,
+              border: Border(top: BorderSide(color: pv.divider)),
+            ),
       child: Row(
         children: [
           _ActiveColor(
@@ -174,7 +177,7 @@ class _Swatch extends StatelessWidget {
               height: 28,
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(context.atelier ? 14 : 7),
                 border: Border.all(
                   color: selected ? pv.textPrimary : pv.divider,
                   width: selected ? 2 : 1,

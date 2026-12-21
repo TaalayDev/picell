@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -123,10 +124,16 @@ class _EditorIconButtonState extends State<EditorIconButton> {
                     duration: Duration(milliseconds: reduceMotion ? 0 : 120),
                     width: widget.tileSize,
                     height: widget.tileSize,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: BorderRadius.circular(widget.radius),
-                    ),
+                    decoration: context.atelier &&
+                            (widget.selected ||
+                                _pressed ||
+                                widget.icon == Icons.undo_rounded ||
+                                widget.icon == Icons.redo_rounded)
+                        ? Atelier.plate(lit: widget.selected)
+                        : BoxDecoration(
+                            color: fill,
+                            borderRadius: BorderRadius.circular(widget.radius),
+                          ),
                     foregroundDecoration: _focused
                         ? BoxDecoration(
                             borderRadius: BorderRadius.circular(widget.radius + 2),
@@ -140,7 +147,11 @@ class _EditorIconButtonState extends State<EditorIconButton> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Center(child: Icon(widget.icon, size: widget.iconSize, color: foreground)),
+                        Center(
+                            child: context.atelier
+                                ? Atelier.icon(widget.icon, widget.selected ? Atelier.teal : foreground,
+                                    size: widget.iconSize)
+                                : Icon(widget.icon, size: widget.iconSize, color: foreground)),
                         if (widget.hasFlyout)
                           Positioned(
                             right: 4,
@@ -211,18 +222,20 @@ class EditorFloatingPill extends StatelessWidget {
     return Container(
       height: height,
       padding: padding,
-      decoration: BoxDecoration(
-        color: pv.surfaceHigh,
-        borderRadius: BorderRadius.circular(height / 2),
-        border: Border.all(color: pv.divider),
-        boxShadow: [
-          BoxShadow(
-            color: (pv.shadowColor ?? Colors.black).withValues(alpha: pv.isDark ? 0.4 : 0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: context.atelier
+          ? Atelier.plate(radius: 12)
+          : BoxDecoration(
+              color: pv.surfaceHigh,
+              borderRadius: BorderRadius.circular(height / 2),
+              border: Border.all(color: pv.divider),
+              boxShadow: [
+                BoxShadow(
+                  color: (pv.shadowColor ?? Colors.black).withValues(alpha: pv.isDark ? 0.4 : 0.12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
       child: child,
     );
   }

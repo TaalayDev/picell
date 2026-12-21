@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -166,7 +167,9 @@ class ToolBar extends ConsumerWidget {
                             value: brushSize.value,
                             min: 1,
                             max: 10,
-                            icon: const Icon(Icons.brush, size: 18),
+                            icon: context.atelier
+                                ? CustomPaint(size: const Size.square(20), painter: PressureDial((brushSize.value - 1) / 9))
+                                : const Icon(Icons.brush, size: 18),
                             child: Text('${brushSize.value}px'),
                             onChanged: (value) {
                               brushSize.value = value;

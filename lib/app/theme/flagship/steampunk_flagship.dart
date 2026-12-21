@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../ui/widgets/project/flagship/steampunk_project_card.dart';
@@ -7,7 +8,7 @@ import 'flagship_config.dart';
 FlagshipConfig buildSteampunkFlagshipConfig() {
   return FlagshipConfig(
     isFlagship: true,
-    transitionDuration: const Duration(milliseconds: 400),
+    transitionDuration: const Duration(milliseconds: 320),
     transitionBuilder: SteampunkIrisTransition.builder,
     cardBuilder: (ctx, data) => SteampunkProjectCard(
       project: data.project,
@@ -23,9 +24,9 @@ FlagshipConfig buildSteampunkFlagshipConfig() {
     ),
     enableIconGlow: true,
     iconGlowColor: const Color(0xFFB87333),
-    iconGlowRadius: 8,
-    badgeLabel: '⚙ BRASS',
-    badgeColor: const Color(0xFFB87333),
+    iconGlowRadius: 4,
+    badgeLabel: 'ATELIER',
+    badgeColor: Atelier.brass,
     badgeTextColor: const Color(0xFF1C0F0A),
   );
 }

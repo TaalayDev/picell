@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -217,7 +219,20 @@ class _StripSlider extends StatelessWidget {
       valueListenable: value,
       builder: (context, current, _) => Row(
         children: [
-          Text(label, style: pv.body(size: 12, color: pv.textMuted)),
+          if (context.atelier && unit == 'px')
+            Semantics(
+                label: label,
+                child: GestureDetector(
+                    onPanUpdate: (d) {
+                      final relative = d.localPosition - const Offset(16, 16);
+                      if (relative.distance < 4) return;
+                      final turn = (relative.direction - math.pi * .75) % (2 * math.pi);
+                      if (turn <= 1.5 * math.pi) value.value = min + ((max - min) * turn / (math.pi * 1.5)).round();
+                    },
+                    child:
+                        CustomPaint(size: const Size.square(32), painter: PressureDial((current - min) / (max - min)))))
+          else
+            Text(label, style: pv.body(size: 12, color: pv.textMuted)),
           Expanded(
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(

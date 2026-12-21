@@ -10,6 +10,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:web/web.dart' as web;
 
+import '../app/theme/theme.dart';
 import '../app/theme/mix/pv_mix_tokens.dart';
 import '../core/services/analytics_service.dart';
 import '../data/storage/local_storage.dart';
@@ -46,7 +47,20 @@ Future<void> main() async {
     }
     Project? project;
     if (design != null) {
-      if (const {'pencil_scout', 'ember_koi', 'neon_noodles', 'last_train_at_dusk', 'wandering_lighthouse'}.contains(design)) {
+      if (const {
+        'pencil_scout',
+        'ember_koi',
+        'neon_noodles',
+        'last_train_at_dusk',
+        'wandering_lighthouse',
+        'steam_robot',
+        'alchemist_workshop',
+        'victorian_clock',
+        'mechanical_cat',
+        'clockwork_owl',
+        'brass_airship',
+        'gearbox'
+      }.contains(design)) {
         final data = await rootBundle.load('assets/data/$design.pxv');
         project = Project.fromBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
       } else {
@@ -62,7 +76,11 @@ Future<void> main() async {
     );
     final key = GlobalKey();
     runApp(ProviderScope(
-      overrides: [analyticsProvider.overrideWithValue(AnalyticsService(LocalStorage()))],
+      overrides: [
+        if (query['theme'] == 'steampunk')
+          themeProvider.overrideWith((_) => ThemeProvider.preview(AppTheme.fromType(ThemeType.steampunk))),
+        analyticsProvider.overrideWithValue(AnalyticsService(LocalStorage()))
+      ],
       child: Consumer(builder: (context, ref, _) {
         final theme = ref.watch(themeProvider).theme;
         return MaterialApp(
@@ -81,7 +99,9 @@ Future<void> main() async {
     web.window.addEventListener(
         'message',
         ((web.MessageEvent event) async {
-          if (event.origin != origin || !identical(event.source, parent) || event.data != 'picell.capture'.toJS || busy) return;
+          if (event.origin != origin || !identical(event.source, parent) || event.data != 'picell.capture'.toJS || busy) {
+            return;
+          }
           busy = true;
           try {
             await WidgetsBinding.instance.endOfFrame;

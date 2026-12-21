@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/theme.dart';
@@ -59,7 +60,9 @@ class EditorToolDock extends StatelessWidget {
     return Material(
       color: pv.surface,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: pv.divider))),
+        decoration: context.atelier
+            ? Atelier.plate(radius: 0, vertical: false)
+            : BoxDecoration(border: Border(top: BorderSide(color: pv.divider))),
         child: SafeArea(
           top: false,
           child: SizedBox(

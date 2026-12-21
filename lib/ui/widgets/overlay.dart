@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 
 OverlayEntry showLoader(BuildContext context, {String? loadingText}) {
@@ -23,7 +24,7 @@ OverlayEntry showLoader(BuildContext context, {String? loadingText}) {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const CircularProgressIndicator(),
+              if (context.atelier) const WorkshopLoader() else const CircularProgressIndicator(),
               const SizedBox(height: 25),
               Text(
                 loadingText ?? 'Загрузка...',

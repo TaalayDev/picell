@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -127,6 +128,7 @@ class HomeStudio extends HookConsumerWidget {
           box(
             Column(
               children: [
+                if (context.atelier) Atelier.sprite("mechanical_cat", 80),
                 Text(strings.noProjectsFound, style: pv.body(size: 14, color: pv.textSecondary)),
                 TextButton(
                   key: const ValueKey('home-clear-filters'),

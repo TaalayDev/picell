@@ -1,3 +1,4 @@
+import 'package:picell/app/theme/atelier.dart';
 import 'package:flutter/material.dart';
 import 'package:picell/data.dart';
 
@@ -359,8 +360,12 @@ class AppTheme {
       ),
       radioTheme: RadioThemeData(fillColor: selectedOr(primaryColor, idleControl)),
       switchTheme: SwitchThemeData(
-        trackColor: selectedOr(primaryColor, isDark ? Colors.grey.shade800 : Colors.grey.shade300),
-        thumbColor: selectedOr(onPrimary, isDark ? Colors.grey.shade200 : Colors.white),
+        trackColor: type == ThemeType.steampunk
+            ? selectedOr(Atelier.teal, Atelier.wood)
+            : selectedOr(primaryColor, isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+        thumbColor: type == ThemeType.steampunk
+            ? selectedOr(Atelier.iron, Atelier.brass)
+            : selectedOr(onPrimary, isDark ? Colors.grey.shade200 : Colors.white),
       ),
       extensions: <ThemeExtension<dynamic>>[
         if (flagship != null) flagship!,
@@ -390,12 +395,16 @@ class ThemeProvider extends ChangeNotifier {
 
   AppTheme get theme => _currentTheme;
 
+  ThemeProvider.preview(this._currentTheme);
+
   ThemeProvider() {
     _loadTheme();
   }
 
   Future<void> _loadTheme() async {
     final prefs = LocalStorage();
+    final mode = prefs.getString(Atelier.motionKey);
+    Atelier.motion.value = WorkshopMotion.values.where((m) => m.name == mode).firstOrNull ?? WorkshopMotion.subtle;
     final themeString = prefs.getString(_themeKey);
 
     if (themeString != null) {
