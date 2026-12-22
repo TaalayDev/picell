@@ -53,9 +53,15 @@ class PixelCanvasNotifier extends _$PixelCanvasNotifier {
       _controller.prepareRigSession();
   List<AnimationFrame> prepareRigEditing(int stateId) => _controller.prepareRigEditing(stateId);
   void saveRig(Rig rig) => _controller.saveRig(rig);
-  List<AnimationFrame> rigBakeLosses(Rig rig) => _controller.rigBakeLosses(rig);
-  Future<Rig> applyRig(Rig rig, {bool bake = true, void Function(double progress)? onProgress}) =>
-      _controller.applyRig(rig, bake: bake, onProgress: onProgress);
+  List<AnimationFrame> rigBakeLosses(Rig rig, {bool allClips = false}) =>
+      _controller.rigBakeLosses(rig, allClips: allClips);
+  Future<Rig> applyRig(
+    Rig rig, {
+    bool bake = true,
+    bool bakeAllClips = false,
+    void Function(double progress)? onProgress,
+  }) =>
+      _controller.applyRig(rig, bake: bake, bakeAllClips: bakeAllClips, onProgress: onProgress);
 
   // Tool and color operations
   set currentTool(PixelTool tool) => _controller.setCurrentTool(tool);

@@ -1345,6 +1345,121 @@ abstract final class MotionPresets {
     tracks: [MotionTrack('*', rotation: Wave(amplitude: 6, cycles: 3, phase: .05, overtone: .3))],
   );
 
+  static const windFlutter = MotionPreset(
+    id: 'wind_flutter',
+    name: 'Wind flutter',
+    description: 'A lively breeze rippling down a cape, scarf, hair or banner chain. Loops.',
+    category: _any,
+    frames: 16,
+    fps: 16,
+    target: MotionTarget.selectedChain,
+    lag: 0.16,
+    growth: 0.35,
+    tracks: [MotionTrack('*', rotation: Wave(bias: 14, amplitude: 9, cycles: 2, overtone: .25))],
+  );
+
+  static const hop = MotionPreset(
+    id: 'hop',
+    name: 'Hop',
+    description: 'A playful springy hop with anticipation dip and landing settle on the selected bone. Loops.',
+    category: _any,
+    frames: 12,
+    fps: 16,
+    target: MotionTarget.selectedBone,
+    tracks: [
+      MotionTrack('*', keys: [
+        MotionKey(0),
+        MotionKey(0.18, ty: 0.04, rotation: -3),
+        MotionKey(0.48, ty: -0.14, rotation: 4),
+        MotionKey(0.78, ty: 0.03, rotation: -2),
+        MotionKey(1.0),
+      ]),
+    ],
+  );
+
+  static const collapse = MotionPreset(
+    id: 'collapse',
+    name: 'Collapse',
+    description: 'A dramatic defeat collapse: stagger back, drop to the ground and settle. Plays once.',
+    category: _humanoid,
+    frames: 18,
+    fps: 18,
+    loop: false,
+    tracks: [
+      MotionTrack('hips', keys: [
+        MotionKey(0),
+        MotionKey(0.2, rotation: -12, tx: -0.02, ty: 0.02),
+        MotionKey(0.55, rotation: -68, tx: -0.08, ty: 0.22),
+        MotionKey(0.8, rotation: -88, tx: -0.11, ty: 0.3),
+        MotionKey(1.0, rotation: -85, tx: -0.11, ty: 0.29),
+      ]),
+      MotionTrack('spine', keys: [
+        MotionKey(0),
+        MotionKey(0.25, rotation: -15),
+        MotionKey(0.6, rotation: -8),
+        MotionKey(0.85, rotation: 6),
+        MotionKey(1.0, rotation: 4),
+      ]),
+      MotionTrack('head', keys: [
+        MotionKey(0),
+        MotionKey(0.25, rotation: -18),
+        MotionKey(0.65, rotation: 10),
+        MotionKey(0.9, rotation: 16),
+        MotionKey(1.0, rotation: 12),
+      ]),
+      MotionTrack('arm_l', keys: [
+        MotionKey(0),
+        MotionKey(0.2, rotation: -35),
+        MotionKey(0.6, rotation: -75),
+        MotionKey(0.85, rotation: -55),
+        MotionKey(1.0, rotation: -50),
+      ]),
+      MotionTrack('arm_r', keys: [
+        MotionKey(0),
+        MotionKey(0.2, rotation: 30),
+        MotionKey(0.6, rotation: -40),
+        MotionKey(0.85, rotation: -20),
+        MotionKey(1.0, rotation: -18),
+      ]),
+      MotionTrack('forearm_l', keys: [
+        MotionKey(0),
+        MotionKey(0.3, rotation: -20),
+        MotionKey(0.8, rotation: 12),
+        MotionKey(1.0, rotation: 8),
+      ]),
+      MotionTrack('forearm_r', keys: [
+        MotionKey(0),
+        MotionKey(0.3, rotation: 15),
+        MotionKey(0.8, rotation: -14),
+        MotionKey(1.0, rotation: -10),
+      ]),
+      MotionTrack('thigh_l', keys: [
+        MotionKey(0),
+        MotionKey(0.3, rotation: 22),
+        MotionKey(0.7, rotation: 14),
+        MotionKey(1.0, rotation: 8),
+      ]),
+      MotionTrack('thigh_r', keys: [
+        MotionKey(0),
+        MotionKey(0.3, rotation: -15),
+        MotionKey(0.7, rotation: -4),
+        MotionKey(1.0, rotation: 4),
+      ]),
+      MotionTrack('shin_l', keys: [
+        MotionKey(0),
+        MotionKey(0.35, rotation: 35),
+        MotionKey(0.8, rotation: 18),
+        MotionKey(1.0, rotation: 12),
+      ]),
+      MotionTrack('shin_r', keys: [
+        MotionKey(0),
+        MotionKey(0.35, rotation: 25),
+        MotionKey(0.8, rotation: 10),
+        MotionKey(1.0, rotation: 6),
+      ]),
+    ],
+  );
+
   /// Everything on offer, characters first.
   static const all = <MotionPreset>[
     idle,
@@ -1365,12 +1480,15 @@ abstract final class MotionPresets {
     frontCelebrate,
     dash,
     fall,
+    collapse,
     quadrupedWalk,
     birdFlap,
     fishSwim,
     sway,
     followThrough,
+    windFlutter,
     bob,
+    hop,
     shake,
   ];
 

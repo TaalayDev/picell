@@ -41,6 +41,7 @@ import '../widgets/painter/pixel_viewport_gesture_layer.dart';
 import '../widgets/painter/pixel_viewport_transform.dart';
 import '../widgets/pixel_canvas_shortcuts.dart';
 import '../widgets/animation_timeline.dart';
+import '../../pixel/rig/rig_bake.dart';
 import '../../pixel/rig/rig_example.dart';
 import 'rig_editor/rig_editor_screen.dart';
 import 'subscription_screen.dart';
@@ -1302,9 +1303,37 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     );
     if (rig == null || !context.mounted) return;
 
-    // A shorter clip drops its tail frames, and with them any touch-ups.
+    // When a rig has multiple animated clips, let the user choose whether to
+    // bake only the active clip or batch-bake every clip into its own state.
+    final bakeableClips = rig.clips.where(RigBakeService.canBakeClip).toList();
     var bake = true;
-    final losses = notifier.rigBakeLosses(rig);
+    var bakeAllClips = false;
+    if (bakeableClips.length > 1) {
+      final mode = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Bake animations'),
+          content: Text(
+            'This rig has ${bakeableClips.length} animated clips (${bakeableClips.map((c) => c.name).take(4).join(', ')}). '
+            'Bake all clips into separate animation states, or only "${rig.activeClip?.name ?? 'current'}"?',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, 'save'), child: const Text('Save rig only')),
+            TextButton(onPressed: () => Navigator.pop(context, 'active'), child: const Text('Active clip')),
+            FilledButton(onPressed: () => Navigator.pop(context, 'all'), child: const Text('Bake all clips')),
+          ],
+        ),
+      );
+      if (!context.mounted) return;
+      if (mode == null || mode == 'save') {
+        bake = false;
+      } else if (mode == 'all') {
+        bakeAllClips = true;
+      }
+    }
+
+    // A shorter clip drops its tail frames, and with them any touch-ups.
+    final losses = bake ? notifier.rigBakeLosses(rig, allClips: bakeAllClips) : const <AnimationFrame>[];
     if (losses.isNotEmpty) {
       bake = await showDialog<bool>(
             context: context,
@@ -1367,19 +1396,28 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     try {
       final Rig stored;
       try {
-        stored = await notifier.applyRig(rig, bake: bake, onProgress: (p) => progress.value = p);
+        stored = await notifier.applyRig(
+          rig,
+          bake: bake,
+          bakeAllClips: bakeAllClips,
+          onProgress: (p) => progress.value = p,
+        );
       } finally {
         closeProgress();
       }
       ref.read(analyticsProvider).logEvent(name: 'rig_saved', parameters: {
         'example': example || widget.project.isExample,
         'baked': bake && stored.outputStateId != null,
+        'baked_clips': bakeAllClips ? bakeableClips.length : (bake ? 1 : 0),
         'bones': rig.bones.length,
       });
       if (bake && stored.outputStateId != null && context.mounted) {
+        final msg = bakeAllClips
+            ? 'Baked ${bakeableClips.length} clips into separate animations.'
+            : 'Baked ${stored.activeClip!.length} frames into ${source.name} (rig).';
         AppNotification.show(
           context,
-          message: 'Baked ${stored.activeClip!.length} frames into ${source.name} (rig).',
+          message: msg,
           type: AppNotificationType.success,
         );
       }

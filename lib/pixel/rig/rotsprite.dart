@@ -19,10 +19,48 @@ class RotSpriteSource {
   /// out (so one layer can be split across bones without colour bleeding
   /// from the neighbour). Neither argument is modified.
   RotSpriteSource(Uint32List source, this.width, this.height, {Uint8List? mask})
-      : factor = factorFor(width, height),
-        _base = _masked(source, width, height, mask) {
-    var hi = _base;
-    var w = width, h = height;
+      : _base = _masked(source, width, height, mask) {
+    // Crop tightly around opaque pixels (+1px transparent border when inside
+    // canvas bounds) before running Scale2x so small limb parts on large
+    // canvases don't allocate and upscale megapixel empty buffers.
+    var minX = width, minY = height, maxX = -1, maxY = -1;
+    for (var y = 0; y < height; y++) {
+      final row = y * width;
+      for (var x = 0; x < width; x++) {
+        if (_base[row + x] != 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) {
+      _empty = true;
+      _cropX = 0;
+      _cropY = 0;
+      _cropW = 0;
+      _cropH = 0;
+      factor = 1;
+      _hi = Uint32List(0);
+      return;
+    }
+
+    _empty = false;
+    _cropX = math.max(0, minX - 1);
+    _cropY = math.max(0, minY - 1);
+    final endX = math.min(width, maxX + 2);
+    final endY = math.min(height, maxY + 2);
+    _cropW = endX - _cropX;
+    _cropH = endY - _cropY;
+    factor = factorFor(_cropW, _cropH);
+
+    var hi = Uint32List(_cropW * _cropH);
+    for (var y = 0; y < _cropH; y++) {
+      final srcOffset = (_cropY + y) * width + _cropX;
+      hi.setRange(y * _cropW, (y + 1) * _cropW, _base, srcOffset);
+    }
+    var w = _cropW, h = _cropH;
     for (var f = 1; f < factor; f *= 2) {
       hi = scale2x(hi, w, h);
       w *= 2;
@@ -35,10 +73,12 @@ class RotSpriteSource {
   final int height;
 
   /// How many times larger the working image is than the part (2, 4 or 8).
-  final int factor;
+  late final int factor;
 
   final Uint32List _base;
   late final Uint32List _hi;
+  late final bool _empty;
+  late final int _cropX, _cropY, _cropW, _cropH;
 
   /// Big canvases get a smaller factor so the working image stays around a
   /// megapixel.
@@ -102,6 +142,7 @@ class RotSpriteSource {
   /// The part drawn under [transform] (rest pixel -> posed pixel), as a new
   /// `width * height` buffer. A collapsing transform gives an empty buffer.
   Uint32List rasterize(Affine2 transform) {
+    if (_empty) return Uint32List(width * height);
     if (isAxisAligned(transform)) {
       return PartRasterizer.rasterize(_base, width, height, transform);
     }
@@ -109,20 +150,30 @@ class RotSpriteSource {
     final inverse = transform.invert();
     if (inverse == null) return out;
 
-    final hw = width * factor, hh = height * factor;
+    final hw = _cropW * factor, hh = _cropH * factor;
     const eps = 1e-7;
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
         final src = inverse.apply(Offset(x + 0.5, y + 0.5));
-        final sx = (src.dx * factor + eps).floor();
-        final sy = (src.dy * factor + eps).floor();
+        final sx = ((src.dx - _cropX) * factor + eps).floor();
+        final sy = ((src.dy - _cropY) * factor + eps).floor();
         if (sx < 0 || sy < 0 || sx >= hw || sy >= hh) continue;
         out[y * width + x] = _hi[sy * hw + sx];
       }
     }
     // The original pixels fill whatever sampling left empty, so thin lines
     // and joints never drop out (see PartRasterizer.fillDropped).
-    PartRasterizer.fillDropped(out, _base, width, height, transform);
+    PartRasterizer.fillDropped(
+      out,
+      _base,
+      width,
+      height,
+      transform,
+      minX: _cropX,
+      minY: _cropY,
+      maxX: _cropX + _cropW,
+      maxY: _cropY + _cropH,
+    );
     return out;
   }
 }

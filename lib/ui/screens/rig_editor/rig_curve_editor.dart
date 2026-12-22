@@ -3,6 +3,133 @@ import 'package:flutter/material.dart';
 import '../../../data/models/rig/rig.dart';
 import '../../../l10n/strings.dart';
 
+/// Reusable interactive cubic-Bézier graph widget used by both the modal curve
+/// dialog and the inline timeline curve drawer.
+class RigCurveGraph extends StatefulWidget {
+  const RigCurveGraph({
+    super.key,
+    required this.curve,
+    required this.onChanged,
+  });
+
+  final EasingCurve curve;
+  final ValueChanged<EasingCurve> onChanged;
+
+  @override
+  State<RigCurveGraph> createState() => _RigCurveGraphState();
+}
+
+class _RigCurveGraphState extends State<RigCurveGraph> {
+  int? _dragging;
+  static const _yMin = -0.5, _yMax = 1.5;
+
+  Offset _toCanvas(double x, double y, Size size) =>
+      Offset(x * size.width, (1 - (y - _yMin) / (_yMax - _yMin)) * size.height);
+
+  void _drag(Offset p, Size size) {
+    final x = (p.dx / size.width).clamp(0.0, 1.0);
+    final y = _yMin + (1 - p.dy / size.height) * (_yMax - _yMin);
+    final next = _dragging == 0
+        ? widget.curve.copyWith(x1: x, y1: y)
+        : widget.curve.copyWith(x2: x, y2: y);
+    widget.onChanged(next);
+  }
+
+  void _start(Offset p, Size size) {
+    final a = _toCanvas(widget.curve.x1, widget.curve.y1, size);
+    final b = _toCanvas(widget.curve.x2, widget.curve.y2, size);
+    _dragging = (p - a).distance <= (p - b).distance ? 0 : 1;
+    _drag(p, size);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.biggest;
+      return Listener(
+        onPointerDown: (e) => _start(e.localPosition, size),
+        onPointerMove: (e) => _drag(e.localPosition, size),
+        child: CustomPaint(
+          size: size,
+          painter: _CurvePainter(widget.curve, colors, _yMin, _yMax),
+        ),
+      );
+    });
+  }
+}
+
+/// Compact read-only mini preview of an [EasingCurve] for inline inspector badges.
+class RigMiniCurvePreview extends StatelessWidget {
+  const RigMiniCurvePreview({
+    super.key,
+    required this.curve,
+    this.size = const Size(28, 20),
+    this.stepped = false,
+    this.color,
+  });
+
+  final EasingCurve curve;
+  final Size size;
+  final bool stepped;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return CustomPaint(
+      size: size,
+      painter: _MiniCurvePainter(curve, color ?? colors.primary, colors.outlineVariant, stepped: stepped),
+    );
+  }
+}
+
+class _MiniCurvePainter extends CustomPainter {
+  const _MiniCurvePainter(this.curve, this.color, this.border, {this.stepped = false});
+  final EasingCurve curve;
+  final Color color;
+  final Color border;
+  final bool stepped;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
+      Paint()
+        ..color = border.withValues(alpha: 0.4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    const pad = 3.0;
+    final w = size.width - pad * 2;
+    final h = size.height - pad * 2;
+    final path = Path()..moveTo(pad, pad + h);
+    if (stepped) {
+      path
+        ..lineTo(pad + w, pad + h)
+        ..lineTo(pad + w, pad);
+    } else {
+      for (var i = 1; i <= 16; i++) {
+        final t = i / 16;
+        final y = curve.transform(t).clamp(-0.25, 1.25);
+        path.lineTo(pad + t * w, pad + (1 - y) * h);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MiniCurvePainter old) =>
+      old.curve != curve || old.color != color || old.border != border || old.stepped != stepped;
+}
+
 /// Opens the easing curve editor; resolves to the chosen curve, or null when
 /// cancelled.
 Future<EasingCurve?> showEasingCurveDialog(BuildContext context, EasingCurve initial) {

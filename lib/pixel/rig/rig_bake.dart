@@ -43,16 +43,38 @@ abstract final class RigBakePlanner {
   static bool hasHandEdits(AnimationFrame frame) =>
       frame.layers.any((l) => l.stableKey != RigLayerKeys.output && _hasPixels(l));
 
-  /// Frames a bake of [rig] would delete that hold hand edits.
-  static List<AnimationFrame> removalsWithEdits({required Rig rig, required List<AnimationFrame> frames}) {
-    final clip = rig.activeClip;
-    final outputId = rig.outputStateId;
-    if (clip == null || outputId == null) return const [];
+  /// Frames a bake of [rig]'s active clip (or [clip]) would delete that hold hand edits.
+  static List<AnimationFrame> removalsWithEdits({
+    required Rig rig,
+    required List<AnimationFrame> frames,
+    RigClip? clip,
+  }) {
+    final target = clip ?? rig.activeClip;
+    if (target == null) return const [];
+    final outputId = target.outputStateId ?? (rig.clips.length <= 1 ? rig.outputStateId : null);
+    if (outputId == null) return const [];
     final existing = frames.where((f) => f.stateId == outputId).toList();
     return [
-      for (final f in existing.skip(clip.length))
+      for (final f in existing.skip(target.length))
         if (hasHandEdits(f)) f,
     ];
+  }
+
+  /// Aggregated hand-edited frames that would be removed when batch-baking all
+  /// bakeable clips in [rig].
+  static List<AnimationFrame> removalsWithEditsAllClips({
+    required Rig rig,
+    required List<AnimationFrame> frames,
+  }) {
+    final seen = <int>{};
+    final out = <AnimationFrame>[];
+    for (final clip in rig.clips) {
+      if (!RigBakeService.canBakeClip(clip)) continue;
+      for (final f in removalsWithEdits(rig: rig, frames: frames, clip: clip)) {
+        if (seen.add(f.id)) out.add(f);
+      }
+    }
+    return out;
   }
 
   static RigBakePlan plan({
@@ -158,13 +180,16 @@ class RigBakeService {
 
   final ProjectRepo _repo;
 
-  /// Whether the selected clip has bone keys, IK targets or frozen joints.
-  static bool canBake(Rig rig) =>
-      rig.clips.isNotEmpty &&
-      (rig.activeClip!.keyframes.isNotEmpty ||
-          rig.activeClip!.ikKeyframes.isNotEmpty ||
-          rig.activeClip!.orderKeyframes.isNotEmpty ||
-          rig.activeClip!.freezes.isNotEmpty);
+  /// Whether [clip] has bone keys, IK targets, order/swap keys, or frozen joints.
+  static bool canBakeClip(RigClip clip) =>
+      clip.keyframes.isNotEmpty ||
+      clip.ikKeyframes.isNotEmpty ||
+      clip.orderKeyframes.isNotEmpty ||
+      clip.swapKeyframes.isNotEmpty ||
+      clip.freezes.isNotEmpty;
+
+  /// Whether the selected clip has bone keys, IK targets, order/swap keys, or frozen joints.
+  static bool canBake(Rig rig) => rig.clips.isNotEmpty && canBakeClip(rig.activeClip!);
 
   Future<RigBakeResult> bake({
     required int projectId,
@@ -173,10 +198,11 @@ class RigBakeService {
     required List<AnimationFrame> frames,
     required int width,
     required int height,
+    RigClip? clipOverride,
     void Function(double progress)? onProgress,
   }) async {
-    if (!canBake(rig)) throw StateError('The rig has no keyframes to bake.');
-    final clip = rig.activeClip!;
+    final clip = clipOverride ?? rig.activeClip;
+    if (clip == null || !canBakeClip(clip)) throw StateError('The rig has no keyframes to bake.');
 
     final source = states.where((s) => s.id == rig.stateId).firstOrNull;
     final sourceFrames = frames.where((f) => f.stateId == rig.stateId).toList();
@@ -193,13 +219,28 @@ class RigBakeService {
       onProgress: onProgress,
     );
 
-    // Find or create the output animation.
-    var outputState = states.where((s) => s.id == rig.outputStateId && s.id != rig.stateId).firstOrNull;
+    // Find or create the output animation. Multi-clip rigs map each clip to its
+    // own animation state (`clip.outputStateId`) so Idle/Walk/Jump never
+    // overwrite each other; single-clip rigs keep the legacy `rig.outputStateId`.
+    final multiClip = rig.clips.length > 1;
+    final claimedByOther = {
+      for (final c in rig.clips)
+        if (c.id != clip.id && c.outputStateId != null) c.outputStateId!,
+    };
+    final preferredId = clip.outputStateId ??
+        (!multiClip || (rig.outputStateId != null && !claimedByOther.contains(rig.outputStateId))
+            ? rig.outputStateId
+            : null);
+
+    var outputState = states.where((s) => s.id == preferredId && s.id != rig.stateId).firstOrNull;
     var allStates = states;
     if (outputState == null) {
+      final stateName = multiClip && clip.name.trim().isNotEmpty
+          ? '${source.name} · ${clip.name.trim()}'
+          : '${source.name} (rig)';
       outputState = await _repo.createState(
         projectId,
-        AnimationStateModel(id: 0, name: '${source.name} (rig)', frameRate: clip.fps),
+        AnimationStateModel(id: 0, name: stateName, frameRate: clip.fps),
       );
       allStates = [...states, outputState];
     } else if (outputState.frameRate != clip.fps) {
@@ -248,11 +289,69 @@ class RigBakeService {
       ...created,
     ];
 
+    final updatedClips = [
+      for (final c in rig.clips) c.id == clip.id ? c.copyWith(outputStateId: () => outputState!.id) : c,
+    ];
+    final isActive = rig.activeClip?.id == clip.id;
     return RigBakeResult(
       states: allStates,
       frames: newFrames,
-      rig: rig.copyWith(outputStateId: () => outputState!.id),
+      rig: rig.copyWith(
+        clips: updatedClips,
+        outputStateId: isActive || rig.outputStateId == null ? () => outputState!.id : null,
+      ),
       outputState: outputState,
+    );
+  }
+
+  /// Bakes every bakeable clip in [rig] into its own animation state,
+  /// preserving hand-edited cleanup layers on each state. Returns the final
+  /// state with [RigBakeResult.outputState] pointing at the active clip's state.
+  Future<RigBakeResult> bakeAllClips({
+    required int projectId,
+    required Rig rig,
+    required List<AnimationStateModel> states,
+    required List<AnimationFrame> frames,
+    required int width,
+    required int height,
+    void Function(double progress)? onProgress,
+  }) async {
+    final bakeable = [
+      for (final c in rig.clips)
+        if (canBakeClip(c)) c,
+    ];
+    if (bakeable.isEmpty) throw StateError('The rig has no keyframes to bake.');
+
+    var currentRig = rig;
+    var currentStates = states;
+    var currentFrames = frames;
+    AnimationStateModel? activeOutput;
+    AnimationStateModel? lastOutput;
+
+    for (var i = 0; i < bakeable.length; i++) {
+      final clip = currentRig.clips.firstWhere((c) => c.id == bakeable[i].id);
+      final res = await bake(
+        projectId: projectId,
+        rig: currentRig,
+        states: currentStates,
+        frames: currentFrames,
+        width: width,
+        height: height,
+        clipOverride: clip,
+        onProgress: onProgress == null ? null : (p) => onProgress((i + p) / bakeable.length),
+      );
+      currentRig = res.rig;
+      currentStates = res.states;
+      currentFrames = res.frames;
+      lastOutput = res.outputState;
+      if (clip.id == rig.activeClip?.id) activeOutput = res.outputState;
+    }
+
+    return RigBakeResult(
+      states: currentStates,
+      frames: currentFrames,
+      rig: currentRig,
+      outputState: activeOutput ?? lastOutput!,
     );
   }
 }

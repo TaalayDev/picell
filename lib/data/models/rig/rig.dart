@@ -43,11 +43,25 @@ class RigSettings with EquatableMixin {
   /// face kept crisp with nearest sampling while limbs use RotSprite, say.
   final Map<String, RigRotationMode> layerRotationModes;
 
+  /// Fills 1-2px seam cracks that open between split parts of the same layer
+  /// when a joint bends, using neighbouring source colours only.
+  final bool bridgeJointGaps;
+
+  /// Nudges each part's translation so its bone head lands on whole pixels,
+  /// reducing sub-pixel shimmer on low-resolution sprites.
+  final bool snapJointsToPixelGrid;
+
+  /// Removes isolated 1px speckles produced by non-axis-aligned rotations.
+  final bool cleanOrphanPixels;
+
   const RigSettings({
     this.snapAngleDegrees = 0,
     this.interpolation = 0,
     this.rotationMode = RigRotationMode.nearest,
     this.layerRotationModes = const {},
+    this.bridgeJointGaps = false,
+    this.snapJointsToPixelGrid = false,
+    this.cleanOrphanPixels = false,
   });
 
   /// How the parts of the layer [layerKey] are drawn when they turn.
@@ -58,12 +72,18 @@ class RigSettings with EquatableMixin {
     int? interpolation,
     RigRotationMode? rotationMode,
     Map<String, RigRotationMode>? layerRotationModes,
+    bool? bridgeJointGaps,
+    bool? snapJointsToPixelGrid,
+    bool? cleanOrphanPixels,
   }) =>
       RigSettings(
         snapAngleDegrees: snapAngleDegrees ?? this.snapAngleDegrees,
         interpolation: interpolation ?? this.interpolation,
         rotationMode: rotationMode ?? this.rotationMode,
         layerRotationModes: layerRotationModes ?? this.layerRotationModes,
+        bridgeJointGaps: bridgeJointGaps ?? this.bridgeJointGaps,
+        snapJointsToPixelGrid: snapJointsToPixelGrid ?? this.snapJointsToPixelGrid,
+        cleanOrphanPixels: cleanOrphanPixels ?? this.cleanOrphanPixels,
       );
 
   Map<String, dynamic> toJson() => {
@@ -72,6 +92,9 @@ class RigSettings with EquatableMixin {
         if (rotationMode != RigRotationMode.nearest) 'rotationMode': rotationMode.name,
         if (layerRotationModes.isNotEmpty)
           'layerRotationModes': {for (final e in layerRotationModes.entries) e.key: e.value.name},
+        if (bridgeJointGaps) 'bridgeJointGaps': true,
+        if (snapJointsToPixelGrid) 'snapJointsToPixelGrid': true,
+        if (cleanOrphanPixels) 'cleanOrphanPixels': true,
       };
 
   factory RigSettings.fromJson(Map<String, dynamic> json) {
@@ -84,11 +107,22 @@ class RigSettings with EquatableMixin {
         for (final e in ((json['layerRotationModes'] as Map<String, dynamic>?) ?? const {}).entries)
           if (mode(e.value) case final m?) e.key: m,
       },
+      bridgeJointGaps: json['bridgeJointGaps'] == true,
+      snapJointsToPixelGrid: json['snapJointsToPixelGrid'] == true,
+      cleanOrphanPixels: json['cleanOrphanPixels'] == true,
     );
   }
 
   @override
-  List<Object?> get props => [snapAngleDegrees, interpolation, rotationMode, layerRotationModes];
+  List<Object?> get props => [
+        snapAngleDegrees,
+        interpolation,
+        rotationMode,
+        layerRotationModes,
+        bridgeJointGaps,
+        snapJointsToPixelGrid,
+        cleanOrphanPixels,
+      ];
 }
 
 /// A skeleton, its bound parts and animation clips, linked to one animation
@@ -289,6 +323,10 @@ class RigDocument {
           rig.copyWith(
             stateId: stateIds[rig.stateId],
             outputStateId: () => stateIds[rig.outputStateId],
+            clips: [
+              for (final clip in rig.clips)
+                clip.outputStateId == null ? clip : clip.copyWith(outputStateId: () => stateIds[clip.outputStateId]),
+            ],
           ),
     ];
     return encode(rigs);

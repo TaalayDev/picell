@@ -17,6 +17,7 @@ import '../../../pixel/rig/rig_bake.dart';
 import '../../../pixel/rig/rig_baker.dart';
 import '../../../pixel/rig/rig_gif.dart';
 import '../../../pixel/rig/rig_editor_controller.dart';
+import '../../../pixel/rig/rig_validator.dart';
 import 'rig_canvas.dart';
 import 'rig_gif_preview.dart';
 import 'rig_presets_dialogs.dart';
@@ -112,6 +113,9 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
   bool _refreshAgain = false;
 
   bool _makingGif = false;
+  bool _showBones = true;
+  bool _showPixelGrid = true;
+  bool _showBoneLabels = false;
 
   Timer? _playTimer;
   int _playingFps = 0;
@@ -222,7 +226,16 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
         height: widget.height,
       );
       if (!mounted || !context.mounted) return;
-      await RigGifPreviewDialog.show(context, bytes: bytes, fileName: _gifFileName, onBeforeSave: widget.commitGate);
+      await RigGifPreviewDialog.show(
+        context,
+        bytes: bytes,
+        fileName: _gifFileName,
+        onBeforeSave: widget.commitGate,
+        rig: _controller.rig,
+        restLayers: widget.restLayers,
+        width: widget.width,
+        height: widget.height,
+      );
     } catch (_) {
       if (context.mounted) {
         AppNotification.show(context, message: strings.rigPreviewFailed, type: AppNotificationType.error);
@@ -360,6 +373,15 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
                   const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _controller.undo,
                   const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): _controller.redo,
                   const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): _controller.redo,
+                  const SingleActivator(LogicalKeyboardKey.tab): _toggleMode,
+                  const SingleActivator(LogicalKeyboardKey.keyH): () => setState(() => _showBones = !_showBones),
+                  const SingleActivator(LogicalKeyboardKey.keyG): _toggleGhosts,
+                  const SingleActivator(LogicalKeyboardKey.comma): () => _jumpKeyframe(-1),
+                  const SingleActivator(LogicalKeyboardKey.period): () => _jumpKeyframe(1),
+                  const SingleActivator(LogicalKeyboardKey.keyC, meta: true): _copyPoseShortcut,
+                  const SingleActivator(LogicalKeyboardKey.keyC, control: true): _copyPoseShortcut,
+                  const SingleActivator(LogicalKeyboardKey.keyV, meta: true): _pastePoseShortcut,
+                  const SingleActivator(LogicalKeyboardKey.keyV, control: true): _pastePoseShortcut,
                   const SingleActivator(LogicalKeyboardKey.keyV): () => _controller.tool = RigTool.select,
                   const SingleActivator(LogicalKeyboardKey.keyB): () => _controller.tool = RigTool.createBone,
                   const SingleActivator(LogicalKeyboardKey.keyP): () => _controller.tool = RigTool.paintInfluence,
@@ -402,10 +424,13 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
                         children: [
                           _TopBar(
                             title: widget.title,
+                            width: widget.width,
+                            height: widget.height,
                             controller: _controller,
                             onCancel: () => Navigator.of(context).maybePop(),
                             onDone: _done,
                             onPanels: wide ? null : () => _showPanelSheet(context),
+                            onShowIssues: () => _showIssuesDialog(context),
                           ),
                           if (_makingGif) const LinearProgressIndicator(minHeight: 2),
                           // Its own strip, not a float over the canvas: the box's handles
@@ -421,7 +446,14 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
                                   child: Stack(
                                     children: [
                                       Positioned.fill(
-                                        child: RigCanvas(key: _canvasKey, controller: _controller, image: _image),
+                                        child: RigCanvas(
+                                          key: _canvasKey,
+                                          controller: _controller,
+                                          image: _image,
+                                          showBones: _showBones,
+                                          showPixelGrid: _showPixelGrid,
+                                          showBoneLabels: _showBoneLabels,
+                                        ),
                                       ),
                                       if (wide)
                                         Positioned(
@@ -439,6 +471,12 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
                                           top: 12,
                                           child: _ViewPill(
                                             controller: _controller,
+                                            showBones: _showBones,
+                                            showPixelGrid: _showPixelGrid,
+                                            showBoneLabels: _showBoneLabels,
+                                            onToggleBones: () => setState(() => _showBones = !_showBones),
+                                            onToggleGrid: () => setState(() => _showPixelGrid = !_showPixelGrid),
+                                            onToggleLabels: () => setState(() => _showBoneLabels = !_showBoneLabels),
                                             onFit: () => _canvasKey.currentState?.fit(),
                                           ),
                                         ),
@@ -513,6 +551,113 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
 
   void _playPauseIfAnimating() {
     if (_controller.mode == RigMode.animate) _togglePlayback();
+  }
+
+  void _toggleMode() {
+    _controller.mode = _controller.mode == RigMode.setup ? RigMode.animate : RigMode.setup;
+  }
+
+  void _toggleGhosts() {
+    if (_controller.mode != RigMode.animate) return;
+    final any = _controller.ghostSkeleton || _controller.ghostArtwork;
+    _controller.updateGhosts(skeleton: !any, artwork: !any);
+  }
+
+  void _jumpKeyframe(int direction) {
+    if (_controller.mode != RigMode.animate) return;
+    _stopPlayback();
+    final id = _controller.selectedBoneId;
+    final times = <int>{
+      if (id != null) ..._controller.keyTimes(id)
+      else ...[
+        for (final k in _controller.activeClip.keyframes) k.time,
+        for (final k in _controller.activeClip.ikKeyframes) k.time,
+      ],
+    }.toList()
+      ..sort();
+    if (times.isEmpty) return;
+    final cur = _controller.time;
+    if (direction > 0) {
+      final next = times.where((t) => t > cur).firstOrNull ?? times.first;
+      _controller.setTime(next);
+    } else {
+      final prev = times.where((t) => t < cur).lastOrNull ?? times.last;
+      _controller.setTime(prev);
+    }
+  }
+
+  void _copyPoseShortcut() {
+    if (_controller.mode == RigMode.animate) _controller.copyPose();
+  }
+
+  void _pastePoseShortcut() {
+    if (_controller.mode == RigMode.animate && _controller.canPastePose) _controller.pastePose();
+  }
+
+  Future<void> _showIssuesDialog(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) {
+          final issues = _controller.issues;
+          final theme = Theme.of(context);
+          Color colorOf(RigIssueSeverity s) => switch (s) {
+                RigIssueSeverity.error => theme.colorScheme.error,
+                RigIssueSeverity.warning => context.pv.warn,
+                RigIssueSeverity.info => theme.colorScheme.onSurfaceVariant,
+              };
+          IconData iconOf(RigIssueSeverity s) => switch (s) {
+                RigIssueSeverity.error => Icons.error_outline,
+                RigIssueSeverity.warning => Icons.warning_amber_rounded,
+                RigIssueSeverity.info => Icons.info_outline,
+              };
+          return AlertDialog(
+            title: Row(
+              children: [
+                Expanded(child: Text('${Strings.of(context).rigSectionCheck} (${issues.length})')),
+                if (issues.isNotEmpty)
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('rig-autofix-issues'),
+                    icon: const Icon(Icons.auto_fix_high, size: 16),
+                    label: const Text('Auto-fix'),
+                    onPressed: () => _controller.fixValidationIssues(),
+                  ),
+              ],
+            ),
+            content: SizedBox(
+              width: 360,
+              child: issues.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('No rig issues found.'),
+                    )
+                  : ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 320),
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          for (final issue in issues)
+                            ListTile(
+                              dense: true,
+                              leading: Icon(iconOf(issue.severity), size: 18, color: colorOf(issue.severity)),
+                              title: Text(issue.message, style: theme.textTheme.bodySmall),
+                              onTap: () {
+                                _controller.focusIssue(issue);
+                                Navigator.pop(context);
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(Strings.of(context).close)),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _toggleAutoKey() {
@@ -595,27 +740,35 @@ class _RigEditorScreenState extends State<RigEditorScreen> {
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,
+    required this.width,
+    required this.height,
     required this.controller,
     required this.onCancel,
     required this.onDone,
     required this.onPanels,
+    required this.onShowIssues,
   });
 
   final String title;
+  final int width;
+  final int height;
   final RigEditorController controller;
   final VoidCallback onCancel;
   final VoidCallback onDone;
   final VoidCallback? onPanels;
+  final VoidCallback onShowIssues;
 
   @override
   Widget build(BuildContext context) {
     final pv = context.pv;
     final accent = rigModeColor(controller.mode);
+    final issues = controller.issues;
+    final hasError = issues.any((i) => i.severity == RigIssueSeverity.error);
     // Phones have no room for the title or a labelled Done button.
     final compact = MediaQuery.sizeOf(context).width < 640;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
-      height: 44,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: pv.tint(accent),
@@ -624,15 +777,15 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            constraints: compact ? const BoxConstraints.tightFor(width: 32, height: 32) : null,
-            padding: compact ? const EdgeInsets.all(4) : null,
+            constraints: compact ? const BoxConstraints.tightFor(width: 28, height: 32) : null,
+            padding: compact ? const EdgeInsets.all(2) : null,
             style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
             visualDensity: compact ? VisualDensity.compact : null,
             tooltip: Strings.of(context).cancel,
             icon: const Icon(Icons.close, size: 18),
             onPressed: onCancel,
           ),
-          if (!compact)
+          if (!compact) ...[
             Flexible(
               child: Text(
                 title.isEmpty ? Strings.of(context).rigTitle : title,
@@ -640,13 +793,57 @@ class _TopBar extends StatelessWidget {
                 style: pv.mono(size: 13),
               ),
             ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: pv.background.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: pv.divider),
+              ),
+              child: Text('$width×$height', style: pv.mono(size: 10.5, color: pv.textSecondary)),
+            ),
+          ],
           const Spacer(),
           _RigModeTabs(controller: controller, compact: compact),
           const Spacer(),
+          if (issues.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(right: compact ? 2 : 4),
+              child: InkWell(
+                key: const ValueKey('rig-issues-pill'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: onShowIssues,
+                child: Tooltip(
+                  message: '${issues.length} rig check issue(s)',
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (hasError ? pv.err : pv.warn).withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: hasError ? pv.err : pv.warn),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(hasError ? Icons.error_outline : Icons.warning_amber_rounded,
+                            size: compact ? 12 : 14, color: hasError ? pv.err : pv.warn),
+                        SizedBox(width: compact ? 2 : 4),
+                        Text('${issues.length}',
+                            style: pv.mono(
+                                size: compact ? 10 : 11,
+                                color: hasError ? pv.err : pv.warn,
+                                weight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (onPanels != null)
             IconButton(
-              constraints: compact ? const BoxConstraints.tightFor(width: 32, height: 32) : null,
-              padding: compact ? const EdgeInsets.all(4) : null,
+              constraints: compact ? const BoxConstraints.tightFor(width: 28, height: 32) : null,
+              padding: compact ? const EdgeInsets.all(2) : null,
               style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
               visualDensity: compact ? VisualDensity.compact : null,
               tooltip: Strings.of(context).rigBonesAndLayers,
@@ -654,8 +851,8 @@ class _TopBar extends StatelessWidget {
               onPressed: onPanels,
             ),
           IconButton(
-            constraints: compact ? const BoxConstraints.tightFor(width: 32, height: 32) : null,
-            padding: compact ? const EdgeInsets.all(4) : null,
+            constraints: compact ? const BoxConstraints.tightFor(width: 28, height: 32) : null,
+            padding: compact ? const EdgeInsets.all(2) : null,
             style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
             visualDensity: compact ? VisualDensity.compact : null,
             tooltip: Strings.of(context).undo,
@@ -663,8 +860,8 @@ class _TopBar extends StatelessWidget {
             onPressed: controller.canUndo ? controller.undo : null,
           ),
           IconButton(
-            constraints: compact ? const BoxConstraints.tightFor(width: 32, height: 32) : null,
-            padding: compact ? const EdgeInsets.all(4) : null,
+            constraints: compact ? const BoxConstraints.tightFor(width: 28, height: 32) : null,
+            padding: compact ? const EdgeInsets.all(2) : null,
             style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
             visualDensity: compact ? VisualDensity.compact : null,
             tooltip: Strings.of(context).redo,
@@ -917,45 +1114,98 @@ class _ToolRail extends StatelessWidget {
   }
 }
 
-/// Floating view controls at the canvas's top right: multi-select, snapping
-/// and fit-to-view.
+/// Floating view controls at the canvas's top right: overlay toggles, ghosts,
+/// multi-select, snapping and fit-to-view.
 class _ViewPill extends StatelessWidget {
-  const _ViewPill({required this.controller, required this.onFit});
+  const _ViewPill({
+    required this.controller,
+    required this.showBones,
+    required this.showPixelGrid,
+    required this.showBoneLabels,
+    required this.onToggleBones,
+    required this.onToggleGrid,
+    required this.onToggleLabels,
+    required this.onFit,
+  });
 
   final RigEditorController controller;
+  final bool showBones;
+  final bool showPixelGrid;
+  final bool showBoneLabels;
+  final VoidCallback onToggleBones;
+  final VoidCallback onToggleGrid;
+  final VoidCallback onToggleLabels;
   final VoidCallback onFit;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = Strings.of(context);
+    final ghostsOn = controller.ghostSkeleton || controller.ghostArtwork;
 
     Widget button(Key? key, String label, IconData icon, {bool on = false, required VoidCallback onPressed}) =>
         IconButton(
           key: key,
           tooltip: label,
           isSelected: on,
-          icon: Icon(icon, size: 20),
+          icon: Icon(icon, size: 19),
           style: IconButton.styleFrom(
-            minimumSize: const Size(44, 44),
+            minimumSize: const Size(40, 40),
             foregroundColor: on ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
             backgroundColor: on ? theme.colorScheme.primaryContainer : null,
-            shape: CircleBorder(side: BorderSide(color: on ? theme.colorScheme.primary : Colors.transparent, width: 2)),
+            shape: CircleBorder(side: BorderSide(color: on ? theme.colorScheme.primary : Colors.transparent, width: 1.5)),
           ),
           onPressed: onPressed,
         );
 
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(color: theme.dividerColor),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          button(
+            const ValueKey('rig-toggle-bones'),
+            showBones ? 'Hide bones (H)' : 'Show bones (H)',
+            showBones ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            on: showBones,
+            onPressed: onToggleBones,
+          ),
+          button(
+            const ValueKey('rig-toggle-grid'),
+            'Pixel grid',
+            Icons.grid_on,
+            on: showPixelGrid,
+            onPressed: onToggleGrid,
+          ),
+          button(
+            const ValueKey('rig-toggle-labels'),
+            'Bone labels',
+            Icons.label_outline,
+            on: showBoneLabels,
+            onPressed: onToggleLabels,
+          ),
+          if (controller.mode == RigMode.setup)
+            button(
+              const ValueKey('rig-toggle-weights'),
+              'Weight heatmap',
+              Icons.gradient,
+              on: controller.showInfluenceOverlay,
+              onPressed: () => controller.showInfluenceOverlay = !controller.showInfluenceOverlay,
+            ),
+          if (controller.mode == RigMode.animate)
+            button(
+              const ValueKey('rig-toggle-ghosts'),
+              'Onion skin ghosts (G)',
+              Icons.layers_outlined,
+              on: ghostsOn,
+              onPressed: () => controller.updateGhosts(skeleton: !ghostsOn, artwork: !ghostsOn),
+            ),
           button(
             const ValueKey('rig-multi-select'),
             strings.rigSelectMultiple,
@@ -1133,26 +1383,52 @@ class _PaintBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             ChoiceChip(
+              key: const ValueKey('paint-mode-brush'),
+              label: const Text('Brush'),
+              selected: controller.paintMode == InfluencePaintMode.brush,
+              visualDensity: VisualDensity.compact,
+              onSelected: (_) => controller.paintMode = InfluencePaintMode.brush,
+            ),
+            const SizedBox(width: 4),
+            ChoiceChip(
+              key: const ValueKey('paint-mode-island'),
+              label: const Text('Island'),
+              selected: controller.paintMode == InfluencePaintMode.island,
+              visualDensity: VisualDensity.compact,
+              onSelected: (_) => controller.paintMode = InfluencePaintMode.island,
+            ),
+            const SizedBox(width: 8),
+            ChoiceChip(
               key: const ValueKey('paint-erase'),
               label: Text(Strings.of(context).rigErase),
               selected: erase,
               visualDensity: VisualDensity.compact,
               onSelected: (v) => controller.influenceErase = v,
             ),
+            if (controller.paintMode == InfluencePaintMode.brush) ...[
+              const SizedBox(width: 8),
+              Text(Strings.of(context).size, style: theme.textTheme.labelMedium),
+              IconButton(
+                key: const ValueKey('paint-size-down'),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.remove, size: 16),
+                onPressed: () => controller.brushSize = controller.brushSize - 1,
+              ),
+              Text('${controller.brushSize}', style: theme.textTheme.labelMedium),
+              IconButton(
+                key: const ValueKey('paint-size-up'),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add, size: 16),
+                onPressed: () => controller.brushSize = controller.brushSize + 1,
+              ),
+            ],
             const SizedBox(width: 8),
-            Text(Strings.of(context).size, style: theme.textTheme.labelMedium),
-            IconButton(
-              key: const ValueKey('paint-size-down'),
+            ActionChip(
+              key: const ValueKey('paint-auto-weight'),
+              avatar: const Icon(Icons.auto_fix_high, size: 14),
+              label: const Text('Auto-weight'),
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.remove, size: 16),
-              onPressed: () => controller.brushSize = controller.brushSize - 1,
-            ),
-            Text('${controller.brushSize}', style: theme.textTheme.labelMedium),
-            IconButton(
-              key: const ValueKey('paint-size-up'),
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.add, size: 16),
-              onPressed: () => controller.brushSize = controller.brushSize + 1,
+              onPressed: controller.rig.bones.isEmpty ? null : () => controller.autoWeightLayers(),
             ),
             const SizedBox(width: 8),
             DropdownButton<String?>(

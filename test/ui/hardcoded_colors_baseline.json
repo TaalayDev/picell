@@ -3,7 +3,6 @@
   "lib/ui/screens/effect_icon_generator_screen.dart": 4,
   "lib/ui/screens/project_detail_screen.dart": 3,
   "lib/ui/screens/rig_editor/rig_canvas.dart": 5,
-  "lib/ui/screens/rig_editor/rig_panels.dart": 1,
   "lib/ui/screens/rig_editor/rig_style.dart": 1,
   "lib/ui/screens/tileset_generator/tileset_canvas_painter.dart": 1,
   "lib/ui/screens/tileset_generator/tileset_creator_canvas.dart": 1,

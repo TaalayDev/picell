@@ -230,7 +230,11 @@ class PixelDrawController extends _$PixelDrawController {
   /// rest pose, or the animation its baked frames live in.
   Rig? rigForState(int stateId) {
     for (final rig in RigDocument.decode(_rigData)) {
-      if (rig.stateId == stateId || rig.outputStateId == stateId) return rig;
+      if (rig.stateId == stateId ||
+          rig.outputStateId == stateId ||
+          rig.clips.any((c) => c.outputStateId == stateId)) {
+        return rig;
+      }
     }
     return null;
   }
@@ -290,19 +294,22 @@ class PixelDrawController extends _$PixelDrawController {
 
   /// Frames that baking [rig] would delete although they hold hand-painted
   /// pixels (a shorter clip drops its tail frames). Ask before going ahead.
-  List<AnimationFrame> rigBakeLosses(Rig rig) => RigBakePlanner.removalsWithEdits(rig: rig, frames: state.frames);
+  List<AnimationFrame> rigBakeLosses(Rig rig, {bool allClips = false}) => allClips
+      ? RigBakePlanner.removalsWithEditsAllClips(rig: rig, frames: state.frames)
+      : RigBakePlanner.removalsWithEdits(rig: rig, frames: state.frames);
 
   /// Saves [rig] and, when [bake] is set and it has keyframes, bakes its clip
-  /// into the rig's output animation. The bake is one undo step. The rest
-  /// pose is only read; frames already baked are refreshed in place, so hand
-  /// edits on their cleanup layers survive.
-  ///
-  /// Returns the rig as stored (it now knows its output animation). If the
-  /// bake fails the rig is still saved and the error is rethrown.
-  /// [onProgress] (0..1) follows the bake, which runs in the background for
-  /// big canvases and long clips.
-  Future<Rig> applyRig(Rig rig, {bool bake = true, void Function(double progress)? onProgress}) async {
-    if (!bake || !RigBakeService.canBake(rig)) {
+  /// (or all bakeable clips when [bakeAllClips] is true) into output animations.
+  Future<Rig> applyRig(
+    Rig rig, {
+    bool bake = true,
+    bool bakeAllClips = false,
+    void Function(double progress)? onProgress,
+  }) async {
+    final canBakeAny = bakeAllClips
+        ? rig.clips.any(RigBakeService.canBakeClip)
+        : RigBakeService.canBake(rig);
+    if (!bake || !canBakeAny) {
       saveRig(rig);
       return rig;
     }
@@ -311,15 +318,25 @@ class PixelDrawController extends _$PixelDrawController {
     _saveState();
     final RigBakeResult result;
     try {
-      result = await _rigBakeService.bake(
-        projectId: project.id,
-        rig: rig,
-        states: state.animationStates,
-        frames: state.frames,
-        width: state.width,
-        height: state.height,
-        onProgress: onProgress,
-      );
+      result = bakeAllClips
+          ? await _rigBakeService.bakeAllClips(
+              projectId: project.id,
+              rig: rig,
+              states: state.animationStates,
+              frames: state.frames,
+              width: state.width,
+              height: state.height,
+              onProgress: onProgress,
+            )
+          : await _rigBakeService.bake(
+              projectId: project.id,
+              rig: rig,
+              states: state.animationStates,
+              frames: state.frames,
+              width: state.width,
+              height: state.height,
+              onProgress: onProgress,
+            );
     } catch (_) {
       _undoRedoService.discardLastSavedState();
       state = state.copyWith(canUndo: canUndo, canRedo: canRedo);

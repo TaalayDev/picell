@@ -44,8 +44,14 @@ class PvChip extends StatelessWidget {
             Icon(icon, size: dense ? 11 : 13, color: c),
             const SizedBox(width: 4),
           ],
-          Text(label,
-              style: pv.body(size: dense ? 10 : 11, color: solid ? pv.textPrimary : c, weight: FontWeight.w700)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: pv.body(size: dense ? 10 : 11, color: solid ? pv.textPrimary : c, weight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );

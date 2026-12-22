@@ -38,8 +38,28 @@ abstract final class RigSolver {
   /// Shared evaluation for canvas, baking and GIFs. Frozen joints override
   /// inherited motion and IK; their descendants follow the held world pose.
   static SolvedRig solveClip(Rig rig, RigClip clip, double time) {
-    final solved = solveIk(
-        rig, PoseInterpolator.sample(clip, rig.bones, time), PoseInterpolator.sampleIk(clip, rig.ikChains, time));
+    final sampledIk = PoseInterpolator.sampleIkWithMix(clip, rig.ikChains, time);
+    return solveClipSampled(
+      rig,
+      clip,
+      time,
+      PoseInterpolator.sample(clip, rig.bones, time),
+      {for (final e in sampledIk.entries) e.key: e.value.target},
+      ikMix: {for (final e in sampledIk.entries) e.key: e.value.mix},
+    );
+  }
+
+  /// Like [solveClip], reusing pre-sampled poses and IK targets to avoid
+  /// redundant interpolation when the caller also inspects them directly.
+  static SolvedRig solveClipSampled(
+    Rig rig,
+    RigClip clip,
+    double time,
+    Map<String, BonePose> sampledPoses,
+    Map<String, Offset> sampledIk, {
+    Map<String, double> ikMix = const {},
+  }) {
+    final solved = solveIk(rig, sampledPoses, sampledIk, mix: ikMix);
     if (clip.freezes.isEmpty) return solved;
     final frame = (clip.loop && clip.length > 0
             ? ((time % clip.length) + clip.length) % clip.length
@@ -88,13 +108,29 @@ abstract final class RigSolver {
   /// Rotation limits are respected, so a chain that cannot bend far enough
   /// falls short rather than breaking its limits. A target out of reach
   /// leaves the chain straight and pointing at it.
-  static SolvedRig solveIk(Rig rig, Map<String, BonePose> poses, Map<String, Offset> targets) {
+  static SolvedRig solveIk(
+    Rig rig,
+    Map<String, BonePose> poses,
+    Map<String, Offset> targets, {
+    Map<String, double> mix = const {},
+  }) {
     var current = Map<String, BonePose>.of(poses);
     for (final chain in rig.ikChains) {
       final target = targets[chain.id];
       final bones = rig.chainBones(chain);
-      if (target == null || bones.isEmpty) continue;
-      current = _solveChain(rig, current, bones, chain.bend, target, chainTipPoint(rig, chain));
+      final weight = (mix[chain.id] ?? 1.0).clamp(0.0, 1.0);
+      if (target == null || bones.isEmpty || weight <= 0) continue;
+      final solved = _solveChain(rig, current, bones, chain.bend, target, chainTipPoint(rig, chain));
+      if (weight >= 1.0) {
+        current = solved;
+      } else {
+        for (final b in bones) {
+          final fk = current[b.id] ?? BonePose.rest;
+          final ik = solved[b.id] ?? fk;
+          final blended = _limit(b, fk.rotation + (ik.rotation - fk.rotation) * weight);
+          current[b.id] = fk.copyWith(rotation: blended);
+        }
+      }
     }
     return SolvedRig(world: solve(rig, current), poses: current);
   }
@@ -146,6 +182,14 @@ abstract final class RigSolver {
     return solve(rig, poses)[parent] ?? Affine2.identity;
   }
 
+  /// [v] in the bone's own frame after its pose's scaling along [restAngle].
+  static Offset _scaled(Offset v, double restAngle, BonePose pose) {
+    if (!pose.isScaled) return v;
+    final sx = math.max(BonePose.minScale, pose.scaleX);
+    final sy = math.max(BonePose.minScale, pose.scaleY);
+    return Affine2.scaleAlong(sx, sy, restAngle, Offset.zero).apply(v);
+  }
+
   /// [v] in the bone's own frame after its pose's mirroring.
   static Offset _flipped(Offset v, BonePose pose) => Offset(pose.flipX ? -v.dx : v.dx, pose.flipY ? -v.dy : v.dy);
 
@@ -158,7 +202,7 @@ abstract final class RigSolver {
     final pose = start[bone.id] ?? BonePose.rest;
 
     final toTarget = inverse.apply(target) - bone.head - pose.translation;
-    final tail = _flipped((endpoint ?? bone.tail) - bone.head, pose);
+    final tail = _flipped(_scaled((endpoint ?? bone.tail) - bone.head, bone.restAngle, pose), pose);
     if (toTarget.distance < 1e-9 || tail.distance < 1e-9) return start;
 
     final rotation = _limit(bone, _nearest(_degrees(toTarget.direction - tail.direction), pose.rotation));
@@ -166,12 +210,13 @@ abstract final class RigSolver {
   }
 
   /// Two bones, exactly. Works in the space the chain's root hangs in, where
-  /// the hand is `head1 + t1 + R(a1)·F1(u + R(a2)·F2(tail2 - head2))` with
-  /// `u` the offset from the first joint to the second. Only the distance to
-  /// the target depends on the second angle, so it comes from the law of
+  /// the hand is `head1 + t1 + R(a1)·F1(S1(u + R(a2)·F2(S2(tail2 - head2))))`
+  /// with `u` the offset from the first joint to the second. Only the distance
+  /// to the target depends on the second angle, so it comes from the law of
   /// cosines (two solutions: the bend); the first angle then just aims.
   ///
-  /// Returns null when the geometry is degenerate (a zero-length bone).
+  /// Returns null when the geometry is degenerate (a zero-length bone) or when
+  /// the upper bone has non-uniform scaling (falling back to CCD search).
   static Map<String, BonePose>? _solveTwoBones(
     Rig rig,
     Map<String, BonePose> start,
@@ -186,8 +231,14 @@ abstract final class RigSolver {
     final p1 = start[upper.id] ?? BonePose.rest;
     final p2 = start[lower.id] ?? BonePose.rest;
 
-    final u = lower.head + p2.translation - upper.head;
-    final b = _flipped((endpoint ?? lower.tail) - lower.head, p2);
+    // Non-uniform parent scaling turns the lower joint's circle into an
+    // ellipse; delegate to CCD search which evaluates full affine transforms.
+    final sx1 = math.max(BonePose.minScale, p1.scaleX);
+    final sy1 = math.max(BonePose.minScale, p1.scaleY);
+    if ((sx1 - sy1).abs() > 1e-6) return null;
+
+    final u = (lower.head + p2.translation - upper.head) * sx1;
+    final b = _flipped(_scaled((endpoint ?? lower.tail) - lower.head, lower.restAngle, p2), p2) * sx1;
     final v = inverse.apply(target) - upper.head - p1.translation;
     final lu = u.distance, lb = b.distance;
     if (lu < 1e-9 || lb < 1e-9) return null;

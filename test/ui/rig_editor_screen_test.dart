@@ -34,15 +34,45 @@ void main() {
     await tester.tap(find.text('Done'));
   }
 
-  /// Scrolls the side panel until [target] is on screen; the panel builds its
-  /// sections lazily, so lower ones do not exist until reached.
+  /// Scrolls the side panel (and switches inspector tabs if needed) until
+  /// [target] is on screen.
   Future<void> inPanel(WidgetTester tester, Finder target) async {
-    final scrollable = find.descendant(of: find.byType(RigSidePanel), matching: find.byType(Scrollable)).first;
-    // Each section is one lazy list child, so start from the top.
-    tester.state<ScrollableState>(scrollable).position.jumpTo(0);
-    await tester.pump();
-    await tester.scrollUntilVisible(target, 120, scrollable: scrollable);
-    await tester.pump();
+    Future<bool> tryCurrentTab() async {
+      final scrollables = find.descendant(of: find.byType(RigSidePanel), matching: find.byType(Scrollable));
+      if (scrollables.evaluate().isEmpty) return target.evaluate().isNotEmpty;
+      final scrollable = scrollables.first;
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pump();
+      if (target.evaluate().isNotEmpty) {
+        await tester.ensureVisible(target.first);
+        await tester.pump();
+        return true;
+      }
+      try {
+        await tester.scrollUntilVisible(target, 120, scrollable: scrollable, maxScrolls: 30);
+        await tester.pump();
+        return target.evaluate().isNotEmpty;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    if (await tryCurrentTab()) return;
+    for (final key in const [
+      ValueKey('rig-tab-bones'),
+      ValueKey('rig-tab-layers'),
+      ValueKey('rig-tab-rigging'),
+      ValueKey('rig-tab-pose'),
+      ValueKey('rig-tab-ik'),
+      ValueKey('rig-tab-poses'),
+    ]) {
+      final tab = find.byKey(key);
+      if (tab.evaluate().isEmpty) continue;
+      await tester.tap(tab);
+      await tester.pump();
+      if (await tryCurrentTab()) return;
+    }
+    // Let the caller's assertion report the missing target cleanly if not found.
   }
 
   Future<void> open(WidgetTester tester,
@@ -130,6 +160,8 @@ void main() {
         theme: dark.copyWith(
           textTheme: dark.textTheme.apply(bodyColor: Colors.black, displayColor: Colors.black),
         ));
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     final body = find.text('Body').first;
     final localTheme = Theme.of(tester.element(body));
     final tokens = PvTokens.fromTheme(AppTheme.defaultTheme);
@@ -153,6 +185,8 @@ void main() {
     expect(find.byKey(const ValueKey('rig-mode-tabs')), findsOneWidget);
     await tester.tap(find.byTooltip('Bones and layers'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     expect(Theme.of(tester.element(find.text('Body').first)).textTheme.bodyMedium!.color,
         PvTokens.fromTheme(AppTheme.defaultTheme).textPrimary);
     expect(tester.takeException(), isNull);
@@ -163,6 +197,8 @@ void main() {
     expect(find.text('Walk'), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
     expect(find.textContaining('drag on the canvas'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     expect(find.text('Body'), findsOneWidget);
     expect(find.text('Arm'), findsOneWidget);
   });
@@ -187,6 +223,8 @@ void main() {
     await tester.pump();
     await drag(tester, const Offset(0, -100), const Offset(0, 100));
 
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     await tester.tap(find.byTooltip('Choose the bone that moves Arm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('bone_1').last);
@@ -367,6 +405,8 @@ void main() {
 
   testWidgets('selecting a layer then drawing a bone binds the bone to it', (tester) async {
     await open(tester);
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     await tester.tap(find.text('Arm'));
     await tester.pump();
     expect(find.byKey(const ValueKey('armed-layer-banner')), findsOneWidget);
@@ -386,6 +426,8 @@ void main() {
 
   testWidgets('the banner lets go of the armed layer', (tester) async {
     await open(tester);
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     await tester.tap(find.text('Arm'));
     await tester.pump();
     await tester.tap(find.byTooltip('Don\'t bind a layer'));
@@ -578,7 +620,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Bones and layers'));
     await tester.pumpAndSettle();
-    expect(find.text('Bones'), findsOneWidget);
+    expect(find.text('Bones'), findsAtLeastNWidgets(1));
+    await tester.tap(find.byKey(const ValueKey('rig-tab-layers')));
+    await tester.pump();
     expect(find.text('Body'), findsOneWidget);
   });
 
@@ -1249,11 +1293,9 @@ void main() {
     ]);
     RigEditorController controller(WidgetTester tester) => tester.widget<RigCanvas>(find.byType(RigCanvas)).controller;
     Future<void> showControl(WidgetTester tester, Finder target) async {
-      final scrollable = find.descendant(of: find.byType(RigSidePanel), matching: find.byType(Scrollable)).first;
-      if (target.evaluate().isEmpty) {
-        await tester.scrollUntilVisible(target, 120, scrollable: scrollable);
-      } else {
-        await tester.ensureVisible(target);
+      await inPanel(tester, target);
+      if (target.evaluate().isNotEmpty) {
+        await tester.ensureVisible(target.first);
       }
       await tester.pumpAndSettle();
     }

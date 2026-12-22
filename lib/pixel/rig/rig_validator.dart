@@ -138,14 +138,16 @@ abstract final class RigValidator {
     for (final clip in rig.clips) {
       final lost = clip.keyframes.where((k) => !bones.containsKey(k.boneId)).length +
           clip.ikKeyframes.where((k) => !chains.containsKey(k.chainId)).length +
-          clip.orderKeyframes.where((k) => !bones.containsKey(k.boneId)).length;
+          clip.orderKeyframes.where((k) => !bones.containsKey(k.boneId)).length +
+          clip.swapKeyframes.where((k) => !bones.containsKey(k.boneId)).length;
       if (lost > 0) {
         out.add(RigIssue(
             RigIssueSeverity.warning, 'Clip "${clip.name}" has $lost keys for bones or chains that are gone.'));
       }
       final late = clip.keyframes.where((k) => k.time >= clip.length).length +
           clip.ikKeyframes.where((k) => k.time >= clip.length).length +
-          clip.orderKeyframes.where((k) => k.time >= clip.length).length;
+          clip.orderKeyframes.where((k) => k.time >= clip.length).length +
+          clip.swapKeyframes.where((k) => k.time >= clip.length).length;
       if (late > 0) {
         out.add(RigIssue(RigIssueSeverity.warning, 'Clip "${clip.name}" has $late keys after its last frame.'));
       }

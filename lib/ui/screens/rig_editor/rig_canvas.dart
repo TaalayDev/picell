@@ -18,12 +18,25 @@ import '../../../pixel/rig/rig_influence_paint.dart';
 /// One finger (or the mouse) drives the active tool; two fingers pan and
 /// zoom; the scroll wheel pans, and zooms while Ctrl/Cmd is held.
 class RigCanvas extends StatefulWidget {
-  const RigCanvas({super.key, required this.controller, required this.image});
+  const RigCanvas({
+    super.key,
+    required this.controller,
+    required this.image,
+    this.showBones = true,
+    this.showPixelGrid = true,
+    this.showBoneLabels = false,
+  });
 
   final RigEditorController controller;
 
   /// The composited rest pose, or null while it is still being prepared.
   final ui.Image? image;
+
+  /// Toggles rendering of bones, joints, IK handles, and sockets so artists
+  /// can inspect clean pixel art without overlays.
+  final bool showBones;
+  final bool showPixelGrid;
+  final bool showBoneLabels;
 
   @override
   State<RigCanvas> createState() => RigCanvasState();
@@ -92,6 +105,7 @@ class RigCanvasState extends State<RigCanvas> {
   _Drag? _drag;
   _PoseDrag? _poseDrag;
   _IkDrag? _ikDrag;
+  _SocketDrag? _socketDrag;
   _PlacementDrag? _placementDrag;
   Offset? _draftHead;
   Offset? _draftTail;
@@ -230,6 +244,17 @@ class RigCanvasState extends State<RigCanvas> {
     if (c.mode == RigMode.animate && c.selectedBoneIds.length <= 1 && _beginIkDrag(p, tolerance)) return;
     switch (c.tool) {
       case RigTool.select:
+        // In Setup mode, allow dragging attachment sockets directly on canvas.
+        if (c.mode == RigMode.setup && widget.showBones) {
+          for (final socket in c.rig.attachments.reversed) {
+            final pos = c.attachmentPosition(socket);
+            if ((p - pos).distance <= tolerance) {
+              c.beginGesture();
+              _socketDrag = _SocketDrag(socket.id, socket.boneId, grabOffset: pos - p);
+              return;
+            }
+          }
+        }
         final hit = c.hitTest(p, tolerance);
         if (hit == null && c.multiSelectEnabled) {
           setState(() {
@@ -240,7 +265,7 @@ class RigCanvasState extends State<RigCanvas> {
         }
         if (hit == null || !c.selectedBoneIds.contains(hit.boneId)) c.selectBone(hit?.boneId);
         // Reshaping the skeleton is a setup edit; animate mode only selects.
-        if (hit == null || c.mode == RigMode.animate) return;
+        if (hit == null || c.mode == RigMode.animate || c.isBoneLocked(hit.boneId)) return;
         c.beginGesture();
         _drag = _Drag(hit, start: p);
       case RigTool.rotate:
@@ -293,6 +318,10 @@ class RigCanvasState extends State<RigCanvas> {
         );
       case RigTool.paintInfluence:
         if (!c.canPaintInfluence) return;
+        if (c.paintMode == InfluencePaintMode.island) {
+          c.floodAssignIsland(p);
+          return;
+        }
         c.beginGesture();
         _paintLast = p;
         c.paintInfluence(p, p);
@@ -352,6 +381,19 @@ class RigCanvasState extends State<RigCanvas> {
         placing.applied = wanted;
       } else {
         c.dragPlacementHandle(placing.handle, p);
+      }
+      return;
+    }
+    final socket = _socketDrag;
+    if (socket != null) {
+      final b = c.bone(socket.boneId);
+      if (b != null) {
+        final worldPos = c.snapToPixel(p + socket.grabOffset);
+        final rel = worldPos - b.head;
+        final rad = -b.restAngle * math.pi / 180;
+        final lx = rel.dx * math.cos(rad) - rel.dy * math.sin(rad);
+        final ly = rel.dx * math.sin(rad) + rel.dy * math.cos(rad);
+        c.updateAttachment(socket.socketId, x: (lx * 2).roundToDouble() / 2, y: (ly * 2).roundToDouble() / 2);
       }
       return;
     }
@@ -467,7 +509,7 @@ class RigCanvasState extends State<RigCanvas> {
       return;
     }
     _placementDrag = null;
-    if (_drag != null || _poseDrag != null || _ikDrag != null) {
+    if (_drag != null || _poseDrag != null || _ikDrag != null || _socketDrag != null) {
       final dragged = _drag;
       if (dragged != null && dragged.hit.part != RigHitPart.tail && dragged.applied != Offset.zero) {
         if (!_bypassSnap && c.selectedBoneIds.length <= 1) {
@@ -475,10 +517,13 @@ class RigCanvasState extends State<RigCanvas> {
         }
       }
       c.endGesture();
-      _drag = null;
-      _hoverJoint = null;
-      _poseDrag = null;
-      _ikDrag = null;
+      setState(() {
+        _drag = null;
+        _hoverJoint = null;
+        _poseDrag = null;
+        _ikDrag = null;
+        _socketDrag = null;
+      });
     }
     final head = _draftHead, tail = _draftTail;
     if (head != null && tail != null) {
@@ -494,11 +539,14 @@ class RigCanvasState extends State<RigCanvas> {
     }
     _boxStart = _boxEnd = null;
     _placementDrag = null;
-    if (_drag != null || _poseDrag != null || _ikDrag != null) {
+    if (_drag != null || _poseDrag != null || _ikDrag != null || _socketDrag != null) {
       c.endGesture();
-      _drag = null;
-      _poseDrag = null;
-      _ikDrag = null;
+      setState(() {
+        _drag = null;
+        _poseDrag = null;
+        _ikDrag = null;
+        _socketDrag = null;
+      });
     }
     _clearDraft();
   }
@@ -584,6 +632,10 @@ class RigCanvasState extends State<RigCanvas> {
                 image: widget.image,
                 scale: _scale,
                 offset: _offset,
+                showBones: widget.showBones,
+                showPixelGrid: widget.showPixelGrid,
+                showBoneLabels: widget.showBoneLabels,
+                activePoseDrag: _poseDrag,
                 draftHead: _draftHead,
                 draftTail: _draftTail,
                 snapAnchor: _draftParent != null
@@ -597,6 +649,7 @@ class RigCanvasState extends State<RigCanvas> {
                 boneColor: context.pv.textPrimary.withValues(alpha: 0.85),
                 selectedColor: theme.colorScheme.primary,
                 ikColor: theme.colorScheme.tertiary,
+                socketColor: context.pv.warn,
                 jointFill: context.pv.surface,
               ),
             ),
@@ -615,6 +668,14 @@ class _PlacementDrag {
 
   /// Whole-pixel offset already applied when moving.
   Offset applied = Offset.zero;
+}
+
+/// A drag of an attachment socket in Setup mode.
+class _SocketDrag {
+  _SocketDrag(this.socketId, this.boneId, {required this.grabOffset});
+  final String socketId;
+  final String boneId;
+  final Offset grabOffset;
 }
 
 /// A drag of an IK chain's target.
@@ -718,6 +779,10 @@ class _RigPainter extends CustomPainter {
     required this.image,
     required this.scale,
     required this.offset,
+    required this.showBones,
+    required this.showPixelGrid,
+    required this.showBoneLabels,
+    required this.activePoseDrag,
     required this.draftHead,
     required this.draftTail,
     required this.snapAnchor,
@@ -726,6 +791,7 @@ class _RigPainter extends CustomPainter {
     required this.boneColor,
     required this.selectedColor,
     required this.ikColor,
+    required this.socketColor,
     required this.jointFill,
   }) : super(repaint: controller);
 
@@ -736,10 +802,14 @@ class _RigPainter extends CustomPainter {
   final ui.Image? image;
   final double scale;
   final Offset offset;
+  final bool showBones;
+  final bool showPixelGrid;
+  final bool showBoneLabels;
+  final _PoseDrag? activePoseDrag;
   final Offset? draftHead;
   final Offset? draftTail;
   final Offset? snapAnchor;
-  final Color background, gridColor, boneColor, selectedColor, ikColor, jointFill;
+  final Color background, gridColor, boneColor, selectedColor, ikColor, socketColor, jointFill;
 
   /// Tints every pixel with the colour of the bone that moves it, and
   /// outlines the brush, so painting shows what it does.
@@ -808,7 +878,7 @@ class _RigPainter extends CustomPainter {
                   ColorFilter.mode(entry.key < controller.time ? Colors.cyan : Colors.pink, BlendMode.srcATop));
       }
     }
-    if (scale >= 8) {
+    if (showPixelGrid && scale >= 8) {
       final grid = Paint()
         ..color = gridColor.withValues(alpha: 0.5)
         ..strokeWidth = 0.5;
@@ -827,9 +897,12 @@ class _RigPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
 
-    if (controller.mode == RigMode.setup && controller.tool == RigTool.paintInfluence) {
+    if (controller.mode == RigMode.setup &&
+        (controller.tool == RigTool.paintInfluence || controller.showInfluenceOverlay)) {
       _paintInfluence(canvas, area);
     }
+
+    if (!showBones) return;
 
     final animating = controller.mode == RigMode.animate;
     if (animating && controller.ghostSkeleton) {
@@ -838,6 +911,7 @@ class _RigPainter extends CustomPainter {
           ..color = (frame < controller.time ? Colors.cyan : Colors.pink).withValues(alpha: controller.ghostOpacity)
           ..strokeWidth = 2;
         for (final b in controller.bonesAt(frame)) {
+          if (controller.isBoneHidden(b.bone.id)) continue;
           canvas.drawLine(_s(b.head), _s(b.tail), ghostPaint);
           canvas.drawCircle(_s(b.head), 3, ghostPaint);
         }
@@ -854,29 +928,58 @@ class _RigPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1);
     }
+    // Paint gold diamond crosshair pins for attachment sockets.
     for (final a in controller.rig.attachments) {
       final p = _s(controller.attachmentPosition(a));
-      canvas.drawLine(
-          p - const Offset(5, 0),
-          p + const Offset(5, 0),
-          Paint()
-            ..color = ikColor
-            ..strokeWidth = 2);
-      canvas.drawLine(
-          p - const Offset(0, 5),
-          p + const Offset(0, 5),
-          Paint()
-            ..color = ikColor
-            ..strokeWidth = 2);
+      final diamond = Path()
+        ..moveTo(p.dx, p.dy - 6)
+        ..lineTo(p.dx + 6, p.dy)
+        ..lineTo(p.dx, p.dy + 6)
+        ..lineTo(p.dx - 6, p.dy)
+        ..close();
+      canvas.drawPath(diamond, Paint()..color = Colors.black.withValues(alpha: 0.55));
+      canvas.drawPath(
+        diamond,
+        Paint()
+          ..color = socketColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8,
+      );
+      final cross = Paint()
+        ..color = socketColor
+        ..strokeWidth = 1.4;
+      canvas.drawLine(p - const Offset(3.5, 0), p + const Offset(3.5, 0), cross);
+      canvas.drawLine(p - const Offset(0, 3.5), p + const Offset(0, 3.5), cross);
       final label = TextPainter(
-          text: TextSpan(text: a.name, style: TextStyle(color: ikColor, fontSize: 11)),
+          text: TextSpan(
+              text: a.name,
+              style: TextStyle(color: socketColor, fontSize: 10.5, fontWeight: FontWeight.w600)),
           textDirection: TextDirection.ltr)
         ..layout();
-      label.paint(canvas, p + const Offset(7, -7));
+      label.paint(canvas, p + const Offset(8, -7));
     }
+
+    // Rotation limit arc wedge for the currently selected bone.
+    final selBone = controller.selectedBone;
+    if (selBone != null &&
+        !controller.isBoneHidden(selBone.id) &&
+        (selBone.minAngle != null || selBone.maxAngle != null)) {
+      final shown = controller.displayBone(selBone.id);
+      if (shown != null) {
+        _paintLimitArc(canvas, shown);
+      }
+    }
+
     for (final d in controller.displayBones) {
       final id = d.bone.id;
-      _paintBone(canvas, d.head, d.tail, selected: controller.selectedBoneIds.contains(id), hasParts: _hasParts(id));
+      if (controller.isBoneHidden(id)) continue;
+      final locked = controller.isBoneLocked(id);
+      final selected = controller.selectedBoneIds.contains(id);
+      _paintBone(canvas, d.head, d.tail, selected: selected, hasParts: _hasParts(id), locked: locked);
+      if (showBoneLabels) {
+        final mid = (_s(d.head) + _s(d.tail)) / 2;
+        _paintReadoutChip(canvas, mid + const Offset(8, -8), d.bone.name, selected ? selectedColor : boneColor);
+      }
       if (animating && controller.jointFrozenAt(id, controller.time)) {
         final marker = _s(d.head) + const Offset(10, -10);
         canvas.drawRRect(
@@ -894,6 +997,21 @@ class _RigPainter extends CustomPainter {
       }
       if (animating && controller.keyAt(id, controller.time) != null) {
         _paintKeyMarker(canvas, _s(d.head));
+      }
+    }
+
+    // Live radial rotation arc / scale readout chip while actively posing.
+    final poseDrag = activePoseDrag;
+    if (animating && poseDrag != null) {
+      final shown = controller.displayBone(poseDrag.boneId);
+      if (shown != null) {
+        final pose = controller.poseOf(poseDrag.boneId);
+        if (poseDrag.isRotation) {
+          _paintLiveRotationArc(canvas, shown, pose.rotation);
+        } else if (poseDrag.isScale) {
+          final text = '${(pose.scaleX * 100).round()}% × ${(pose.scaleY * 100).round()}%';
+          _paintReadoutChip(canvas, _s(shown.tail) + const Offset(10, -12), text, selectedColor);
+        }
       }
     }
 
@@ -1099,39 +1217,136 @@ class _RigPainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _paintLimitArc(Canvas canvas, DisplayBone shown) {
+    final bone = shown.bone;
+    final minDeg = bone.minAngle ?? -180;
+    final maxDeg = bone.maxAngle ?? 180;
+    if (maxDeg <= minDeg) return;
+    final center = _s(shown.head);
+    final radius = math.max(18.0, math.min((_s(shown.tail) - center).distance * 0.65, 42.0));
+    final currentPoseDeg = controller.mode == RigMode.animate ? controller.shownPoseOf(bone.id).rotation : 0.0;
+    final restDir = (_s(shown.tail) - center).direction - currentPoseDeg * math.pi / 180;
+    final start = restDir + minDeg * math.pi / 180;
+    final sweep = (maxDeg - minDeg).clamp(0, 360) * math.pi / 180;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawArc(rect, start, sweep, true, Paint()..color = selectedColor.withValues(alpha: 0.14));
+    canvas.drawArc(
+      rect,
+      start,
+      sweep,
+      true,
+      Paint()
+        ..color = selectedColor.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  void _paintLiveRotationArc(Canvas canvas, DisplayBone shown, double degrees) {
+    final center = _s(shown.head);
+    final radius = math.max(22.0, math.min((_s(shown.tail) - center).distance * 0.75, 48.0));
+    final currentDir = (_s(shown.tail) - center).direction;
+    final sweep = degrees * math.pi / 180;
+    final restDir = currentDir - sweep;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawArc(
+      rect,
+      restDir,
+      sweep,
+      false,
+      Paint()
+        ..color = selectedColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2,
+    );
+    final sign = degrees > 0 ? '+' : '';
+    final label = '$sign${degrees.toStringAsFixed(1)}°';
+    _paintReadoutChip(canvas, center + Offset(radius + 8, -10), label, selectedColor);
+  }
+
+  void _paintReadoutChip(Canvas canvas, Offset pos, String text, Color accent) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: jointFill, fontSize: 10.5, fontFamily: 'monospace', fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(pos.dx - 5, pos.dy - 3, tp.width + 10, tp.height + 6),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(rect, Paint()..color = accent.withValues(alpha: 0.92));
+    tp.paint(canvas, pos);
+  }
+
   void _paintBone(Canvas canvas, Offset head, Offset tail,
-      {required bool selected, required bool hasParts, bool draft = false}) {
+      {required bool selected, required bool hasParts, bool draft = false, bool locked = false}) {
     final a = _s(head), b = _s(tail);
     final color = selected ? selectedColor : boneColor;
-    final alpha = draft ? 0.7 : (hasParts ? 1.0 : 0.6);
+    final alpha = locked ? 0.35 : (draft ? 0.7 : (hasParts ? 1.0 : 0.65));
 
-    // A dark casing keeps the line readable over any sprite colours.
-    final casing = Paint()
-      ..color = Colors.black.withValues(alpha: 0.55)
-      ..strokeWidth = selected ? 5 : 4
-      ..strokeCap = StrokeCap.round;
-    final line = Paint()
-      ..color = color.withValues(alpha: alpha)
-      ..strokeWidth = selected ? 3 : 2
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(a, b, casing);
-    canvas.drawLine(a, b, line);
-
-    // Tip: a small tick across the line so direction is readable.
     final dir = b - a;
-    if (dir.distance > 0) {
-      final n = Offset(-dir.dy, dir.dx) / dir.distance * 4;
-      canvas.drawLine(b - n, b + n, line);
+    final len = dir.distance;
+    if (len >= 6) {
+      // Tapered geometric bone wedge: reads clearly over busy pixel art and
+      // shows parent -> child direction immediately.
+      final unit = dir / len;
+      final normal = Offset(-unit.dy, unit.dx);
+      final shoulder = a + unit * math.min(len * 0.24, 9.0);
+      final halfW = math.min(selected ? 5.2 : 4.2, len * 0.22);
+      final wedge = Path()
+        ..moveTo(a.dx, a.dy)
+        ..lineTo(shoulder.dx + normal.dx * halfW, shoulder.dy + normal.dy * halfW)
+        ..lineTo(b.dx, b.dy)
+        ..lineTo(shoulder.dx - normal.dx * halfW, shoulder.dy - normal.dy * halfW)
+        ..close();
+
+      canvas.drawPath(
+        wedge,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = selected ? 3.5 : 2.6
+          ..strokeJoin = StrokeJoin.round,
+      );
+      canvas.drawPath(
+        wedge,
+        Paint()..color = color.withValues(alpha: selected ? 0.28 : 0.14),
+      );
+      canvas.drawPath(
+        wedge,
+        Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = selected ? 2.0 : 1.4
+          ..strokeJoin = StrokeJoin.round,
+      );
+    } else {
+      // Very short bones fall back to crisp cased line.
+      final casing = Paint()
+        ..color = Colors.black.withValues(alpha: 0.55)
+        ..strokeWidth = selected ? 5 : 4
+        ..strokeCap = StrokeCap.round;
+      final line = Paint()
+        ..color = color.withValues(alpha: alpha)
+        ..strokeWidth = selected ? 3 : 2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(a, b, casing);
+      canvas.drawLine(a, b, line);
     }
 
-    canvas.drawCircle(a, selected ? 6 : 5, Paint()..color = jointFill);
+    // Hollow joint circle at bone head.
+    final jointRadius = selected ? 5.5 : 4.5;
+    canvas.drawCircle(a, jointRadius + 1, Paint()..color = Colors.black.withValues(alpha: 0.55));
+    canvas.drawCircle(a, jointRadius, Paint()..color = jointFill);
     canvas.drawCircle(
       a,
-      selected ? 6 : 5,
+      jointRadius,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = color,
+        ..strokeWidth = selected ? 2.2 : 1.7
+        ..color = color.withValues(alpha: alpha),
     );
   }
 
@@ -1140,11 +1355,16 @@ class _RigPainter extends CustomPainter {
       old.image != image ||
       old.scale != scale ||
       old.offset != offset ||
+      old.showBones != showBones ||
+      old.showPixelGrid != showPixelGrid ||
+      old.showBoneLabels != showBoneLabels ||
+      old.activePoseDrag != activePoseDrag ||
       old.draftHead != draftHead ||
       old.draftTail != draftTail ||
       old.boneColor != boneColor ||
       old.selectedColor != selectedColor ||
       old.ikColor != ikColor ||
+      old.socketColor != socketColor ||
       old.snapAnchor != snapAnchor ||
       old.selectionBox != selectionBox ||
       old.ghostImages != ghostImages ||

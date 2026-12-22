@@ -104,18 +104,18 @@ abstract final class PoseInterpolator {
     return math.exp(math.log(a) + (math.log(b) - math.log(a)) * k);
   }
 
-  /// Where each IK chain's target is at [time], for the chains that have
-  /// keys. A chain without keys is absent: it is not solved.
-  ///
-  /// Targets travel in straight lines between keys. Before the first key the
-  /// target holds at the first; after the last it holds, or - when the clip
-  /// loops - travels back to the first key at `first.time + clip.length`.
-  static Map<String, Offset> sampleIk(RigClip clip, Iterable<IkChain> chains, double time) {
+  /// Where each IK chain's target and FK/IK blend weight (`mix`, 0..1) are at
+  /// [time]. Chains without keys are absent.
+  static Map<String, ({Offset target, double mix})> sampleIkWithMix(
+    RigClip clip,
+    Iterable<IkChain> chains,
+    double time,
+  ) {
     final byChain = <String, List<IkKeyframe>>{};
     for (final key in clip.ikKeyframes) {
       byChain.putIfAbsent(key.chainId, () => []).add(key);
     }
-    final out = <String, Offset>{};
+    final out = <String, ({Offset target, double mix})>{};
     final sampleTime = clip.loop && clip.length > 0
         ? ((time % clip.length) + clip.length) % clip.length
         : time.clamp(0.0, (clip.length - 1).toDouble());
@@ -124,15 +124,42 @@ abstract final class PoseInterpolator {
       if (all == null || all.isEmpty) continue;
       final contacts = all.where((key) => key.planted && key.time == sampleTime.floor());
       if (contacts.isNotEmpty) {
-        out[chain.id] = contacts.last.target;
+        out[chain.id] = (target: contacts.last.target, mix: contacts.last.mix);
         continue;
       }
       final keys = all.where((key) => !key.planted).toList();
       if (keys.isEmpty) continue;
       keys.sort((a, b) => a.time.compareTo(b.time));
-      out[chain.id] = _sampleTarget(clip, keys, time);
+      out[chain.id] = _sampleTargetAndMix(clip, keys, time);
     }
     return out;
+  }
+
+  /// Where each IK chain's target is at [time], for the chains that have
+  /// keys. A chain without keys is absent: it is not solved.
+  ///
+  /// Targets travel in straight lines between keys. Before the first key the
+  /// target holds at the first; after the last it holds, or - when the clip
+  /// loops - travels back to the first key at `first.time + clip.length`.
+  static Map<String, Offset> sampleIk(RigClip clip, Iterable<IkChain> chains, double time) {
+    final sampled = sampleIkWithMix(clip, chains, time);
+    return {for (final e in sampled.entries) e.key: e.value.target};
+  }
+
+  /// Active sprite/layer swap per bone at [time], stepped like [sampleOrder].
+  /// Bones returning to their default layer (null) are omitted.
+  static Map<String, String> sampleSwaps(RigClip clip, double time) {
+    if (clip.swapKeyframes.isEmpty) return const {};
+    final best = <String, SlotSwapKeyframe>{};
+    for (final k in clip.swapKeyframes) {
+      if (k.time > time) continue;
+      final current = best[k.boneId];
+      if (current == null || k.time >= current.time) best[k.boneId] = k;
+    }
+    return {
+      for (final e in best.entries)
+        if (e.value.layerKey != null) e.key: e.value.layerKey!,
+    };
   }
 
   /// How many layers each bone's artwork is moved in the stacking order at
@@ -154,7 +181,7 @@ abstract final class PoseInterpolator {
     };
   }
 
-  static Offset _sampleTarget(RigClip clip, List<IkKeyframe> keys, double time) {
+  static ({Offset target, double mix}) _sampleTargetAndMix(RigClip clip, List<IkKeyframe> keys, double time) {
     final loops = clip.loop && clip.length > 0;
     if (loops) {
       time = time % clip.length;
@@ -162,24 +189,28 @@ abstract final class PoseInterpolator {
     }
     final first = keys.first, last = keys.last;
 
-    Offset between(IkKeyframe from, num fromTime, IkKeyframe to, num toTime) {
+    ({Offset target, double mix}) between(IkKeyframe from, num fromTime, IkKeyframe to, num toTime) {
       final span = toTime - fromTime;
       final progress = span <= 0 ? 1.0 : (time - fromTime) / span;
-      return Offset.lerp(from.target, to.target, from.curve?.transform(progress) ?? ease(from.easing, progress))!;
+      final k = from.curve?.transform(progress) ?? ease(from.easing, progress);
+      return (
+        target: Offset.lerp(from.target, to.target, k)!,
+        mix: (from.mix + (to.mix - from.mix) * k).clamp(0.0, 1.0),
+      );
     }
 
     if (time < first.time) {
-      return loops ? between(last, last.time - clip.length, first, first.time) : first.target;
+      return loops ? between(last, last.time - clip.length, first, first.time) : (target: first.target, mix: first.mix);
     }
     if (time >= last.time) {
-      return loops ? between(last, last.time, first, first.time + clip.length) : last.target;
+      return loops ? between(last, last.time, first, first.time + clip.length) : (target: last.target, mix: last.mix);
     }
     for (var i = 0; i < keys.length - 1; i++) {
       if (time >= keys[i].time && time < keys[i + 1].time) {
         return between(keys[i], keys[i].time, keys[i + 1], keys[i + 1].time);
       }
     }
-    return last.target;
+    return (target: last.target, mix: last.mix);
   }
 
   static BonePose _fromKey(RigKeyframe k) => BonePose(

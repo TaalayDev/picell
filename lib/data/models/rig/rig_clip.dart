@@ -183,6 +183,9 @@ class IkKeyframe with EquatableMixin {
   /// A custom curve for the same segment; used instead of [easing] when set.
   final EasingCurve? curve;
 
+  /// FK/IK blend weight in `0..1` (1 = full IK, 0 = pure FK).
+  final double mix;
+
   const IkKeyframe({
     required this.time,
     required this.chainId,
@@ -190,6 +193,7 @@ class IkKeyframe with EquatableMixin {
     this.easing = RigEasing.linear,
     this.planted = false,
     this.curve,
+    this.mix = 1.0,
   });
 
   IkKeyframe copyWith({
@@ -199,6 +203,7 @@ class IkKeyframe with EquatableMixin {
     RigEasing? easing,
     bool? planted,
     EasingCurve? Function()? curve,
+    double? mix,
   }) {
     return IkKeyframe(
       time: time ?? this.time,
@@ -207,6 +212,7 @@ class IkKeyframe with EquatableMixin {
       easing: easing ?? this.easing,
       planted: planted ?? this.planted,
       curve: curve != null ? curve() : this.curve,
+      mix: (mix ?? this.mix).clamp(0.0, 1.0),
     );
   }
 
@@ -217,6 +223,7 @@ class IkKeyframe with EquatableMixin {
         'target': {'dx': target.dx, 'dy': target.dy},
         'easing': easing.name,
         if (curve != null) 'curve': curve!.toJson(),
+        if (mix != 1.0) 'mix': mix,
       };
 
   factory IkKeyframe.fromJson(Map<String, dynamic> json) {
@@ -231,11 +238,12 @@ class IkKeyframe with EquatableMixin {
         orElse: () => RigEasing.linear,
       ),
       curve: EasingCurve.fromJson(json['curve']),
+      mix: ((json['mix'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0),
     );
   }
 
   @override
-  List<Object?> get props => [time, chainId, target, easing, planted, curve];
+  List<Object?> get props => [time, chainId, target, easing, planted, curve, mix];
 }
 
 /// Moves a bone's artwork in the stacking order from one frame on, until its
@@ -302,6 +310,38 @@ class JointFreeze with EquatableMixin {
   List<Object?> get props => [boneId, time, matrix, sourcePresetId];
 }
 
+/// Swaps which rest layer a bone renders from [time] onward (e.g. blink frames,
+/// hand gestures, weapon swaps). Stepped, never blended; null [layerKey]
+/// returns to the bone's default bound layer.
+class SlotSwapKeyframe with EquatableMixin {
+  final int time;
+  final String boneId;
+  final String? layerKey;
+
+  const SlotSwapKeyframe({required this.time, required this.boneId, this.layerKey});
+
+  SlotSwapKeyframe copyWith({int? time, String? boneId, String? Function()? layerKey}) => SlotSwapKeyframe(
+        time: time ?? this.time,
+        boneId: boneId ?? this.boneId,
+        layerKey: layerKey != null ? layerKey() : this.layerKey,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'time': time,
+        'boneId': boneId,
+        if (layerKey != null) 'layerKey': layerKey,
+      };
+
+  factory SlotSwapKeyframe.fromJson(Map<String, dynamic> json) => SlotSwapKeyframe(
+        time: json['time'] as int,
+        boneId: json['boneId'] as String,
+        layerKey: json['layerKey'] as String?,
+      );
+
+  @override
+  List<Object?> get props => [time, boneId, layerKey];
+}
+
 /// A keyed animation of a rig. Baked into the linked animation state's frames.
 class RigClip with EquatableMixin {
   final String id;
@@ -311,6 +351,11 @@ class RigClip with EquatableMixin {
   /// Number of frames the clip produces.
   final int length;
   final bool loop;
+
+  /// Optional per-clip baked output animation state id so multi-clip rigs can
+  /// bake Idle, Walk, Run, Attack into separate states without overwriting.
+  final int? outputStateId;
+
   final List<RigKeyframe> keyframes;
 
   /// Target positions of the rig's IK chains over time.
@@ -320,16 +365,21 @@ class RigClip with EquatableMixin {
   /// Changes of the stacking order of bones' artwork over time.
   final List<DrawOrderKeyframe> orderKeyframes;
 
+  /// Per-bone sprite / layer swaps over time (blinking eyes, hands, weapons).
+  final List<SlotSwapKeyframe> swapKeyframes;
+
   const RigClip({
     required this.id,
     required this.name,
     this.fps = 12,
     this.length = 8,
     this.loop = true,
+    this.outputStateId,
     this.keyframes = const [],
     this.ikKeyframes = const [],
     this.freezes = const [],
     this.orderKeyframes = const [],
+    this.swapKeyframes = const [],
   });
 
   RigClip copyWith({
@@ -338,10 +388,12 @@ class RigClip with EquatableMixin {
     int? fps,
     int? length,
     bool? loop,
+    int? Function()? outputStateId,
     List<RigKeyframe>? keyframes,
     List<IkKeyframe>? ikKeyframes,
     List<JointFreeze>? freezes,
     List<DrawOrderKeyframe>? orderKeyframes,
+    List<SlotSwapKeyframe>? swapKeyframes,
   }) {
     return RigClip(
       id: id ?? this.id,
@@ -349,10 +401,12 @@ class RigClip with EquatableMixin {
       fps: fps ?? this.fps,
       length: length ?? this.length,
       loop: loop ?? this.loop,
+      outputStateId: outputStateId != null ? outputStateId() : this.outputStateId,
       keyframes: keyframes ?? this.keyframes,
       ikKeyframes: ikKeyframes ?? this.ikKeyframes,
       freezes: freezes ?? this.freezes,
       orderKeyframes: orderKeyframes ?? this.orderKeyframes,
+      swapKeyframes: swapKeyframes ?? this.swapKeyframes,
     );
   }
 
@@ -362,10 +416,12 @@ class RigClip with EquatableMixin {
         'fps': fps,
         'length': length,
         'loop': loop,
+        if (outputStateId != null) 'outputStateId': outputStateId,
         'keyframes': keyframes.map((k) => k.toJson()).toList(),
         if (freezes.isNotEmpty) 'freezes': freezes.map((f) => f.toJson()).toList(),
         if (ikKeyframes.isNotEmpty) 'ikKeyframes': ikKeyframes.map((k) => k.toJson()).toList(),
         if (orderKeyframes.isNotEmpty) 'orderKeyframes': orderKeyframes.map((k) => k.toJson()).toList(),
+        if (swapKeyframes.isNotEmpty) 'swapKeyframes': swapKeyframes.map((k) => k.toJson()).toList(),
       };
 
   factory RigClip.fromJson(Map<String, dynamic> json) {
@@ -375,6 +431,7 @@ class RigClip with EquatableMixin {
       fps: json['fps'] as int? ?? 12,
       length: json['length'] as int? ?? 8,
       loop: json['loop'] as bool? ?? true,
+      outputStateId: json['outputStateId'] as int?,
       keyframes: ((json['keyframes'] as List?) ?? const [])
           .map((k) => RigKeyframe.fromJson(k as Map<String, dynamic>))
           .toList(),
@@ -386,9 +443,24 @@ class RigClip with EquatableMixin {
       orderKeyframes: ((json['orderKeyframes'] as List?) ?? const [])
           .map((k) => DrawOrderKeyframe.fromJson(k as Map<String, dynamic>))
           .toList(),
+      swapKeyframes: ((json['swapKeyframes'] as List?) ?? const [])
+          .map((k) => SlotSwapKeyframe.fromJson(k as Map<String, dynamic>))
+          .toList(),
     );
   }
 
   @override
-  List<Object?> get props => [id, name, fps, length, loop, keyframes, ikKeyframes, freezes, orderKeyframes];
+  List<Object?> get props => [
+        id,
+        name,
+        fps,
+        length,
+        loop,
+        outputStateId,
+        keyframes,
+        ikKeyframes,
+        freezes,
+        orderKeyframes,
+        swapKeyframes,
+      ];
 }

@@ -70,9 +70,15 @@ abstract final class PartRasterizer {
     int height,
     Affine2 transform, {
     Uint8List? mask,
+    int minX = 0,
+    int minY = 0,
+    int? maxX,
+    int? maxY,
   }) {
-    for (var sy = 0; sy < height; sy++) {
-      for (var sx = 0; sx < width; sx++) {
+    final endX = maxX ?? width;
+    final endY = maxY ?? height;
+    for (var sy = minY; sy < endY; sy++) {
+      for (var sx = minX; sx < endX; sx++) {
         final i = sy * width + sx;
         final color = source[i];
         if (color == 0 || (mask != null && mask[i] == 0)) continue;
