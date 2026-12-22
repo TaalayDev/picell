@@ -44,7 +44,7 @@ enum ThemeType {
   studioDark;
 
   // Flagship themes (retroWave, candyCarnival, cherryBlossom, steampunk,
-  // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk) are intentionally excluded — they are always free.
+  // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk, prismatic) are intentionally excluded — they are always free.
   static List<ThemeType> lockedThemeTypes = [
     ThemeType.ocean,
     ThemeType.monochrome,
@@ -57,7 +57,6 @@ enum ThemeType {
     ThemeType.toxicWaste,
     ThemeType.dreamscape,
     ThemeType.deepSea,
-    ThemeType.prismatic,
     ThemeType.autumnHarvest,
     ThemeType.gothic,
     ThemeType.enchantedForest,
@@ -229,7 +228,7 @@ enum ThemeType {
       case ThemeType.copperSteampunk:
         return const Duration(seconds: 56);
       case ThemeType.prismatic:
-        return const Duration(seconds: 20);
+        return const Duration(seconds: 52);
       case ThemeType.emeraldForest:
         return const Duration(seconds: 16);
       case ThemeType.winterWonderland:

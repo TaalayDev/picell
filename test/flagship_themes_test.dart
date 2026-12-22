@@ -27,6 +27,7 @@ const _allFlagships = [
   ThemeType.forest,
   ThemeType.artDeco,
   ThemeType.copperSteampunk,
+  ThemeType.prismatic,
 ];
 
 void main() {

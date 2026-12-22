@@ -342,6 +342,31 @@ class AppThemeGeometry {
     hoverCurve: Curves.easeOutCubic,
   );
 
+  static const prismatic = AppThemeGeometry(
+    cardRadius: 14,
+    buttonRadius: 10,
+    dialogRadius: 16,
+    chipRadius: 10,
+    inputRadius: 10,
+    bottomSheetRadius: 20,
+    tooltipRadius: 8,
+    cardPadding: EdgeInsets.all(12),
+    buttonPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    contentPadding: EdgeInsets.all(16),
+    chipPadding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    cardElevation: 0,
+    dialogElevation: 8,
+    appBarElevation: 0,
+    shadowColor: Color(0x36E864D4),
+    cardBorderWidth: 1.2,
+    hasDividers: true,
+    titleLetterSpacing: 0.7,
+    bodyLetterSpacing: 0.2,
+    iconSize: 24,
+    hoverDuration: Duration(milliseconds: 180),
+    hoverCurve: Curves.easeOutCubic,
+  );
+
   static const studioDark = AppThemeGeometry(
     cardRadius: 8,
     buttonRadius: 6,

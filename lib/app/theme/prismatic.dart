@@ -3,66 +3,111 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/prismatic_flagship.dart';
 import 'theme.dart';
 
+// ============================================================================
+// PRISMATIC THEME BUILDER — OPTICAL OBSIDIAN & DICHROIC PRISM
+// ============================================================================
+
 AppTheme buildPrismaticTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.spaceGroteskTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.interTextTheme);
+
+  // Spectral Orchid (~6.6:1 with obsidian ink, ~6.1:1 on surface) + Refracted Cyan (~12.7:1).
+  const primary = Color(0xFFE864D4);
+  const primaryVariant = Color(0xFFC442B1);
+  const accent = Color(0xFF38E4FF);
+  const background = Color(0xFF0A0B12);
+  const surface = Color(0xFF131524);
+  const surfaceVariant = Color(0xFF1C2036);
+  const textPrimary = Color(0xFFF7F8FF);
+  const textSecondary = Color(0xFFC8CEEA);
 
   return AppTheme(
     type: ThemeType.prismatic,
     isDark: true,
-    // Primary colors - vibrant magenta/fuchsia
-    primaryColor: const Color(0xFFFF1493), // Deep pink/magenta
-    primaryVariant: const Color(0xFFFF69B4), // Hot pink
-    onPrimary: Colors.white,
-    // Secondary colors - electric cyan
-    accentColor: const Color(0xFF00FFFF), // Electric cyan
-    onAccent: Colors.black,
-    // Background colors - deep space for holographic contrast
-    background: const Color(0xFF0A0A0F), // Very dark purple-black
-    surface: const Color(0xFF1A1A2E), // Dark purple-blue
-    surfaceVariant: const Color(0xFF16213E), // Darker blue-purple
-    // Text colors - bright holographic
-    textPrimary: const Color(0xFFFFFFFF), // Pure white for maximum contrast
-    textSecondary: const Color(0xFFE0E0FF), // Light purple-white
-    textDisabled: const Color(0xFF8A8AAA), // Muted purple-gray
+
+    // Primary: luminous spectral orchid
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFF0C0A14),
+
+    // Accent: refracted optical cyan
+    accentColor: accent,
+    onAccent: const Color(0xFF0A0B12),
+
+    // Backgrounds: optical obsidian bench ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: pure optical white & prismatic mist
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF747B9E),
+
     // UI colors
-    divider: const Color(0xFF2A2D47),
-    toolbarColor: const Color(0xFF1A1A2E),
-    error: const Color(0xFFFF073A), // Bright neon red
-    success: const Color(0xFF00FF7F), // Spring green
-    warning: const Color(0xFFFFD700), // Gold
+    divider: const Color(0xFF2D3252),
+    toolbarColor: surface,
+    error: const Color(0xFFFF5B7F),
+    success: const Color(0xFF4AE396),
+    warning: const Color(0xFFFFD65A),
+
     // Grid colors
-    gridLine: const Color(0xFF2A2D47),
-    gridBackground: const Color(0xFF1A1A2E),
+    gridLine: const Color(0xFF282D4B),
+    gridBackground: surface,
+
     // Canvas colors
-    canvasBackground: const Color(0xFF0A0A0F),
-    selectionOutline: const Color(0xFFFF1493), // Match primary
-    selectionFill: const Color(0x30FF1493),
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x30E864D4),
+
     // Icon colors
-    activeIcon: const Color(0xFFFF1493), // Bright magenta for active
-    inactiveIcon: const Color(0xFFE0E0FF), // Light purple for inactive
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFFFFFFFF),
-        fontWeight: FontWeight.w700, // Bold for futuristic feel
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Space Grotesk optical headings + Inter studio body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.0,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFFFFFFFF),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.7,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
       ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFFFFFFFF),
-      ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFFE0E0FF),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
       ),
     ),
-    primaryFontWeight: FontWeight.w600, // Bold for high-tech aesthetic
+    primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.prismatic,
+    flagship: buildPrismaticFlagshipConfig(),
   );
 }
+
+// ============================================================================
+// PRISMATIC BACKGROUND — STATELESS ZERO-BLUR OPTICAL DISPERSION BENCH
+// ============================================================================
 
 class PrismaticBackground extends HookWidget {
   final AppTheme theme;
@@ -72,377 +117,528 @@ class PrismaticBackground extends HookWidget {
   const PrismaticBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final controller = useAnimationController(duration: theme.type.animationDuration);
-    final backgroundController = useAnimationController(duration: const Duration(seconds: 20));
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
+    final controller = useAnimationController(
+      duration: theme.type.animationDuration,
+    );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
-        backgroundController.repeat(reverse: true);
       } else {
         controller.stop();
-        controller.value = 0.0;
-        backgroundController.stop();
-        backgroundController.value = 0.0;
       }
       return null;
-    }, [enableAnimation]);
+    }, [animate]);
 
-    final t = useAnimation(Tween<double>(begin: 0, end: 1).animate(controller));
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.zero,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 1.0, end: 1.05).animate(backgroundController),
-              child: Image.asset(
-                'assets/images/prismatic_background.webp',
-                fit: BoxFit.cover,
-                colorBlendMode: BlendMode.darken,
-              ),
-            ),
-          ),
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _PrismaticPainter(
+          animation: controller,
+          primaryColor: theme.primaryColor,
+          accentColor: theme.accentColor,
+          intensity: intensity.clamp(0.0, 2.0),
+          animationEnabled: animate,
         ),
-        RepaintBoundary(
-          child: CustomPaint(
-            painter: _EnhancedPrismaticPainter(
-              t: t,
-              primaryColor: theme.primaryColor,
-              accentColor: theme.accentColor,
-              intensity: intensity.clamp(0.3, 2.0),
-              animationEnabled: enableAnimation,
-            ),
-            size: Size.infinite,
-            isComplex: true,
-            willChange: enableAnimation,
-          ),
-        ),
-      ],
+        size: Size.infinite,
+      ),
     );
   }
 }
 
-class _EnhancedPrismaticPainter extends CustomPainter {
-  final double t; // 0..1
+class _DichroicShardSpec {
+  final double nx;
+  final double ny;
+  final double sizeRatio;
+  final double aspect;
+  final double baseAngle;
+  final double swayAngle;
+  final double driftX;
+  final double driftY;
+  final int spectrumIndex;
+  final double phase;
+
+  const _DichroicShardSpec({
+    required this.nx,
+    required this.ny,
+    required this.sizeRatio,
+    required this.aspect,
+    required this.baseAngle,
+    required this.swayAngle,
+    required this.driftX,
+    required this.driftY,
+    required this.spectrumIndex,
+    required this.phase,
+  });
+}
+
+class _SpectralMoteSpec {
+  final double nx;
+  final double phase;
+  final double radius;
+  final double swayAmp;
+  final int spectrumIndex;
+
+  const _SpectralMoteSpec({
+    required this.nx,
+    required this.phase,
+    required this.radius,
+    required this.swayAmp,
+    required this.spectrumIndex,
+  });
+}
+
+class _PrismaticPainter extends CustomPainter {
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  _EnhancedPrismaticPainter({
-    required this.t,
+  static const double _tau = math.pi * 2.0;
+
+  static const Color _obsidianTop = Color(0xFF14172B);
+  static const Color _obsidianMid = Color(0xFF0C0D18);
+  static const Color _obsidianEdge = Color(0xFF07080F);
+  static const Color _opticalWhite = Color(0xFFF7F8FF);
+
+  static const List<Color> _spectrum = [
+    Color(0xFFFF5B7F), // Ruby
+    Color(0xFFFFAE42), // Amber
+    Color(0xFFFFE45E), // Solar
+    Color(0xFF4AE396), // Emerald
+    Color(0xFF38E4FF), // Cyan
+    Color(0xFF7B8CFF), // Indigo
+    Color(0xFFE864D4), // Orchid
+  ];
+
+  // Outer-perimeter dichroic glass diamond facets (keeps center workspace quiet).
+  static const List<_DichroicShardSpec> _shards = [
+    _DichroicShardSpec(
+      nx: 0.88,
+      ny: 0.22,
+      sizeRatio: 0.068,
+      aspect: 0.58,
+      baseAngle: 0.24,
+      swayAngle: 0.08,
+      driftX: 10,
+      driftY: 14,
+      spectrumIndex: 4,
+      phase: 0.0,
+    ),
+    _DichroicShardSpec(
+      nx: 0.92,
+      ny: 0.68,
+      sizeRatio: 0.056,
+      aspect: 0.62,
+      baseAngle: -0.35,
+      swayAngle: 0.10,
+      driftX: 12,
+      driftY: 10,
+      spectrumIndex: 6,
+      phase: 1.4,
+    ),
+    _DichroicShardSpec(
+      nx: 0.11,
+      ny: 0.78,
+      sizeRatio: 0.064,
+      aspect: 0.55,
+      baseAngle: 0.42,
+      swayAngle: 0.09,
+      driftX: 10,
+      driftY: 12,
+      spectrumIndex: 0,
+      phase: 2.7,
+    ),
+    _DichroicShardSpec(
+      nx: 0.22,
+      ny: 0.88,
+      sizeRatio: 0.042,
+      aspect: 0.66,
+      baseAngle: -0.20,
+      swayAngle: 0.11,
+      driftX: 8,
+      driftY: 10,
+      spectrumIndex: 3,
+      phase: 3.9,
+    ),
+    _DichroicShardSpec(
+      nx: 0.78,
+      ny: 0.86,
+      sizeRatio: 0.046,
+      aspect: 0.60,
+      baseAngle: 0.18,
+      swayAngle: 0.08,
+      driftX: 9,
+      driftY: 11,
+      spectrumIndex: 2,
+      phase: 5.1,
+    ),
+  ];
+
+  static final List<_SpectralMoteSpec> _motes = List.unmodifiable(
+    List.generate(28, (i) {
+      final rng = math.Random(1672 + i * 47); // Year of Newton's Opticks paper
+      return _SpectralMoteSpec(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        radius: 1.3 + rng.nextDouble() * 1.9,
+        swayAmp: 8.0 + rng.nextDouble() * 14.0,
+        spectrumIndex: i % _spectrum.length,
+      );
+    }),
+  );
+
+  final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
+  final Path _path = Path();
+
+  _PrismaticPainter({
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  });
-
-  // ---- Loop-safe helpers ----
-  // All speeds are integers so sin(2π*speed*(t+1)+φ) == sin(2π*speed*t+φ)
-  double get _phase => 2 * math.pi * t;
-  double _wave(int speed, [double offset = 0]) => math.sin(_phase * speed + offset);
-  double _norm(int speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));
-
-  // Hue uses only (integer * t) for time component; other parts are static offsets.
-  Color _getRainbowColor(double staticPos, int k, [double offset = 0]) {
-    // staticPos in [0,1) from spatial/index offsets; k is integer harmonic.
-    final frac = (staticPos + k * t + offset) % 1.0;
-    final hue = (frac * 360.0) % 360.0;
-    return HSVColor.fromAHSV(1.0, hue, 0.95, 1.0).toColor();
-  }
-
-  // Element counts based on intensity
-  int get _hologramCount => (8 * intensity).round().clamp(4, 12);
-  int get _particleCount => (60 * intensity).round().clamp(30, 90);
-  int get _crystalCount => (12 * intensity).round().clamp(6, 18);
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
-  void paint(Canvas canvas, Size size) {}
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
 
-  // ---------- 1) Background sky (loop-safe) ----------
-  void _paintHolographicSky(Canvas canvas, Size size) {
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
+    final unit = size.shortestSide.clamp(220.0, 900.0);
+
+    _paintObsidianVoid(canvas, size, phase);
+    _paintNewtonianPrismAndSpectrum(canvas, size, unit, phase);
+    _paintDichroicShards(canvas, size, unit, phase);
+    _paintSpectralMotes(canvas, size, t, phase);
+    _paintVignette(canvas, size);
+  }
+
+  void _paintObsidianVoid(Canvas canvas, Size size, double phase) {
     final rect = Offset.zero & size;
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.24, size.height * 0.24),
+      size.longestSide * 0.92,
+      const [_obsidianTop, _obsidianMid, _obsidianEdge],
+      const [0.0, 0.48, 1.0],
+    );
+    canvas.drawRect(rect, _fillPaint);
 
-    // Base vertical gradient (static)
-    final baseSky = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(size.width * 0.5, 0),
-        Offset(size.width * 0.5, size.height),
-        const [
-          Color(0xFF0A0A1F),
-          Color(0xFF1A1A3E),
-          Color(0xFF2A1A5E),
-          Color(0xFF0A0A1F),
-        ],
-        const [0.0, 0.3, 0.7, 1.0],
+    if (intensity <= 0.04) {
+      _fillPaint.shader = null;
+      return;
+    }
+
+    final scale = intensity.clamp(0.3, 1.3);
+    final pulse = 0.84 + 0.16 * (0.5 + 0.5 * math.sin(phase));
+
+    void causticWash(Offset center, double r, Color col, double alpha) {
+      _fillPaint.shader = ui.Gradient.radial(
+        center,
+        r,
+        [col.withValues(alpha: alpha), Colors.transparent],
       );
-    canvas.drawRect(rect, baseSky);
-
-    // Three soft radial overlays; hue animation uses k=1 (integer)
-    for (int i = 0; i < 3; i++) {
-      final overlayIntensity = _norm(1, i * 0.7);
-      final overlayColor = _getRainbowColor(i * 0.21, 1); // k=1 => 1 cycle per loop
-
-      final overlayPaint = Paint()
-        ..shader = ui.Gradient.radial(
-          Offset(size.width * (0.3 + i * 0.2), size.height * (0.2 + i * 0.3)),
-          size.width * (0.6 + i * 0.2),
-          [
-            overlayColor.withValues(alpha: 0.05 * overlayIntensity * intensity),
-            Colors.transparent,
-          ],
-          const [0.0, 1.0],
-        );
-      canvas.drawRect(rect, overlayPaint);
+      canvas.drawCircle(center, r, _fillPaint);
     }
+
+    // Opposite-corner zero-blur spectral edge washes
+    causticWash(
+      Offset(size.width * 0.86, size.height * 0.20),
+      size.longestSide * 0.38,
+      accentColor,
+      (0.08 * pulse * scale).clamp(0.0, 0.13),
+    );
+    causticWash(
+      Offset(size.width * 0.14, size.height * 0.84),
+      size.longestSide * 0.36,
+      primaryColor,
+      (0.075 * pulse * scale).clamp(0.0, 0.12),
+    );
+    causticWash(
+      Offset(size.width * 0.52, size.height * 0.04),
+      size.width * 0.48,
+      const Color(0xFF7B8CFF),
+      (0.06 * pulse * scale).clamp(0.0, 0.10),
+    );
+    _fillPaint.shader = null;
   }
 
-  // ---------- 2) Particles (loop-safe) ----------
-  void _paintHolographicParticles(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    final rng = math.Random(777); // deterministic
+  /// Renders a clean geometric glass prism in the upper-left margin splitting
+  /// an incident white beam into a calm 7-band refracted spectral fan.
+  void _paintNewtonianPrismAndSpectrum(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.35, 1.3);
+    final breath = 0.84 + 0.16 * (0.5 + 0.5 * math.sin(phase));
+    final tilt = math.sin(phase) * 0.035;
 
-    for (int i = 0; i < _particleCount; i++) {
-      final baseX = rng.nextDouble() * size.width;
-      final baseY = rng.nextDouble() * size.height;
+    final prismCenter = Offset(size.width * 0.16, size.height * 0.26);
+    final prismR = (unit * 0.085).clamp(24.0, 62.0);
 
-      // Integer harmonics for motion variability
-      final h1 = 1 + (i % 3); // 1..3
-      final h2 = 2 + (i % 3); // 2..4
-
-      final floatX = baseX + _wave(h1, i * 0.2) * 25 * intensity + _wave(h2, i * 0.4) * 12 * intensity;
-      final floatY = baseY + _wave(h1, i * 0.3) * 18 * intensity + _wave(h2, i * 0.6) * 8 * intensity;
-
-      final particleSize = (2 + rng.nextDouble() * 6) * intensity;
-      final glowCycle = _norm(1, i * 0.13); // k=1 => perfect loop
-      final staticPos = (i * 0.05) % 1.0; // only static offset
-      final colorK = 1; // hue cycles once per loop
-
-      if (glowCycle > 0.3) {
-        final g = (glowCycle - 0.3) / 0.7;
-
-        // Spectrum color (core)
-        paint.color = _getRainbowColor(staticPos, colorK).withValues(alpha: 0.9 * g * intensity);
-        canvas.drawCircle(Offset(floatX, floatY), particleSize * g, paint);
-
-        // Shimmer rings (static positions, same k=1 animation)
-        for (int ring = 1; ring <= 3; ring++) {
-          final ringOpacity = g * (0.4 - ring * 0.1);
-          final ringPos = (staticPos + ring * 0.15) % 1.0;
-          paint.color = _getRainbowColor(ringPos, colorK).withValues(alpha: ringOpacity * intensity);
-          canvas.drawCircle(Offset(floatX, floatY), particleSize * g * (1 + ring * 0.8), paint);
-        }
-
-        // Bright core
-        if (g > 0.7) {
-          paint.color = Colors.white.withValues(alpha: 0.9 * g * intensity);
-          canvas.drawCircle(Offset(floatX, floatY), particleSize * 0.4, paint);
-        }
-      }
+    // Equilateral glass prism vertices
+    Offset vert(double deg) {
+      final a = deg * math.pi / 180.0 + tilt;
+      return prismCenter + Offset(math.cos(a) * prismR, math.sin(a) * prismR);
     }
+
+    final vTop = vert(-90);
+    final vRight = vert(30);
+    final vLeft = vert(150);
+
+    // 1. Incident pure-white light beam from upper-left edge hitting left prism face
+    final entryPt = Offset.lerp(vTop, vLeft, 0.56)!;
+    final beamOrigin = Offset(0, entryPt.dy + size.height * 0.08);
+    _strokePaint
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 7.0
+      ..shader = ui.Gradient.linear(
+        beamOrigin,
+        entryPt,
+        [
+          _opticalWhite.withValues(alpha: 0.0),
+          _opticalWhite.withValues(alpha: (0.09 * breath * scale).clamp(0.0, 0.14)),
+        ],
+      );
+    canvas.drawLine(beamOrigin, entryPt, _strokePaint);
+
+    _strokePaint
+      ..strokeWidth = 1.4
+      ..shader = ui.Gradient.linear(
+        beamOrigin,
+        entryPt,
+        [
+          _opticalWhite.withValues(alpha: 0.03),
+          _opticalWhite.withValues(alpha: (0.42 * breath * scale).clamp(0.0, 0.55)),
+        ],
+      );
+    canvas.drawLine(beamOrigin, entryPt, _strokePaint);
+    _strokePaint.shader = null;
+
+    // 2. Refracted 7-band spectral light fan exiting right face of prism
+    final exitTop = Offset.lerp(vTop, vRight, 0.42)!;
+    final exitBot = Offset.lerp(vTop, vRight, 0.72)!;
+    final fanLen = size.width * 0.78;
+    const baseFanAngle = -0.10;
+    const fanSpread = 0.34;
+
+    for (var i = 0; i < _spectrum.length; i++) {
+      final f0 = i / _spectrum.length;
+      final f1 = (i + 1) / _spectrum.length;
+      final start0 = Offset.lerp(exitTop, exitBot, f0)!;
+      final start1 = Offset.lerp(exitTop, exitBot, f1)!;
+
+      final wave = math.sin(phase + i * 0.45) * 0.012;
+      final a0 = baseFanAngle + (f0 - 0.32) * fanSpread + wave;
+      final a1 = baseFanAngle + (f1 - 0.32) * fanSpread + wave;
+      final end0 = start0 + Offset(math.cos(a0) * fanLen, math.sin(a0) * fanLen);
+      final end1 = start1 + Offset(math.cos(a1) * fanLen, math.sin(a1) * fanLen);
+
+      _path
+        ..reset()
+        ..moveTo(start0.dx, start0.dy)
+        ..lineTo(end0.dx, end0.dy)
+        ..lineTo(end1.dx, end1.dy)
+        ..lineTo(start1.dx, start1.dy)
+        ..close();
+
+      final col = _spectrum[i];
+      final bandAlpha = (0.068 * breath * scale).clamp(0.0, 0.11);
+      _fillPaint.shader = ui.Gradient.linear(
+        Offset.lerp(start0, start1, 0.5)!,
+        Offset.lerp(end0, end1, 0.5)!,
+        [
+          col.withValues(alpha: bandAlpha),
+          col.withValues(alpha: bandAlpha * 0.35),
+          Colors.transparent,
+        ],
+        const [0.0, 0.45, 1.0],
+      );
+      canvas.drawPath(_path, _fillPaint);
+    }
+    _fillPaint.shader = null;
+
+    // 3. Internal dispersive glass ray + translucent glass prism body
+    final internalMid = Offset.lerp(exitTop, exitBot, 0.5)!;
+    _path
+      ..reset()
+      ..moveTo(entryPt.dx, entryPt.dy)
+      ..lineTo(exitTop.dx, exitTop.dy)
+      ..lineTo(exitBot.dx, exitBot.dy)
+      ..close();
+    _fillPaint.shader = ui.Gradient.linear(
+      entryPt,
+      internalMid,
+      [
+        _opticalWhite.withValues(alpha: (0.18 * breath * scale).clamp(0.0, 0.26)),
+        accentColor.withValues(alpha: (0.10 * breath * scale).clamp(0.0, 0.16)),
+      ],
+    );
+    canvas.drawPath(_path, _fillPaint);
+
+    // Prism body fill
+    _path
+      ..reset()
+      ..moveTo(vTop.dx, vTop.dy)
+      ..lineTo(vRight.dx, vRight.dy)
+      ..lineTo(vLeft.dx, vLeft.dy)
+      ..close();
+    _fillPaint.shader = ui.Gradient.linear(
+      vTop,
+      Offset.lerp(vLeft, vRight, 0.5)!,
+      [
+        _opticalWhite.withValues(alpha: (0.10 * scale).clamp(0.0, 0.15)),
+        primaryColor.withValues(alpha: (0.05 * scale).clamp(0.0, 0.09)),
+        accentColor.withValues(alpha: (0.07 * scale).clamp(0.0, 0.11)),
+      ],
+      const [0.0, 0.55, 1.0],
+    );
+    canvas.drawPath(_path, _fillPaint);
+    _fillPaint.shader = null;
+
+    // Specular glass edge outline + inner bevel facet
+    _strokePaint
+      ..strokeWidth = 1.4
+      ..strokeJoin = StrokeJoin.miter
+      ..color = _opticalWhite.withValues(alpha: (0.34 * breath * scale).clamp(0.0, 0.48));
+    canvas.drawPath(_path, _strokePaint);
+
+    _strokePaint
+      ..strokeWidth = 0.85
+      ..color = accentColor.withValues(alpha: (0.24 * scale).clamp(0.0, 0.34));
+    canvas.drawLine(vTop, prismCenter, _strokePaint);
+    canvas.drawLine(vRight, prismCenter, _strokePaint);
+    canvas.drawLine(vLeft, prismCenter, _strokePaint);
+
+    // Subtle refraction point glint at entry vertex
+    _fillPaint.shader = ui.Gradient.radial(
+      entryPt,
+      14.0,
+      [
+        _opticalWhite.withValues(alpha: (0.40 * breath * scale).clamp(0.0, 0.52)),
+        Colors.transparent,
+      ],
+    );
+    canvas.drawCircle(entryPt, 14.0, _fillPaint);
+    _fillPaint.shader = null;
   }
 
-  // ---------- 3) Interference rings (loop-safe) ----------
-  void _paintQuantumInterference(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
+  /// Floating minimalist dichroic glass diamond facets along the outer margins.
+  void _paintDichroicShards(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-    for (int i = 0; i < _hologramCount; i++) {
-      final cx = size.width * (0.15 + (i / _hologramCount) * 0.7);
-      final cy = size.height * (0.25 + _wave(1, i * 0.8) * 0.05); // tiny vertical drift
-
-      final baseSize = (30 + i * 8 + _wave(1, i * 0.5) * 15) * intensity;
-      final kPhase = 1 + (i % 3); // integer phase harmonic 1..3
-      final phi = i * math.pi / 3; // static offset
-
-      for (int ring = 0; ring < 4; ring++) {
-        final rr = baseSize * (0.3 + ring * 0.25);
-        final ringIntensity = _norm(kPhase, phi + ring * 0.5);
-        if (ringIntensity <= 0.4) continue;
-
-        final pos1 = (i * 0.12 + ring * 0.2) % 1.0;
-        final pos2 = (pos1 + 0.5) % 1.0;
-        final c1 = _getRainbowColor(pos1, 1);
-        final c2 = _getRainbowColor(pos2, 1);
-        final mixed = Color.lerp(c1, c2, 0.5)!;
-
-        paint.color = mixed.withValues(alpha: 0.15 * ringIntensity * intensity);
-
-        // 12 points around the ring; subtle radius modulation with k=1 (loop-safe)
-        for (int seg = 0; seg < 12; seg++) {
-          final a = seg * math.pi / 6;
-          final mod = 1.0 + 0.20 * _wave(1, seg + phi);
-          final r2 = rr * mod;
-          final x = cx + math.cos(a) * r2;
-          final y = cy + math.sin(a) * r2;
-          canvas.drawCircle(Offset(x, y), 3 * intensity * ringIntensity, paint);
-        }
-      }
-    }
-  }
-
-  // ---------- 4) Crystals (loop-safe) ----------
-  void _paintCrystalFormations(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final rng = math.Random(333);
-
-    for (int i = 0; i < _crystalCount; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      final crystalSize = (15 + rng.nextDouble() * 25) * intensity;
-
-      // Rotation with integer harmonic: alternate direction by index
-      final kRot = (i % 2 == 0) ? 1 : 2;
-      final rot = _phase * kRot + i * 0.8;
-      final bright = _norm(1, i * 0.6);
-
-      if (bright <= 0.4) continue;
+    for (final s in _shards) {
+      final cx = s.nx * size.width + math.sin(phase + s.phase) * s.driftX * scale;
+      final cy = s.ny * size.height + math.cos(phase + s.phase) * s.driftY * scale;
+      final r = s.sizeRatio * unit * scale;
+      final rx = r * s.aspect;
+      final rot = s.baseAngle + math.sin(phase + s.phase) * s.swayAngle;
+      final colA = _spectrum[s.spectrumIndex];
+      final colB = _spectrum[(s.spectrumIndex + 2) % _spectrum.length];
+      final shimmer = 0.65 + 0.35 * (0.5 + 0.5 * math.sin(phase * 2 + s.phase));
 
       canvas.save();
-      canvas.translate(x, y);
+      canvas.translate(cx, cy);
       canvas.rotate(rot);
 
-      for (int facet = 0; facet < 3; facet++) {
-        final fSize = crystalSize * (1 - facet * 0.2);
-        final fRot = facet * math.pi / 3;
-        final pos = ((i * 0.15) + facet * 0.3) % 1.0;
+      _path
+        ..reset()
+        ..moveTo(0, -r)
+        ..lineTo(rx, 0)
+        ..lineTo(0, r)
+        ..lineTo(-rx, 0)
+        ..close();
 
-        canvas.save();
-        canvas.rotate(fRot);
+      _fillPaint.shader = ui.Gradient.linear(
+        Offset(-rx, -r),
+        Offset(rx, r),
+        [
+          colA.withValues(alpha: (0.10 * shimmer * scale).clamp(0.0, 0.16)),
+          colB.withValues(alpha: (0.05 * shimmer * scale).clamp(0.0, 0.09)),
+        ],
+      );
+      canvas.drawPath(_path, _fillPaint);
+      _fillPaint.shader = null;
 
-        final path = Path();
-        for (int v = 0; v < 6; v++) {
-          final a = v * math.pi / 3;
-          final px = math.cos(a) * fSize;
-          final py = math.sin(a) * fSize;
-          if (v == 0)
-            path.moveTo(px, py);
-          else
-            path.lineTo(px, py);
-        }
-        path.close();
+      _strokePaint
+        ..strokeWidth = 1.1
+        ..color = colA.withValues(alpha: (0.28 * shimmer * scale).clamp(0.0, 0.40));
+      canvas.drawPath(_path, _strokePaint);
 
-        paint
-          ..strokeWidth = (3 - facet) * intensity
-          ..color = _getRainbowColor(pos, 1).withValues(alpha: 0.6 * bright * intensity);
-        canvas.drawPath(path, paint);
-
-        if (facet == 0) {
-          paint.strokeWidth = 1 * intensity;
-          for (int v = 0; v < 6; v++) {
-            final a = v * math.pi / 3;
-            canvas.drawLine(Offset.zero, Offset(math.cos(a) * fSize * 0.6, math.sin(a) * fSize * 0.6), paint);
-          }
-        }
-        canvas.restore();
-      }
-
+      // Internal facet axis
+      _strokePaint
+        ..strokeWidth = 0.75
+        ..color = _opticalWhite.withValues(alpha: (0.20 * shimmer * scale).clamp(0.0, 0.30));
+      canvas.drawLine(Offset(0, -r), Offset(0, r), _strokePaint);
       canvas.restore();
     }
   }
 
-  // ---------- 5) Grid (loop-safe) ----------
-  void _paintHolographicGrid(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1 * intensity;
+  /// Zero-blur rising spectral light motes with gentle optical glint.
+  void _paintSpectralMotes(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 18.0;
+    final travelY = size.height + margin * 2.0;
 
-    final spacing = 80.0 * intensity;
-    final distort = 15 * intensity;
+    for (final m in _motes) {
+      final life = (t + m.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final twinkle = 0.50 + 0.50 * math.sin(phase * 3 + m.phase * _tau);
+      final x = m.nx * size.width + math.sin(phase + m.phase * _tau) * m.swayAmp;
+      final col = _spectrum[m.spectrumIndex];
+      final alpha = (0.46 * edgeFade * twinkle * scale).clamp(0.0, 0.60);
 
-    for (double x = 0; x < size.width; x += spacing) {
-      for (double y = 0; y < size.height; y += spacing) {
-        // Integer-harmonic distortions
-        final dx = _wave(1, x * 0.01 + y * 0.005) * distort;
-        final dy = _wave(2, y * 0.008 + x * 0.006) * distort * 0.7;
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(x, y),
+        m.radius * 3.0,
+        [col.withValues(alpha: alpha), Colors.transparent],
+      );
+      canvas.drawCircle(Offset(x, y), m.radius * 3.0, _fillPaint);
 
-        final gx = x + dx;
-        final gy = y + dy;
-
-        // Static spatial color position + k=1 animation
-        final pos = ((x * 0.003 + y * 0.002) % 1.0);
-        final gInt = _norm(1, x * 0.02 + y * 0.015);
-
-        if (gInt > 0.3) {
-          paint.color = _getRainbowColor(pos, 1).withValues(alpha: 0.12 * gInt * intensity);
-
-          canvas.drawRect(
-            Rect.fromLTWH(gx, gy, spacing * 0.8, spacing * 0.8),
-            paint,
-          );
-
-          if (gInt > 0.6) {
-            final cx = gx + spacing * 0.4;
-            final cy = gy + spacing * 0.4;
-            final s = spacing * 0.2;
-            paint.strokeWidth = 0.5 * intensity;
-            canvas.drawLine(Offset(cx - s, cy), Offset(cx + s, cy), paint);
-            canvas.drawLine(Offset(cx, cy - s), Offset(cx, cy + s), paint);
-            paint.strokeWidth = 1 * intensity;
-          }
-        }
+      // Tiny crisp white glint core on peak twinkle
+      if (twinkle > 0.80) {
+        _fillPaint
+          ..shader = null
+          ..color = _opticalWhite.withValues(alpha: (0.45 * edgeFade * scale).clamp(0.0, 0.6));
+        canvas.drawCircle(Offset(x, y), m.radius * 0.45, _fillPaint);
       }
     }
+    _fillPaint.shader = null;
   }
 
-  // ---------- 6) Vortex (loop-safe) ----------
-  void _paintPrismaticVortex(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final cx = size.width * 0.5;
-    final cy = size.height * 0.4;
-    final vI = _norm(1); // k=1
-
-    if (vI > 0.4) {
-      for (int s = 0; s < 3; s++) {
-        final kSpiral = 1 + s; // 1,2,3 cycles per loop
-        final phase = _phase * kSpiral + s * (2 * math.pi / 3);
-
-        final path = Path();
-        bool first = true;
-
-        for (double r = 5; r < 80 * intensity; r += 3) {
-          final a = phase + r * 0.08;
-          final rm = r * (0.9 + 0.1 * _wave(1, r * 0.02)); // subtle pulsation
-          final x = cx + math.cos(a) * rm;
-          final y = cy + math.sin(a) * rm;
-          if (first) {
-            path.moveTo(x, y);
-            first = false;
-          } else {
-            path.lineTo(x, y);
-          }
-        }
-
-        final pos = (s * 0.33) % 1.0;
-        paint
-          ..strokeWidth = (4 - s) * intensity
-          ..color = _getRainbowColor(pos, 1).withValues(alpha: 0.8 * vI * intensity);
-        canvas.drawPath(path, paint);
-      }
-
-      // Core
-      paint
-        ..style = PaintingStyle.fill
-        ..color = Colors.white.withValues(alpha: 0.9 * vI * intensity);
-      canvas.drawCircle(Offset(cx, cy), 4 * intensity * vI, paint);
-    }
+  void _paintVignette(Canvas canvas, Size size) {
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.80,
+      [
+        Colors.transparent,
+        Colors.black.withValues(alpha: (0.36 * intensity).clamp(0.0, 0.52)),
+      ],
+      const [0.54, 1.0],
+    );
+    canvas.drawRect(Offset.zero & size, _fillPaint);
+    _fillPaint.shader = null;
   }
 
   @override
-  bool shouldRepaint(covariant _EnhancedPrismaticPainter old) {
-    return animationEnabled;
+  bool shouldRepaint(covariant _PrismaticPainter oldDelegate) {
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }
