@@ -5,101 +5,114 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/art_deco_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// ART DECO THEME BUILDER
+// ART DECO THEME BUILDER — ROARING-20S GILDED OBSIDIAN FLAGSHIP
 // ============================================================================
 
 AppTheme buildArtDecoTheme() {
-  final baseTextTheme = GoogleFonts.poiretOneTextTheme();
-  final bodyTextTheme = GoogleFonts.josefinSansTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.poiretOneTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.josefinSansTextTheme);
+
+  // Burnished champagne gold (~9.9:1 with obsidian) + luminous peacock jade-teal (~7.8:1).
+  const primary = Color(0xFFD9B44A);
+  const primaryVariant = Color(0xFFB58E26);
+  const accent = Color(0xFF2AB3A6);
+  const background = Color(0xFF0C0B0E);
+  const surface = Color(0xFF17161B);
+  const surfaceVariant = Color(0xFF232129);
+  const textPrimary = Color(0xFFF5EFE0);
+  const textSecondary = Color(0xFFC4B696);
 
   return AppTheme(
     type: ThemeType.artDeco,
     isDark: true,
 
-    // Primary colors - rich gold
-    primaryColor: const Color(0xFFD4AF37), // Classic gold
-    primaryVariant: const Color(0xFFB8960C), // Deeper gold
-    onPrimary: const Color(0xFF1A1A1A),
+    // Primary: burnished champagne gold
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: background,
 
-    // Secondary colors - teal accent
-    accentColor: const Color(0xFF008080), // Art deco teal
-    onAccent: const Color(0xFFF5F5F5),
+    // Accent: luminous Art Deco peacock jade-teal
+    accentColor: accent,
+    onAccent: background,
 
-    // Background colors - deep black with warmth
-    background: const Color(0xFF0D0D0D), // Rich black
-    surface: const Color(0xFF1A1A1A), // Elevated black
-    surfaceVariant: const Color(0xFF262626), // Card surfaces
+    // Backgrounds: deep obsidian-onyx lacquer ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
 
-    // Text colors - cream and gold
-    textPrimary: const Color(0xFFF5F0E1), // Warm cream
-    textSecondary: const Color(0xFFD4AF37), // Gold accents
-    textDisabled: const Color(0xFF666666), // Muted gray
+    // Text: warm parchment cream & muted champagne
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF6B6559),
 
     // UI colors
-    divider: const Color(0xFF333333),
-    toolbarColor: const Color(0xFF1A1A1A),
-    error: const Color(0xFFCF6679),
-    success: const Color(0xFF4CAF50),
-    warning: const Color(0xFFFFB300),
+    divider: const Color(0xFF342F25),
+    toolbarColor: surface,
+    error: const Color(0xFFE56B7A),
+    success: const Color(0xFF4CC38A),
+    warning: const Color(0xFFFFB732),
 
     // Grid colors
-    gridLine: const Color(0xFF333333),
-    gridBackground: const Color(0xFF1A1A1A),
+    gridLine: const Color(0xFF2E2A22),
+    gridBackground: surface,
 
     // Canvas colors
-    canvasBackground: const Color(0xFF0D0D0D),
-    selectionOutline: const Color(0xFFD4AF37),
-    selectionFill: const Color(0x30D4AF37),
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x30D9B44A),
 
     // Icon colors
-    activeIcon: const Color(0xFFD4AF37),
-    inactiveIcon: const Color(0xFFF5F0E1),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
 
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      displayLarge: baseTextTheme.displayLarge!.copyWith(
-        color: const Color(0xFFF5F0E1),
+    // Typography — Poiret One architectural display + Josefin Sans clean geometric body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w400,
-        letterSpacing: 4,
+        letterSpacing: 3.2,
       ),
-      displayMedium: baseTextTheme.displayMedium!.copyWith(
-        color: const Color(0xFFF5F0E1),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w400,
-        letterSpacing: 3,
+        letterSpacing: 2.4,
       ),
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFFD4AF37),
-        fontWeight: FontWeight.w400,
-        letterSpacing: 2,
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.6,
       ),
       titleMedium: bodyTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFFF5F0E1),
-        fontWeight: FontWeight.w500,
-        letterSpacing: 1.5,
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.0,
       ),
       bodyLarge: bodyTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFFF5F0E1),
-        letterSpacing: 0.5,
+        color: textPrimary,
+        letterSpacing: 0.35,
       ),
       bodyMedium: bodyTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFFBDB9AC),
-        letterSpacing: 0.5,
+        color: textSecondary,
+        letterSpacing: 0.3,
       ),
       labelLarge: bodyTextTheme.labelLarge!.copyWith(
-        color: const Color(0xFFD4AF37),
+        color: primary,
         fontWeight: FontWeight.w600,
-        letterSpacing: 2,
+        letterSpacing: 1.4,
       ),
     ),
-    primaryFontWeight: FontWeight.w400,
+    primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.artDeco,
+    flagship: buildArtDecoFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// ART DECO ANIMATED BACKGROUND
+// ART DECO ANIMATED BACKGROUND — ARCHITECTURAL CHRYSLER SUNBURST & STEPPED FANS
 // ============================================================================
 
 class ArtDecoBackground extends HookWidget {
@@ -116,30 +129,28 @@ class ArtDecoBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
       } else {
         controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    final decoState = useMemoized(() => _ArtDecoState());
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _ArtDecoPainter(
-          repaint: controller,
-          state: decoState,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -147,247 +158,218 @@ class ArtDecoBackground extends HookWidget {
   }
 }
 
-class _ArtDecoState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
+class _DecoDustSpec {
+  final double nx;
+  final double ny;
+  final double size;
+  final double orbitX;
+  final double orbitY;
+  final double phase;
+  final int cycles; // Exact integer cycles per 52s -> seamless wrap
+  final int shapeKind; // 0 = diamond, 1 = square, 2 = dot
+
+  const _DecoDustSpec({
+    required this.nx,
+    required this.ny,
+    required this.size,
+    required this.orbitX,
+    required this.orbitY,
+    required this.phase,
+    required this.cycles,
+    required this.shapeKind,
+  });
 }
 
 class _ArtDecoPainter extends CustomPainter {
-  final _ArtDecoState state;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Art Deco color palette
-  static const Color _gold = Color(0xFFD4AF37);
-  static const Color _brightGold = Color(0xFFFFD700);
-  static const Color _darkGold = Color(0xFF8B7500);
-  static const Color _teal = Color(0xFF008080);
-  static const Color _cream = Color(0xFFF5F0E1);
-  static const Color _black = Color(0xFF0D0D0D);
-  static const Color _charcoal = Color(0xFF1A1A1A);
-  static const Color _copper = Color(0xFFB87333);
+  static const double _tau = math.pi * 2.0;
+
+  static const Color _voidTop = Color(0xFF19161E);
+  static const Color _voidMid = Color(0xFF0E0D11);
+  static const Color _voidEdge = Color(0xFF060608);
+  static const Color _champagne = Color(0xFFF3D98B);
+  static const Color _bronze = Color(0xFF9C7B2A);
+
+  // Precomputed once — zero per-frame Random allocations.
+  static final List<_DecoDustSpec> _dust = List.unmodifiable(
+    List.generate(28, (i) {
+      final rng = math.Random(1925 + i * 43);
+      return _DecoDustSpec(
+        nx: rng.nextDouble(),
+        ny: rng.nextDouble(),
+        size: 1.8 + rng.nextDouble() * 2.8,
+        orbitX: 6.0 + rng.nextDouble() * 12.0,
+        orbitY: 5.0 + rng.nextDouble() * 10.0,
+        phase: rng.nextDouble() * _tau,
+        cycles: (i % 2) + 2, // 2 or 3 gentle cycles per 52s
+        shapeKind: i % 3,
+      );
+    }),
+  );
 
   final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
-  final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
+  final Paint _strokePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.square
+    ..strokeJoin = StrokeJoin.miter;
   final Path _path = Path();
 
   _ArtDecoPainter({
-    required Listenable repaint,
-    required this.state,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
-
-  double get _slowTime => state.time / 20.0;
-  double get _mediumTime => state.time / 10.0;
-
-  double _wave(double speed, [double offset = 0]) => math.sin(state.time * speed + offset);
-  double _norm(double speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    // Layer 1: Deep black background with subtle gradient
-    _paintBackground(canvas, size);
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
 
-    // Layer 2: Geometric sunburst pattern
-    _paintSunburst(canvas, size);
-
-    // Layer 3: Chevron patterns
-    _paintChevrons(canvas, size);
-
-    // Layer 4: Fan motifs in corners
-    _paintFanMotifs(canvas, size);
-
-    // Layer 5: Vertical pillar lines
-    _paintPillars(canvas, size);
-
-    // Layer 6: Zigzag borders
-    _paintZigzagBorders(canvas, size);
-
-    // Layer 7: Central medallion
-    _paintMedallion(canvas, size);
-
-    // Layer 8: Floating geometric particles
-    _paintGeometricParticles(canvas, size);
-
-    // Layer 9: Shimmer overlay
-    _paintShimmer(canvas, size);
-
-    // Layer 10: Vignette
+    _paintObsidianVoid(canvas, size);
+    _paintChryslerSunburst(canvas, size, phase);
+    _paintCornerFans(canvas, size, phase);
+    _paintArchitecturalFrame(canvas, size, phase);
+    _paintGoldDustAndSheen(canvas, size, t, phase);
     _paintVignette(canvas, size);
   }
 
-  void _paintBackground(Canvas canvas, Size size) {
-    final gradient = ui.Gradient.radial(
-      Offset(size.width * 0.5, size.height * 0.3),
-      size.longestSide * 0.8,
-      [
-        const Color(0xFF1A1A1A),
-        const Color(0xFF0D0D0D),
-        const Color(0xFF050505),
-      ],
-      const [0.0, 0.5, 1.0],
+  void _paintObsidianVoid(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.14),
+      size.longestSide * 0.92,
+      const [_voidTop, _voidMid, _voidEdge],
+      const [0.0, 0.52, 1.0],
     );
+    canvas.drawRect(rect, _fillPaint);
+    _fillPaint.shader = null;
+  }
 
-    _fillPaint.shader = gradient;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
+  /// Architectural Chrysler Building sunburst crest radiating quietly from the upper horizon.
+  void _paintChryslerSunburst(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    final origin = Offset(size.width * 0.5, size.height * 0.04);
+    final maxR = size.longestSide * 0.68;
+    const rayCount = 24;
+    final breath = 0.88 + 0.12 * (0.5 + 0.5 * math.sin(phase));
+
+    // Soft radial champagne aura (zero MaskFilter.blur overhead)
+    _fillPaint.shader = ui.Gradient.radial(
+      origin,
+      size.shortestSide * 0.45,
+      [
+        primaryColor.withValues(alpha: (0.11 * breath * scale).clamp(0.0, 0.16)),
+        primaryColor.withValues(alpha: (0.03 * breath * scale).clamp(0.0, 0.06)),
+        Colors.transparent,
+      ],
+      const [0.0, 0.45, 1.0],
+    );
+    canvas.drawCircle(origin, size.shortestSide * 0.45, _fillPaint);
     _fillPaint.shader = null;
 
-    // Subtle noise texture
-    final rng = math.Random(42);
-    _fillPaint.color = _cream.withValues(alpha: 0.008 * intensity);
-    for (int i = 0; i < (200 * intensity).round(); i++) {
-      canvas.drawCircle(
-        Offset(rng.nextDouble() * size.width, rng.nextDouble() * size.height),
-        rng.nextDouble() * 1.2,
-        _fillPaint,
+    // Alternating slim & wide radiating sunburst rays across the lower semicircle
+    for (var i = 0; i < rayCount; i++) {
+      final a0 = (i / rayCount) * math.pi;
+      final a1 = ((i + 0.52) / rayCount) * math.pi;
+      final isMajor = i.isEven;
+      final shimmer = 0.72 + 0.28 * (0.5 + 0.5 * math.sin(phase + i * 0.55));
+      final rayR = maxR * (isMajor ? 1.0 : 0.72);
+      final alpha = ((isMajor ? 0.055 : 0.028) * shimmer * scale).clamp(0.0, 0.09);
+
+      _path
+        ..reset()
+        ..moveTo(origin.dx, origin.dy)
+        ..lineTo(origin.dx + math.cos(a0) * rayR, origin.dy + math.sin(a0) * rayR)
+        ..lineTo(origin.dx + math.cos(a1) * rayR, origin.dy + math.sin(a1) * rayR)
+        ..close();
+
+      _fillPaint.shader = ui.Gradient.radial(
+        origin,
+        rayR,
+        [
+          primaryColor.withValues(alpha: alpha),
+          primaryColor.withValues(alpha: 0.0),
+        ],
       );
-    }
-  }
-
-  void _paintSunburst(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.5, size.height * 0.35);
-    final maxRadius = size.longestSide * 0.6;
-    final rayCount = 36;
-
-    final pulsePhase = _norm(0.1) * 0.15 + 0.85;
-
-    for (int i = 0; i < rayCount; i++) {
-      final angle = i * math.pi * 2 / rayCount - math.pi / 2;
-      final nextAngle = (i + 1) * math.pi * 2 / rayCount - math.pi / 2;
-
-      // Alternating ray widths
-      final isWide = i % 2 == 0;
-      final rayOpacity = isWide ? 0.06 : 0.03;
-      final shimmer = _norm(0.15, i * 0.3) * 0.02;
-
-      _path.reset();
-      _path.moveTo(center.dx, center.dy);
-      _path.lineTo(
-        center.dx + math.cos(angle) * maxRadius * pulsePhase,
-        center.dy + math.sin(angle) * maxRadius * pulsePhase,
-      );
-      _path.lineTo(
-        center.dx + math.cos(nextAngle) * maxRadius * pulsePhase,
-        center.dy + math.sin(nextAngle) * maxRadius * pulsePhase,
-      );
-      _path.close();
-
-      _fillPaint.color = _gold.withValues(alpha: (rayOpacity + shimmer) * intensity);
       canvas.drawPath(_path, _fillPaint);
     }
+    _fillPaint.shader = null;
 
-    // Central glow
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 40 * intensity);
-    _fillPaint.color = _gold.withValues(alpha: 0.08 * pulsePhase * intensity);
-    canvas.drawCircle(center, 80 * intensity, _fillPaint);
-    _fillPaint.maskFilter = null;
-  }
-
-  void _paintChevrons(Canvas canvas, Size size) {
-    final chevronCount = 8;
-    final chevronHeight = size.height / chevronCount;
-    final peakOffset = size.width * 0.12;
-
-    _strokePaint.strokeWidth = 1.5 * intensity;
-    _strokePaint.strokeCap = StrokeCap.round;
-
-    for (int i = 0; i < chevronCount; i++) {
-      final y = i * chevronHeight + chevronHeight * 0.5;
-      final shimmer = _norm(0.2, i * 0.5) * 0.3 + 0.2;
-
-      // Left chevron
-      _strokePaint.color = _gold.withValues(alpha: shimmer * 0.4 * intensity);
-
-      _path.reset();
-      _path.moveTo(0, y);
-      _path.lineTo(peakOffset, y - chevronHeight * 0.3);
-      _path.lineTo(peakOffset * 2, y);
-      canvas.drawPath(_path, _strokePaint);
-
-      _path.reset();
-      _path.moveTo(0, y + 8 * intensity);
-      _path.lineTo(peakOffset, y - chevronHeight * 0.3 + 8 * intensity);
-      _path.lineTo(peakOffset * 2, y + 8 * intensity);
-      canvas.drawPath(_path, _strokePaint);
-
-      // Right chevron (mirrored)
-      _path.reset();
-      _path.moveTo(size.width, y);
-      _path.lineTo(size.width - peakOffset, y - chevronHeight * 0.3);
-      _path.lineTo(size.width - peakOffset * 2, y);
-      canvas.drawPath(_path, _strokePaint);
-
-      _path.reset();
-      _path.moveTo(size.width, y + 8 * intensity);
-      _path.lineTo(size.width - peakOffset, y - chevronHeight * 0.3 + 8 * intensity);
-      _path.lineTo(size.width - peakOffset * 2, y + 8 * intensity);
-      canvas.drawPath(_path, _strokePaint);
+    // 3 stepped concentric Chrysler spire arch ribs framing the upper crest
+    final archBase = size.shortestSide.clamp(220.0, 760.0) * 0.22;
+    for (var r = 1; r <= 3; r++) {
+      final radius = archBase * (0.55 + r * 0.34);
+      _strokePaint
+        ..strokeWidth = r == 2 ? 1.1 : 0.8
+        ..color = (r == 2 ? accentColor : primaryColor)
+            .withValues(alpha: ((0.14 - r * 0.025) * breath * scale).clamp(0.0, 0.18));
+      canvas.drawArc(
+        Rect.fromCircle(center: origin, radius: radius),
+        0.08,
+        math.pi - 0.16,
+        false,
+        _strokePaint,
+      );
     }
   }
 
-  void _paintFanMotifs(Canvas canvas, Size size) {
-    final fanPositions = [
-      Offset(0, 0), // Top-left
-      Offset(size.width, 0), // Top-right
-      Offset(0, size.height), // Bottom-left
-      Offset(size.width, size.height), // Bottom-right
+  /// Symmetrical stepped Art Deco corner fans tucked cleanly in the 4 outer corners.
+  void _paintCornerFans(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    final fanR = (size.shortestSide * 0.20).clamp(48.0, 165.0);
+
+    final corners = <(Offset, double)>[
+      (Offset.zero, 0.0),
+      (Offset(size.width, 0), math.pi * 0.5),
+      (Offset(0, size.height), -math.pi * 0.5),
+      (Offset(size.width, size.height), math.pi),
     ];
 
-    final startAngles = [0.0, math.pi * 0.5, -math.pi * 0.5, math.pi];
+    const petals = 7;
+    for (var f = 0; f < corners.length; f++) {
+      final (origin, startAngle) = corners[f];
+      for (var i = 0; i < petals; i++) {
+        final a0 = startAngle + i * (math.pi * 0.5 / petals);
+        final a1 = startAngle + (i + 1) * (math.pi * 0.5 / petals);
+        final shimmer = 0.72 + 0.28 * (0.5 + 0.5 * math.sin(phase + f * 1.4 + i * 0.45));
+        final isGold = i.isEven;
 
-    for (int f = 0; f < fanPositions.length; f++) {
-      final origin = fanPositions[f];
-      final startAngle = startAngles[f];
-      final fanRadius = size.shortestSide * 0.25 * intensity;
-      final segments = 7;
+        _path
+          ..reset()
+          ..moveTo(origin.dx, origin.dy)
+          ..lineTo(origin.dx + math.cos(a0) * fanR, origin.dy + math.sin(a0) * fanR)
+          ..arcTo(Rect.fromCircle(center: origin, radius: fanR), a0, a1 - a0, false)
+          ..close();
 
-      for (int i = 0; i < segments; i++) {
-        final angle1 = startAngle + i * (math.pi * 0.5 / segments);
-        final angle2 = startAngle + (i + 1) * (math.pi * 0.5 / segments);
-
-        final shimmer = _norm(0.18, f * 1.5 + i * 0.4) * 0.2 + 0.1;
-        final isAccent = i % 2 == 0;
-
-        _path.reset();
-        _path.moveTo(origin.dx, origin.dy);
-        _path.lineTo(
-          origin.dx + math.cos(angle1) * fanRadius,
-          origin.dy + math.sin(angle1) * fanRadius,
-        );
-        _path.arcTo(
-          Rect.fromCircle(center: origin, radius: fanRadius),
-          angle1,
-          (angle2 - angle1),
-          false,
-        );
-        _path.close();
-
-        _fillPaint.color = (isAccent ? _gold : _teal).withValues(alpha: shimmer * intensity);
+        _fillPaint.color = (isGold ? primaryColor : accentColor)
+            .withValues(alpha: ((isGold ? 0.075 : 0.060) * shimmer * scale).clamp(0.0, 0.12));
         canvas.drawPath(_path, _fillPaint);
 
-        // Fan segment outline
-        _strokePaint.color = _gold.withValues(alpha: 0.3 * intensity);
-        _strokePaint.strokeWidth = 1 * intensity;
+        _strokePaint
+          ..strokeWidth = 0.75
+          ..color = primaryColor.withValues(alpha: (0.16 * scale).clamp(0.0, 0.24));
         canvas.drawPath(_path, _strokePaint);
       }
 
-      // Concentric arcs
-      for (int r = 1; r <= 3; r++) {
-        final arcRadius = fanRadius * r / 4;
-        _strokePaint.color = _gold.withValues(alpha: 0.2 * intensity);
-        _strokePaint.strokeWidth = 1 * intensity;
+      // Concentric gold fan rib arcs
+      for (var ring = 1; ring <= 2; ring++) {
+        final r = fanR * (ring / 3.0);
+        _strokePaint
+          ..strokeWidth = 0.8
+          ..color = primaryColor.withValues(alpha: (0.15 * scale).clamp(0.0, 0.22));
         canvas.drawArc(
-          Rect.fromCircle(center: origin, radius: arcRadius),
+          Rect.fromCircle(center: origin, radius: r),
           startAngle,
           math.pi * 0.5,
           false,
@@ -397,290 +379,159 @@ class _ArtDecoPainter extends CustomPainter {
     }
   }
 
-  void _paintPillars(Canvas canvas, Size size) {
-    final pillarCount = 5;
-    final pillarWidth = 3.0 * intensity;
-    final spacing = size.width / (pillarCount + 1);
+  /// Crisp inset double-hairline Deco perimeter frame, diamond keystones & quiet edge chevrons.
+  void _paintArchitecturalFrame(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 110) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    final pulse = 0.82 + 0.18 * (0.5 + 0.5 * math.sin(phase));
 
-    for (int i = 1; i <= pillarCount; i++) {
-      final x = spacing * i;
-      final shimmer = _norm(0.12, i * 0.8) * 0.3 + 0.15;
+    const outerInset = 14.0;
+    const innerInset = 19.0;
 
-      // Main pillar line
-      _strokePaint.color = _gold.withValues(alpha: shimmer * intensity);
-      _strokePaint.strokeWidth = pillarWidth;
-      canvas.drawLine(
-        Offset(x, size.height * 0.15),
-        Offset(x, size.height * 0.85),
-        _strokePaint,
-      );
+    // Outer & inner hairline frame rectangles
+    _strokePaint
+      ..strokeWidth = 0.9
+      ..color = primaryColor.withValues(alpha: (0.20 * pulse * scale).clamp(0.0, 0.28));
+    canvas.drawRect(
+      Rect.fromLTRB(outerInset, outerInset, size.width - outerInset, size.height - outerInset),
+      _strokePaint,
+    );
 
-      // Pillar decorations - top
-      _paintPillarCap(canvas, Offset(x, size.height * 0.15), shimmer);
+    _strokePaint
+      ..strokeWidth = 0.65
+      ..color = _bronze.withValues(alpha: (0.18 * pulse * scale).clamp(0.0, 0.25));
+    canvas.drawRect(
+      Rect.fromLTRB(innerInset, innerInset, size.width - innerInset, size.height - innerInset),
+      _strokePaint,
+    );
 
-      // Pillar decorations - bottom
-      _paintPillarCap(canvas, Offset(x, size.height * 0.85), shimmer);
+    // Midpoint diamond keystones on top & bottom rails
+    void drawKeystone(Offset center, double halfW, double halfH) {
+      _path
+        ..reset()
+        ..moveTo(center.dx, center.dy - halfH)
+        ..lineTo(center.dx + halfW, center.dy)
+        ..lineTo(center.dx, center.dy + halfH)
+        ..lineTo(center.dx - halfW, center.dy)
+        ..close();
+      _fillPaint.color = accentColor.withValues(alpha: (0.32 * pulse * scale).clamp(0.0, 0.45));
+      canvas.drawPath(_path, _fillPaint);
+      _strokePaint
+        ..strokeWidth = 0.9
+        ..color = primaryColor.withValues(alpha: (0.42 * pulse * scale).clamp(0.0, 0.55));
+      canvas.drawPath(_path, _strokePaint);
+    }
 
-      // Intermediate decorations
-      for (int d = 1; d <= 3; d++) {
-        final y = size.height * (0.15 + d * 0.175);
-        _paintPillarDiamond(canvas, Offset(x, y), shimmer * 0.7);
+    drawKeystone(Offset(size.width * 0.5, outerInset), 9.0, 4.5);
+    drawKeystone(Offset(size.width * 0.5, size.height - outerInset), 9.0, 4.5);
+
+    // Quiet vertical stepped-chevron pilasters hugging far left & right rails
+    if (size.width >= 320) {
+      const steps = 6;
+      final topY = size.height * 0.24;
+      final spanY = size.height * 0.52;
+      final stepY = spanY / steps;
+      const depthX = 11.0;
+
+      _strokePaint
+        ..strokeWidth = 0.85
+        ..color = primaryColor.withValues(alpha: (0.14 * pulse * scale).clamp(0.0, 0.22));
+
+      for (var i = 0; i < steps; i++) {
+        final y = topY + (i + 0.5) * stepY;
+        // Left edge chevron
+        _path
+          ..reset()
+          ..moveTo(innerInset, y - 6)
+          ..lineTo(innerInset + depthX, y)
+          ..lineTo(innerInset, y + 6);
+        canvas.drawPath(_path, _strokePaint);
+
+        // Right edge chevron
+        _path
+          ..reset()
+          ..moveTo(size.width - innerInset, y - 6)
+          ..lineTo(size.width - innerInset - depthX, y)
+          ..lineTo(size.width - innerInset, y + 6);
+        canvas.drawPath(_path, _strokePaint);
       }
     }
   }
 
-  void _paintPillarCap(Canvas canvas, Offset center, double opacity) {
-    final capSize = 12.0 * intensity;
+  void _paintGoldDustAndSheen(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
 
-    _path.reset();
-    _path.moveTo(center.dx, center.dy - capSize);
-    _path.lineTo(center.dx + capSize, center.dy);
-    _path.lineTo(center.dx, center.dy + capSize);
-    _path.lineTo(center.dx - capSize, center.dy);
-    _path.close();
+    // 1. Precomputed floating champagne-gold geometric micro-diamonds
+    for (final d in _dust) {
+      final twinkle = 0.5 + 0.5 * math.sin(phase * d.cycles + d.phase);
+      if (twinkle <= 0.35) continue;
 
-    _fillPaint.color = _gold.withValues(alpha: opacity * 0.5 * intensity);
-    canvas.drawPath(_path, _fillPaint);
+      final strength = ((twinkle - 0.35) / 0.65).clamp(0.0, 1.0);
+      final x = d.nx * size.width + math.sin(phase + d.phase) * d.orbitX;
+      final y = d.ny * size.height + math.cos(phase + d.phase) * d.orbitY;
+      final r = d.size;
+      final alpha = (0.36 * strength * scale).clamp(0.0, 0.48);
 
-    _strokePaint.color = _gold.withValues(alpha: opacity * intensity);
-    _strokePaint.strokeWidth = 1.5 * intensity;
-    canvas.drawPath(_path, _strokePaint);
-  }
-
-  void _paintPillarDiamond(Canvas canvas, Offset center, double opacity) {
-    final size = 6.0 * intensity;
-
-    _path.reset();
-    _path.moveTo(center.dx, center.dy - size);
-    _path.lineTo(center.dx + size * 0.6, center.dy);
-    _path.lineTo(center.dx, center.dy + size);
-    _path.lineTo(center.dx - size * 0.6, center.dy);
-    _path.close();
-
-    _fillPaint.color = _teal.withValues(alpha: opacity * intensity);
-    canvas.drawPath(_path, _fillPaint);
-  }
-
-  void _paintZigzagBorders(Canvas canvas, Size size) {
-    final zigzagHeight = 15.0 * intensity;
-    final zigzagWidth = 20.0 * intensity;
-
-    _strokePaint.strokeWidth = 2 * intensity;
-    _strokePaint.strokeCap = StrokeCap.round;
-    _strokePaint.strokeJoin = StrokeJoin.round;
-
-    // Top border
-    final topShimmer = _norm(0.15) * 0.3 + 0.3;
-    _strokePaint.color = _gold.withValues(alpha: topShimmer * intensity);
-
-    _path.reset();
-    _path.moveTo(0, zigzagHeight);
-    for (double x = 0; x < size.width; x += zigzagWidth) {
-      _path.lineTo(x + zigzagWidth * 0.5, 0);
-      _path.lineTo(x + zigzagWidth, zigzagHeight);
-    }
-    canvas.drawPath(_path, _strokePaint);
-
-    // Bottom border
-    final bottomShimmer = _norm(0.15, 2.0) * 0.3 + 0.3;
-    _strokePaint.color = _gold.withValues(alpha: bottomShimmer * intensity);
-
-    _path.reset();
-    _path.moveTo(0, size.height - zigzagHeight);
-    for (double x = 0; x < size.width; x += zigzagWidth) {
-      _path.lineTo(x + zigzagWidth * 0.5, size.height);
-      _path.lineTo(x + zigzagWidth, size.height - zigzagHeight);
-    }
-    canvas.drawPath(_path, _strokePaint);
-
-    // Inner accent lines
-    _strokePaint.strokeWidth = 1 * intensity;
-    _strokePaint.color = _teal.withValues(alpha: 0.25 * intensity);
-
-    canvas.drawLine(
-      Offset(0, zigzagHeight + 5 * intensity),
-      Offset(size.width, zigzagHeight + 5 * intensity),
-      _strokePaint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height - zigzagHeight - 5 * intensity),
-      Offset(size.width, size.height - zigzagHeight - 5 * intensity),
-      _strokePaint,
-    );
-  }
-
-  void _paintMedallion(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.5, size.height * 0.5);
-    final radius = size.shortestSide * 0.12 * intensity;
-    final rotation = _slowTime * math.pi * 2;
-    final pulse = _norm(0.1) * 0.1 + 0.9;
-
-    // Outer glow
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 20 * intensity);
-    _fillPaint.color = _gold.withValues(alpha: 0.1 * pulse * intensity);
-    canvas.drawCircle(center, radius * 1.5, _fillPaint);
-    _fillPaint.maskFilter = null;
-
-    // Octagonal frame
-    final octagonRadius = radius * 1.2;
-    _path.reset();
-    for (int i = 0; i < 8; i++) {
-      final angle = rotation * 0.1 + i * math.pi / 4 - math.pi / 8;
-      final x = center.dx + math.cos(angle) * octagonRadius;
-      final y = center.dy + math.sin(angle) * octagonRadius;
-      if (i == 0) {
-        _path.moveTo(x, y);
+      if (d.shapeKind == 0) {
+        _path
+          ..reset()
+          ..moveTo(x, y - r)
+          ..lineTo(x + r * 0.65, y)
+          ..lineTo(x, y + r)
+          ..lineTo(x - r * 0.65, y)
+          ..close();
+        _fillPaint.color = _champagne.withValues(alpha: alpha);
+        canvas.drawPath(_path, _fillPaint);
+      } else if (d.shapeKind == 1) {
+        _fillPaint.color = accentColor.withValues(alpha: alpha * 0.85);
+        canvas.drawRect(Rect.fromCenter(center: Offset(x, y), width: r, height: r), _fillPaint);
       } else {
-        _path.lineTo(x, y);
+        _fillPaint.color = primaryColor.withValues(alpha: alpha * 0.75);
+        canvas.drawCircle(Offset(x, y), r * 0.5, _fillPaint);
       }
     }
-    _path.close();
 
-    _strokePaint.color = _gold.withValues(alpha: 0.6 * pulse * intensity);
-    _strokePaint.strokeWidth = 2.5 * intensity;
-    canvas.drawPath(_path, _strokePaint);
-
-    // Inner circles
-    _strokePaint.strokeWidth = 1.5 * intensity;
-    _strokePaint.color = _gold.withValues(alpha: 0.4 * pulse * intensity);
-    canvas.drawCircle(center, radius, _strokePaint);
-    canvas.drawCircle(center, radius * 0.7, _strokePaint);
-
-    // Radiating lines inside
-    for (int i = 0; i < 12; i++) {
-      final angle = rotation * 0.2 + i * math.pi / 6;
-      canvas.drawLine(
-        Offset(
-          center.dx + math.cos(angle) * radius * 0.3,
-          center.dy + math.sin(angle) * radius * 0.3,
-        ),
-        Offset(
-          center.dx + math.cos(angle) * radius * 0.65,
-          center.dy + math.sin(angle) * radius * 0.65,
-        ),
-        _strokePaint,
+    // 2. Seamless diagonal gilded light sheen enveloped by sin(pi * t)
+    final envelope = math.sin(math.pi * t).clamp(0.0, 1.0);
+    if (envelope > 0.005) {
+      final span = size.width + size.height * 0.6;
+      final offset = -size.height * 0.3 + t * span * 1.15;
+      _fillPaint.shader = ui.Gradient.linear(
+        Offset(offset, 0),
+        Offset(offset - size.height * 0.55, size.height),
+        [
+          Colors.transparent,
+          primaryColor.withValues(alpha: (0.045 * envelope * scale).clamp(0.0, 0.075)),
+          _champagne.withValues(alpha: (0.025 * envelope * scale).clamp(0.0, 0.045)),
+          Colors.transparent,
+        ],
+        const [0.0, 0.44, 0.52, 1.0],
       );
+      canvas.drawRect(Offset.zero & size, _fillPaint);
+      _fillPaint.shader = null;
     }
-
-    // Central diamond
-    final diamondSize = radius * 0.25;
-    _path.reset();
-    _path.moveTo(center.dx, center.dy - diamondSize);
-    _path.lineTo(center.dx + diamondSize, center.dy);
-    _path.lineTo(center.dx, center.dy + diamondSize);
-    _path.lineTo(center.dx - diamondSize, center.dy);
-    _path.close();
-
-    _fillPaint.color = _teal.withValues(alpha: 0.6 * pulse * intensity);
-    canvas.drawPath(_path, _fillPaint);
-
-    _strokePaint.color = _gold.withValues(alpha: 0.8 * pulse * intensity);
-    _strokePaint.strokeWidth = 1.5 * intensity;
-    canvas.drawPath(_path, _strokePaint);
-  }
-
-  void _paintGeometricParticles(Canvas canvas, Size size) {
-    final particleCount = (25 * intensity).round();
-
-    for (int i = 0; i < particleCount; i++) {
-      final rng = math.Random(i * 17);
-      final baseX = rng.nextDouble() * size.width;
-      final baseY = rng.nextDouble() * size.height;
-
-      final floatX = baseX + _wave(0.08, i * 0.7) * 20 * intensity;
-      final floatY = baseY + _wave(0.06, i * 0.9 + 1.5) * 15 * intensity;
-
-      final twinkle = _norm(0.2, i * 0.5);
-      if (twinkle > 0.4) {
-        final opacity = (twinkle - 0.4) * 0.5 * intensity;
-        final particleSize = (3 + rng.nextDouble() * 4) * intensity;
-
-        switch (i % 4) {
-          case 0: // Diamond
-            _path.reset();
-            _path.moveTo(floatX, floatY - particleSize);
-            _path.lineTo(floatX + particleSize * 0.6, floatY);
-            _path.lineTo(floatX, floatY + particleSize);
-            _path.lineTo(floatX - particleSize * 0.6, floatY);
-            _path.close();
-            _fillPaint.color = _gold.withValues(alpha: opacity);
-            canvas.drawPath(_path, _fillPaint);
-            break;
-
-          case 1: // Triangle
-            _path.reset();
-            _path.moveTo(floatX, floatY - particleSize);
-            _path.lineTo(floatX + particleSize * 0.866, floatY + particleSize * 0.5);
-            _path.lineTo(floatX - particleSize * 0.866, floatY + particleSize * 0.5);
-            _path.close();
-            _fillPaint.color = _teal.withValues(alpha: opacity * 0.8);
-            canvas.drawPath(_path, _fillPaint);
-            break;
-
-          case 2: // Circle
-            _fillPaint.color = _gold.withValues(alpha: opacity * 0.6);
-            canvas.drawCircle(Offset(floatX, floatY), particleSize * 0.5, _fillPaint);
-            break;
-
-          case 3: // Square
-            canvas.save();
-            canvas.translate(floatX, floatY);
-            canvas.rotate(_slowTime * math.pi);
-            _fillPaint.color = _copper.withValues(alpha: opacity * 0.7);
-            canvas.drawRect(
-              Rect.fromCenter(center: Offset.zero, width: particleSize, height: particleSize),
-              _fillPaint,
-            );
-            canvas.restore();
-            break;
-        }
-      }
-    }
-  }
-
-  void _paintShimmer(Canvas canvas, Size size) {
-    // Diagonal shimmer lines
-    final shimmerProgress = (state.time * 0.05) % 1.0;
-    final shimmerX = -size.width * 0.5 + shimmerProgress * size.width * 2;
-
-    final shimmerGradient = ui.Gradient.linear(
-      Offset(shimmerX, 0),
-      Offset(shimmerX + size.width * 0.3, size.height),
-      [
-        Colors.transparent,
-        _gold.withValues(alpha: 0.03 * intensity),
-        _gold.withValues(alpha: 0.06 * intensity),
-        _gold.withValues(alpha: 0.03 * intensity),
-        Colors.transparent,
-      ],
-      const [0.0, 0.3, 0.5, 0.7, 1.0],
-    );
-
-    _fillPaint.shader = shimmerGradient;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
-    _fillPaint.shader = null;
   }
 
   void _paintVignette(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.longestSide * 0.75;
-
-    final vignette = ui.Gradient.radial(
-      center,
-      radius,
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.80,
       [
         Colors.transparent,
-        Colors.black.withValues(alpha: 0.3 * intensity),
-        Colors.black.withValues(alpha: 0.7 * intensity),
+        Colors.black.withValues(alpha: (0.38 * intensity).clamp(0.0, 0.55)),
       ],
-      const [0.4, 0.75, 1.0],
+      const [0.52, 1.0],
     );
-
-    _fillPaint.shader = vignette;
     canvas.drawRect(Offset.zero & size, _fillPaint);
     _fillPaint.shader = null;
   }
 
   @override
-  bool shouldRepaint(covariant _ArtDecoPainter oldDelegate) => animationEnabled;
+  bool shouldRepaint(covariant _ArtDecoPainter oldDelegate) {
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
+  }
 }

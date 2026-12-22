@@ -31,6 +31,7 @@ class ProjectMenuButton extends StatelessWidget {
   final Function(Project)? onDeleteCloudProject;
   final double iconSize;
   final double buttonSize;
+  final Color? iconColor;
 
   const ProjectMenuButton({
     super.key,
@@ -43,12 +44,13 @@ class ProjectMenuButton extends StatelessWidget {
     this.onDeleteCloudProject,
     this.iconSize = 20,
     this.buttonSize = 25,
+    this.iconColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
-      icon: Icon(Feather.more_vertical, size: iconSize),
+      icon: Icon(Feather.more_vertical, size: iconSize, color: iconColor),
       style: IconButton.styleFrom(
         padding: EdgeInsets.zero,
         minimumSize: Size(buttonSize, buttonSize),

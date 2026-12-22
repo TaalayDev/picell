@@ -56,7 +56,19 @@ class HomeResumeCard extends StatelessWidget {
         const SizedBox(height: PvSpace.xxs),
         Row(
           children: [
-            Text('${project.width}×${project.height}', style: pv.pixelAccent(size: 13, color: pv.textSecondary)),
+            Text('${project.width}×${project.height}', style: pv.pixelAccent(size: 13, color: pv.accentText)),
+            if (project.frames.length > 1) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: pv.surfaceHigh,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: pv.primary.withValues(alpha: 0.45), width: 0.8),
+                ),
+                child: Text('${project.frames.length}F', style: pv.pixelAccent(size: 10.5, color: pv.accentText)),
+              ),
+            ],
             Flexible(
               child: Text(
                 ' · ${formatLastEdited(context, project.editedAt)}',
@@ -76,38 +88,67 @@ class HomeResumeCard extends StatelessWidget {
       ],
     );
 
-    return Container(
-      padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: pv.surface,
-        borderRadius: BorderRadius.circular(PvRadius.card),
-        border: Border.all(color: pv.divider),
-      ),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: project.name,
-            child: GestureDetector(
-                onTap: onResume,
-                child: SizedBox.square(dimension: art, child: HomeThumbnail(project: project, artScale: 0.7))),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(PvRadius.card),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              pv.surface,
+              Color.lerp(pv.surface, pv.surfaceHigh, 0.35)!,
+            ],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: inline
-                ? text
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      text,
-                      const SizedBox(height: PvSpace.sm),
-                      if (layout == PvHomeLayout.phone) SizedBox(width: double.infinity, child: button) else button,
-                    ],
+          borderRadius: BorderRadius.circular(PvRadius.card),
+          border: Border.all(color: pv.divider),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: pv.gradient),
+                child: const SizedBox(height: 2.5),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(padding),
+              child: Row(
+                children: [
+                  Semantics(
+                    button: true,
+                    label: project.name,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: onResume,
+                        child: SizedBox.square(dimension: art, child: HomeThumbnail(project: project, artScale: 0.78)),
+                      ),
+                    ),
                   ),
-          ),
-          if (inline) ...[const SizedBox(width: PvSpace.md), button],
-        ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: inline
+                        ? text
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              text,
+                              const SizedBox(height: PvSpace.sm),
+                              if (layout == PvHomeLayout.phone) SizedBox(width: double.infinity, child: button) else button,
+                            ],
+                          ),
+                  ),
+                  if (inline) ...[const SizedBox(width: PvSpace.md), button],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

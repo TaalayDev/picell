@@ -24,6 +24,9 @@ const _allFlagships = [
   ThemeType.steampunk,
   ThemeType.cosmic,
   ThemeType.studioDark,
+  ThemeType.forest,
+  ThemeType.artDeco,
+  ThemeType.copperSteampunk,
 ];
 
 void main() {
@@ -70,9 +73,7 @@ void main() {
         expect(_contrastRatio(theme.onAccent, theme.accentColor), greaterThanOrEqualTo(4.5));
         expect(_contrastRatio(flagship.badgeTextColor, flagship.badgeColor), greaterThanOrEqualTo(4.5));
 
-        if (type != ThemeType.studioDark) {
-          expect(_contrastRatio(theme.onPrimary, theme.primaryColor), greaterThanOrEqualTo(4.5));
-        }
+        expect(_contrastRatio(theme.onPrimary, theme.primaryColor), greaterThanOrEqualTo(4.5));
       });
 
       testWidgets('card renders cleanly, handles hover, and Edit popup menu invokes onTapProject', (tester) async {

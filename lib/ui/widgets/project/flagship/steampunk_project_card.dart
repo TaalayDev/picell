@@ -3,12 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 import 'package:picell/data.dart';
 
 import '../../../../core.dart';
 import '../../../../l10n/strings.dart';
-import '../../dialogs/rename_project_dialog.dart';
+import '../project_menu_button.dart';
 import '../project_thumbnail.dart';
 
 /// Steampunk flagship card.
@@ -56,6 +55,7 @@ class SteampunkProjectCard extends HookWidget {
       return null;
     }, [moves]);
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) {
         if (!moves) return;
         hoverController.forward();
@@ -74,7 +74,7 @@ class SteampunkProjectCard extends HookWidget {
               duration: Duration(milliseconds: moves ? 120 : 0),
               child: Transform.translate(
                   offset: Offset(0, -3 * hoverController.value),
-                  child: Container(
+                  child: DecoratedBox(
                     decoration: Atelier.plate(radius: 8).copyWith(
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: _copper, width: 2.0),
@@ -86,11 +86,19 @@ class SteampunkProjectCard extends HookWidget {
                         ),
                       ],
                     ),
-                    child: CustomPaint(painter: const WorkshopFinish(leather: true), child: child),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: CustomPaint(
+                        painter: const WorkshopFinish(leather: true),
+                        child: Material(color: Colors.transparent, child: child),
+                      ),
+                    ),
                   )));
         },
         child: InkWell(
           borderRadius: BorderRadius.circular(5),
+          splashColor: _copper.withValues(alpha: 0.18),
+          highlightColor: _copper.withValues(alpha: 0.08),
           onHighlightChanged: (v) => pressed.value = v,
           onTap: () => onTapProject?.call(project),
           child: Stack(
@@ -131,7 +139,7 @@ class SteampunkProjectCard extends HookWidget {
                             TweenAnimationBuilder<double>(
                                 tween: Tween(begin: moves ? 0 : 1, end: 1),
                                 duration: Duration(milliseconds: moves ? 240 : 0),
-                                builder: (_, v, child) => Container(
+                                builder: (_, v, child) => DecoratedBox(
                                     decoration: BoxDecoration(
                                         color: Atelier.iron,
                                         borderRadius: BorderRadius.circular(4),
@@ -145,7 +153,7 @@ class SteampunkProjectCard extends HookWidget {
                                     border: Border.all(color: _copper.withValues(alpha: 0.5)),
                                     borderRadius: BorderRadius.circular(2),
                                   ),
-                                  child: Text(
+                                  child: const Text(
                                     'SYNC',
                                     style: TextStyle(
                                       color: Atelier.teal,
@@ -154,14 +162,17 @@ class SteampunkProjectCard extends HookWidget {
                                     ),
                                   ),
                                 )),
-                          PopupMenuButton<String>(
-                            icon: Icon(Feather.more_vertical, size: 16, color: Atelier.iron),
-                            style: IconButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(22, 22),
-                            ),
-                            itemBuilder: (_) => _buildMenuItems(context),
-                            onSelected: (v) => _handle(context, v),
+                          ProjectMenuButton(
+                            project: project,
+                            onTapProject: onTapProject,
+                            onDeleteProject: onDeleteProject,
+                            onEditProject: onEditProject,
+                            onUploadProject: onUploadProject,
+                            onUpdateProject: onUpdateProject,
+                            onDeleteCloudProject: onDeleteCloudProject,
+                            iconSize: 16,
+                            buttonSize: 22,
+                            iconColor: Atelier.iron,
                           ),
                         ],
                       ),
@@ -174,7 +185,7 @@ class SteampunkProjectCard extends HookWidget {
                       children: [
                         AspectRatio(
                           aspectRatio: project.width / project.height,
-                          child: Container(
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(3),
                               border: Border.all(color: _copper.withValues(alpha: 0.5), width: 1.5),
@@ -192,7 +203,7 @@ class SteampunkProjectCard extends HookWidget {
                             left: pos[1],
                             right: pos[2],
                             bottom: pos[3],
-                            child: _Rivet(color: _copper),
+                            child: const _Rivet(color: _copper),
                           ),
                         ),
                         // Steam puffs (animated on hover)
@@ -247,75 +258,6 @@ class SteampunkProjectCard extends HookWidget {
     [null, null, 3.0, 3.0], // bottom-right
   ];
 
-  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) {
-    final errorColor = Theme.of(context).colorScheme.error;
-    return [
-      PopupMenuItem(
-        value: 'rename',
-        child: Row(children: [
-          const Icon(Feather.edit_2, size: 16),
-          const SizedBox(width: 8),
-          Text(Strings.of(context).rename),
-        ]),
-      ),
-      PopupMenuItem(
-        value: 'edit',
-        child: Row(children: [
-          const Icon(Feather.edit, size: 16),
-          const SizedBox(width: 8),
-          Text(Strings.of(context).edit),
-        ]),
-      ),
-      if (project.isCloudSynced)
-        const PopupMenuItem(
-          value: 'update',
-          child: Row(children: [
-            Icon(Feather.upload_cloud, size: 16),
-            SizedBox(width: 8),
-            Text('Resync'),
-          ]),
-        )
-      else if (project.remoteId == null)
-        const PopupMenuItem(
-          value: 'upload',
-          child: Row(children: [
-            Icon(Feather.upload, size: 16),
-            SizedBox(width: 8),
-            Text('Sync to cloud'),
-          ]),
-        ),
-      const PopupMenuDivider(),
-      PopupMenuItem(
-        value: 'delete',
-        child: Row(children: [
-          Icon(Feather.trash_2, size: 16, color: errorColor),
-          const SizedBox(width: 8),
-          Text(Strings.of(context).delete, style: TextStyle(color: errorColor)),
-        ]),
-      ),
-    ];
-  }
-
-  void _handle(BuildContext context, String value) {
-    switch (value) {
-      case 'edit':
-        onTapProject?.call(project);
-      case 'rename':
-        showDialog(
-          context: context,
-          builder: (_) => RenameProjectDialog(
-            onRename: (name) => onEditProject?.call(project.copyWith(name: name)),
-          ),
-        );
-      case 'delete':
-        onDeleteProject?.call(project);
-      case 'upload':
-        onUploadProject?.call(project);
-      case 'update':
-        onUpdateProject?.call(project);
-    }
-  }
-
   String _formatLastEdited(BuildContext context, DateTime lastEdited) {
     final diff = DateTime.now().difference(lastEdited);
     if (diff.inDays > 0) return '${diff.inDays}d';
@@ -336,9 +278,6 @@ class _Rivet extends StatelessWidget {
     return Container(
       width: 7,
       height: 7,
-      child: Transform.rotate(
-          angle: -.7,
-          child: const Center(child: SizedBox(width: 5, height: 1, child: ColoredBox(color: Atelier.iron)))),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
@@ -349,6 +288,10 @@ class _Rivet extends StatelessWidget {
             spreadRadius: 0.5,
           ),
         ],
+      ),
+      child: Transform.rotate(
+        angle: -.7,
+        child: const Center(child: SizedBox(width: 5, height: 1, child: ColoredBox(color: Atelier.iron))),
       ),
     );
   }

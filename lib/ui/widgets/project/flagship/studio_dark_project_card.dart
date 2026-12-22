@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 import 'package:picell/data.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../dialogs/rename_project_dialog.dart';
+import '../project_menu_button.dart';
 import '../project_thumbnail.dart';
 
 /// Studio Dark flagship card.
@@ -190,7 +189,7 @@ class StudioDarkProjectCard extends HookWidget {
                                   ),
                                 ),
                               ),
-                            _StudioPopupMenu(
+                            ProjectMenuButton(
                               project: project,
                               onTapProject: onTapProject,
                               onDeleteProject: onDeleteProject,
@@ -198,6 +197,9 @@ class StudioDarkProjectCard extends HookWidget {
                               onUploadProject: onUploadProject,
                               onUpdateProject: onUpdateProject,
                               onDeleteCloudProject: onDeleteCloudProject,
+                              iconSize: 17,
+                              buttonSize: 24,
+                              iconColor: _textMuted,
                             ),
                           ],
                         ),
@@ -360,118 +362,4 @@ class _ReticleCornersPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ReticleCornersPainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.alpha != alpha;
-}
-
-class _StudioPopupMenu extends StatelessWidget {
-  final Project project;
-  final Function(Project)? onTapProject;
-  final Function(Project)? onDeleteProject;
-  final Function(Project)? onEditProject;
-  final Function(Project)? onUploadProject;
-  final Function(Project)? onUpdateProject;
-  final Function(Project)? onDeleteCloudProject;
-
-  const _StudioPopupMenu({
-    required this.project,
-    this.onTapProject,
-    this.onDeleteProject,
-    this.onEditProject,
-    this.onUploadProject,
-    this.onUpdateProject,
-    this.onDeleteCloudProject,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      icon: const Icon(
-        Feather.more_vertical,
-        size: 17,
-        color: StudioDarkProjectCard._textMuted,
-      ),
-      style: IconButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(24, 24),
-      ),
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: 'rename',
-          child: Row(
-            children: [
-              const Icon(Feather.edit_2, size: 16),
-              const SizedBox(width: 8),
-              Text(Strings.of(context).rename),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'edit',
-          child: Row(
-            children: [
-              const Icon(Feather.edit, size: 16),
-              const SizedBox(width: 8),
-              Text(Strings.of(context).edit),
-            ],
-          ),
-        ),
-        if (project.isCloudSynced)
-          const PopupMenuItem(
-            value: 'update',
-            child: Row(
-              children: [
-                Icon(Feather.upload_cloud, size: 16),
-                SizedBox(width: 8),
-                Text('Resync'),
-              ],
-            ),
-          )
-        else if (project.remoteId == null)
-          const PopupMenuItem(
-            value: 'upload',
-            child: Row(
-              children: [
-                Icon(Feather.upload, size: 16),
-                SizedBox(width: 8),
-                Text('Sync to cloud'),
-              ],
-            ),
-          ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(
-            children: [
-              Icon(Feather.trash_2, size: 16, color: Theme.of(context).colorScheme.error),
-              const SizedBox(width: 8),
-              Text(
-                Strings.of(context).delete,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-          ),
-        ),
-      ],
-      onSelected: (value) {
-        switch (value) {
-          case 'edit':
-            onTapProject?.call(project);
-          case 'rename':
-            showDialog(
-              context: context,
-              builder: (_) => RenameProjectDialog(
-                onRename: (name) => onEditProject?.call(
-                  project.copyWith(name: name),
-                ),
-              ),
-            );
-          case 'upload':
-            onUploadProject?.call(project);
-          case 'update':
-            onUpdateProject?.call(project);
-          case 'delete':
-            onDeleteProject?.call(project);
-        }
-      },
-    );
-  }
 }

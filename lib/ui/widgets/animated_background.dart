@@ -283,14 +283,28 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.forest:
-        return RadialGradient(
-          center: Alignment.bottomLeft,
-          radius: 1.2,
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.03)!,
+            Color.lerp(theme.surface, theme.background, 0.35)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.72)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.06)!,
           ],
+          stops: const [0.0, 0.38, 0.76, 1.0],
+        );
+
+      case ThemeType.artDeco:
+        return RadialGradient(
+          center: const Alignment(0.0, -0.35),
+          radius: 1.35,
+          colors: [
+            Color.lerp(theme.surface, theme.primaryColor, 0.10)!,
+            theme.surface,
+            theme.background,
+          ],
+          stops: const [0.0, 0.44, 1.0],
         );
 
       case ThemeType.sunset:
@@ -370,16 +384,15 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.copperSteampunk:
-        return LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        return RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          radius: 1.45,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.1)!,
-            theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.05)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.14)!,
+            Color.lerp(theme.background, theme.accentColor, 0.06)!,
             theme.background,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.48, 1.0],
         );
 
       case ThemeType.emeraldForest:

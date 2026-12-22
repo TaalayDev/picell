@@ -3,66 +3,111 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/copper_steampunk_flagship.dart';
 import 'theme.dart';
 
+// ============================================================================
+// COPPER STEAMPUNK THEME BUILDER — BURNISHED COPPER & VERDIGRIS FOUNDRY
+// ============================================================================
+
 AppTheme buildCopperSteampunkTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.cinzelTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.interTextTheme);
+
+  // Burnished hammered copper (~7.5:1 with forged iron onPrimary) + oxidized verdigris patina (~8.4:1).
+  const primary = Color(0xFFE28E4F);
+  const primaryVariant = Color(0xFFB86932);
+  const accent = Color(0xFF49B89E);
+  const background = Color(0xFF151210);
+  const surface = Color(0xFF221D1A);
+  const surfaceVariant = Color(0xFF2D2622);
+  const textPrimary = Color(0xFFF5E9D3);
+  const textSecondary = Color(0xFFD2B896);
 
   return AppTheme(
     type: ThemeType.copperSteampunk,
     isDark: true,
-    // Primary colors - copper and bronze
-    primaryColor: const Color(0xFFB87333), // Copper
-    primaryVariant: const Color(0xFFA0522D), // Dark copper
-    onPrimary: Colors.white,
-    // Secondary colors - brass
-    accentColor: const Color(0xFFCD7F32), // Brass/Bronze
-    onAccent: Colors.black,
-    // Background colors - dark industrial iron
-    background: const Color(0xFF1C1C1C), // Dark charcoal iron
-    surface: const Color(0xFF2A2A2A), // Dark iron surface
-    surfaceVariant: const Color(0xFF353535), // Lighter iron variant
-    // Text colors - light brass for contrast
-    textPrimary: const Color(0xFFF4E4BC), // Light brass/cream
-    textSecondary: const Color(0xFFDEB887), // Burlywood (warm brass)
-    textDisabled: const Color(0xFF8B7355), // Dark khaki
+
+    // Primary: burnished hammered copper
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFF14110F),
+
+    // Accent: oxidized verdigris patina teal
+    accentColor: accent,
+    onAccent: const Color(0xFF12100E),
+
+    // Backgrounds: dark forged iron ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: warm parchment cream & antique brass
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF84715E),
+
     // UI colors
-    divider: const Color(0xFF404040),
-    toolbarColor: const Color(0xFF2A2A2A),
-    error: const Color(0xFFCD5C5C), // Indian red
-    success: const Color(0xFF9ACD32), // Yellow green
-    warning: const Color(0xFFDAA520), // Goldenrod
+    divider: const Color(0xFF3E342D),
+    toolbarColor: surface,
+    error: const Color(0xFFE86A6A),
+    success: const Color(0xFF66C97A),
+    warning: const Color(0xFFF0B43A),
+
     // Grid colors
-    gridLine: const Color(0xFF404040),
-    gridBackground: const Color(0xFF2A2A2A),
+    gridLine: const Color(0xFF3A312B),
+    gridBackground: surface,
+
     // Canvas colors
-    canvasBackground: const Color(0xFF1C1C1C),
-    selectionOutline: const Color(0xFFB87333), // Copper selection
-    selectionFill: const Color(0x30B87333),
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x30E28E4F),
+
     // Icon colors
-    activeIcon: const Color(0xFFB87333), // Copper for active
-    inactiveIcon: const Color(0xFFDEB887), // Brass for inactive
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFFF4E4BC),
-        fontWeight: FontWeight.w700,
-      ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFFF4E4BC),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Cinzel Victorian foundry headings + Inter crisp body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
+        letterSpacing: 1.4,
       ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFFF4E4BC),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.0,
       ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFFDEB887),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.9,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.6,
+      ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
       ),
     ),
     primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.copperSteampunk,
+    flagship: buildCopperSteampunkFlagshipConfig(),
   );
 }
+
+// ============================================================================
+// COPPER STEAMPUNK BACKGROUND — STATELESS ZERO-BLUR COPPER & VERDIGRIS FOUNDRY
+// ============================================================================
 
 class CopperSteampunkBackground extends HookWidget {
   final AppTheme theme;
@@ -72,62 +117,34 @@ class CopperSteampunkBackground extends HookWidget {
   const CopperSteampunkBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Main mechanical animation - slower for large gears
-    final mainController = useAnimationController(
-      duration: const Duration(seconds: 30),
-    );
-
-    // Secondary animation for smaller elements
-    final secondaryController = useAnimationController(
-      duration: const Duration(seconds: 12),
-    );
-
-    // Tertiary animation for particles and steam
-    final particleController = useAnimationController(
-      duration: const Duration(seconds: 8),
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
+    final controller = useAnimationController(
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
-        mainController.repeat();
-        secondaryController.repeat();
-        particleController.repeat();
+      if (animate) {
+        controller.repeat();
       } else {
-        mainController.stop();
-        secondaryController.stop();
-        particleController.stop();
+        controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    final mainAnimation = useAnimation(
-      Tween<double>(begin: 0, end: 1).animate(mainController),
-    );
-
-    final secondaryAnimation = useAnimation(
-      Tween<double>(begin: 0, end: 1).animate(secondaryController),
-    );
-
-    final particleAnimation = useAnimation(
-      Tween<double>(begin: 0, end: 1).animate(particleController),
-    );
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _CopperSteampunkPainter(
-          mainAnimation: mainAnimation,
-          secondaryAnimation: secondaryAnimation,
-          particleAnimation: particleAnimation,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
-          intensity: intensity,
-          animationEnabled: enableAnimation,
+          intensity: intensity.clamp(0.0, 2.0),
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -135,810 +152,449 @@ class CopperSteampunkBackground extends HookWidget {
   }
 }
 
+class _GearSpec {
+  final double nx;
+  final double ny;
+  final double radiusRatio;
+  final int teeth;
+  final int cycles; // Exact integer cycles per 56s -> seamless wrap
+  final double phaseOffset;
+  final bool verdigris;
+  final bool background;
+
+  const _GearSpec({
+    required this.nx,
+    required this.ny,
+    required this.radiusRatio,
+    required this.teeth,
+    required this.cycles,
+    required this.phaseOffset,
+    this.verdigris = false,
+    this.background = false,
+  });
+}
+
+class _EmberSpec {
+  final double nx;
+  final double phase;
+  final double radius;
+  final double swayAmp;
+  final int riseCycles;
+  final bool hotOrange;
+
+  const _EmberSpec({
+    required this.nx,
+    required this.phase,
+    required this.radius,
+    required this.swayAmp,
+    required this.riseCycles,
+    required this.hotOrange,
+  });
+}
+
 class _CopperSteampunkPainter extends CustomPainter {
-  final double mainAnimation;
-  final double secondaryAnimation;
-  final double particleAnimation;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Cached random for consistent positioning
-  final math.Random _random = math.Random(1337);
+  static const double _tau = math.pi * 2.0;
 
-  // Color palette
-  static const Color _verdigris = Color(0xFF40826D);
-  static const Color _darkIron = Color(0xFF2A2A2A);
-  static const Color _rust = Color(0xFF8B4513);
-  static const Color _steam = Color(0xFFE8E4D9);
-  static const Color _hotMetal = Color(0xFFFF6B35);
+  static const Color _voidTop = Color(0xFF28201A);
+  static const Color _voidMid = Color(0xFF171311);
+  static const Color _voidEdge = Color(0xFF0C0A09);
+  static const Color _darkIron = Color(0xFF2E2622);
+  static const Color _ember = Color(0xFFFF7A3D);
+  static const Color _steam = Color(0xFFE9E2D4);
+  static const Color _patina = Color(0xFF49B89E);
+
+  // Outer-perimeter meshing gear trains (exact integer rotations -> 0 wrap snap).
+  static const List<_GearSpec> _gears = [
+    // Deep recessed monumental foundry gears
+    _GearSpec(nx: 0.08, ny: 0.22, radiusRatio: 0.16, teeth: 20, cycles: 1, phaseOffset: 0.0, background: true),
+    _GearSpec(nx: 0.92, ny: 0.18, radiusRatio: 0.14, teeth: 18, cycles: -1, phaseOffset: 0.4, background: true),
+    _GearSpec(nx: 0.10, ny: 0.86, radiusRatio: 0.15, teeth: 18, cycles: 1, phaseOffset: 0.9, background: true),
+    _GearSpec(nx: 0.90, ny: 0.84, radiusRatio: 0.16, teeth: 20, cycles: -1, phaseOffset: 1.5, background: true),
+
+    // Foreground meshing copper & verdigris pairs tucked in outer corners
+    _GearSpec(nx: 0.15, ny: 0.25, radiusRatio: 0.068, teeth: 12, cycles: 2, phaseOffset: 0.1),
+    _GearSpec(nx: 0.23, ny: 0.17, radiusRatio: 0.046, teeth: 8, cycles: -3, phaseOffset: 0.35, verdigris: true),
+    _GearSpec(nx: 0.84, ny: 0.74, radiusRatio: 0.072, teeth: 12, cycles: -2, phaseOffset: 0.2),
+    _GearSpec(nx: 0.76, ny: 0.82, radiusRatio: 0.048, teeth: 8, cycles: 3, phaseOffset: 0.5, verdigris: true),
+    _GearSpec(nx: 0.90, ny: 0.46, radiusRatio: 0.056, teeth: 10, cycles: 2, phaseOffset: 0.7),
+  ];
+
+  static final List<_EmberSpec> _embers = List.unmodifiable(
+    List.generate(26, (i) {
+      final rng = math.Random(1889 + i * 53);
+      return _EmberSpec(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        radius: 1.2 + rng.nextDouble() * 1.8,
+        swayAmp: 8.0 + rng.nextDouble() * 14.0,
+        riseCycles: 1,
+        hotOrange: i % 3 == 0,
+      );
+    }),
+  );
+
+  final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
+  final Path _path = Path();
 
   _CopperSteampunkPainter({
-    required this.mainAnimation,
-    required this.secondaryAnimation,
-    required this.particleAnimation,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  });
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    _random.setSeed(1337);
+    if (size.isEmpty) return;
 
-    // Layer 1: Deep industrial gradient background
-    _drawIndustrialBackground(canvas, size);
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
+    final unit = size.shortestSide.clamp(220.0, 900.0);
 
-    // Layer 2: Metal plate texture
-    _drawMetalPlates(canvas, size);
-
-    // Layer 3: Large background gears (slow rotation)
-    _drawBackgroundGears(canvas, size);
-
-    // Layer 4: Pipe network
-    _drawPipeNetwork(canvas, size);
-
-    // Layer 5: Medium gears with interlocking motion
-    _drawInterlockingGears(canvas, size);
-
-    // Layer 6: Clockwork mechanisms
-    _drawClockworkMechanisms(canvas, size);
-
-    // Layer 7: Pressure gauges and dials
-    _drawPressureGauges(canvas, size);
-
-    // Layer 8: Steam and smoke effects
-    _drawSteamEffects(canvas, size);
-
-    // Layer 9: Floating mechanical particles
-    _drawMechanicalParticles(canvas, size);
-
-    // Layer 10: Copper patina and weathering
-    _drawPatinaEffects(canvas, size);
-
-    // Layer 11: Ambient light rays
-    _drawAmbientLightRays(canvas, size);
-
-    // Layer 12: Vignette overlay
-    _drawVignette(canvas, size);
+    _paintFoundryVoid(canvas, size, phase);
+    _paintPlatesAndPipes(canvas, size, phase);
+    _paintClockworkGears(canvas, size, unit, phase);
+    _paintPressureDial(canvas, size, unit, phase);
+    _paintSteamAndEmbers(canvas, size, t, phase);
+    _paintVignette(canvas, size);
   }
 
-  void _drawIndustrialBackground(Canvas canvas, Size size) {
-    // Deep radial gradient with warm industrial tones
-    final center = Offset(size.width * 0.3, size.height * 0.3);
-    final gradient = ui.Gradient.radial(
-      center,
-      size.longestSide * 0.8,
-      [
-        const Color(0xFF2D2520), // Warm dark brown
-        const Color(0xFF1C1A18), // Dark charcoal
-        const Color(0xFF141210), // Near black
-      ],
-      [0.0, 0.5, 1.0],
+  void _paintFoundryVoid(Canvas canvas, Size size, double phase) {
+    final rect = Offset.zero & size;
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.28, size.height * 0.26),
+      size.longestSide * 0.90,
+      const [_voidTop, _voidMid, _voidEdge],
+      const [0.0, 0.48, 1.0],
+    );
+    canvas.drawRect(rect, _fillPaint);
+
+    if (intensity <= 0.04) {
+      _fillPaint.shader = null;
+      return;
+    }
+
+    final scale = intensity.clamp(0.3, 1.3);
+    final pulse = 0.82 + 0.18 * (0.5 + 0.5 * math.sin(phase));
+
+    // Soft zero-blur oxidized verdigris patina washes in opposite outer corners
+    void patinaWash(Offset center, double r, Color col, double alpha) {
+      _fillPaint.shader = ui.Gradient.radial(
+        center,
+        r,
+        [col.withValues(alpha: alpha), Colors.transparent],
+      );
+      canvas.drawCircle(center, r, _fillPaint);
+    }
+
+    patinaWash(
+      Offset(size.width * 0.86, size.height * 0.18),
+      size.longestSide * 0.36,
+      _patina,
+      (0.08 * pulse * scale).clamp(0.0, 0.13),
+    );
+    patinaWash(
+      Offset(size.width * 0.14, size.height * 0.86),
+      size.longestSide * 0.38,
+      _patina,
+      (0.07 * pulse * scale).clamp(0.0, 0.12),
+    );
+    // Warm forge-hearth glow along the bottom rim
+    patinaWash(
+      Offset(size.width * 0.5, size.height * 1.05),
+      size.width * 0.55,
+      _ember,
+      (0.08 * pulse * scale).clamp(0.0, 0.13),
+    );
+    _fillPaint.shader = null;
+  }
+
+  void _paintPlatesAndPipes(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.3, 1.3);
+
+    // 1. Steady perimeter riveted bulkhead frame
+    const inset = 14.0;
+    _strokePaint
+      ..strokeWidth = 1.0
+      ..color = primaryColor.withValues(alpha: (0.14 * scale).clamp(0.0, 0.22));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(inset, inset, size.width - inset, size.height - inset),
+        const Radius.circular(6),
+      ),
+      _strokePaint,
     );
 
-    final paint = Paint()..shader = gradient;
-    canvas.drawRect(Offset.zero & size, paint);
-
-    // Subtle noise texture overlay
-    final noisePaint = Paint()..color = Colors.white.withValues(alpha: 0.015 * intensity);
-    for (int i = 0; i < (200 * intensity).round(); i++) {
-      final x = _random.nextDouble() * size.width;
-      final y = _random.nextDouble() * size.height;
-      canvas.drawCircle(Offset(x, y), 0.5, noisePaint);
+    // Corner rivets on the outer bulkhead
+    _fillPaint.color = primaryColor.withValues(alpha: (0.24 * scale).clamp(0.0, 0.34));
+    for (final pt in [
+      const Offset(inset + 8, inset + 8),
+      Offset(size.width - inset - 8, inset + 8),
+      Offset(inset + 8, size.height - inset - 8),
+      Offset(size.width - inset - 8, size.height - inset - 8),
+    ]) {
+      canvas.drawCircle(pt, 2.2, _fillPaint);
     }
-  }
 
-  void _drawMetalPlates(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0 * intensity;
-
-    // Draw subtle metal plate edges
-    final plateCount = (4 * intensity).round();
-    for (int i = 0; i < plateCount; i++) {
-      final x = _random.nextDouble() * size.width;
-      final y = _random.nextDouble() * size.height;
-      final width = 100 + _random.nextDouble() * 200;
-      final height = 80 + _random.nextDouble() * 150;
-
-      final opacity = 0.03 + _random.nextDouble() * 0.02;
-      paint.color = primaryColor.withValues(alpha: opacity * intensity);
-
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, y, width, height),
-        const Radius.circular(4),
-      );
-      canvas.drawRRect(rect, paint);
-
-      // Rivet corners
-      final rivetPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = primaryColor.withValues(alpha: opacity * 1.5 * intensity);
-
-      for (final corner in [
-        Offset(x + 8, y + 8),
-        Offset(x + width - 8, y + 8),
-        Offset(x + 8, y + height - 8),
-        Offset(x + width - 8, y + height - 8),
-      ]) {
-        canvas.drawCircle(corner, 2 * intensity, rivetPaint);
-      }
-    }
-  }
-
-  void _drawBackgroundGears(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.stroke;
-
-    // Large atmospheric background gears
-    final gearConfigs = [
-      _GearConfig(0.15, 0.2, 120, 24, 1.0),
-      _GearConfig(0.85, 0.15, 100, 20, -0.7),
-      _GearConfig(0.1, 0.85, 90, 18, 0.5),
-      _GearConfig(0.9, 0.8, 110, 22, -0.8),
-      _GearConfig(0.5, 0.5, 150, 28, 0.3),
+    // 2. Subtle copper steam pipes hugging outer margins
+    final pipes = <(Offset, Offset)>[
+      (Offset(0, size.height * 0.44), Offset(size.width * 0.16, size.height * 0.44)),
+      (Offset(size.width * 0.16, size.height * 0.44), Offset(size.width * 0.16, size.height * 0.74)),
+      (Offset(size.width * 0.84, 0), Offset(size.width * 0.84, size.height * 0.30)),
+      (Offset(size.width * 0.84, size.height * 0.30), Offset(size.width, size.height * 0.30)),
     ];
 
-    for (final config in gearConfigs) {
-      final gearX = size.width * config.xRatio;
-      final gearY = size.height * config.yRatio;
-      final radius = config.radius * intensity;
-      final rotation = mainAnimation * 2 * math.pi * config.speedMultiplier;
+    final pipeBreath = 0.85 + 0.15 * (0.5 + 0.5 * math.sin(phase));
+    for (final (a, b) in pipes) {
+      // Pipe body
+      _strokePaint
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 7.0
+        ..color = _darkIron.withValues(alpha: (0.36 * scale).clamp(0.0, 0.48));
+      canvas.drawLine(a, b, _strokePaint);
 
-      // Very subtle opacity for background depth
-      final baseOpacity = 0.04 * intensity;
-      paint.color = primaryColor.withValues(alpha: baseOpacity);
-      paint.strokeWidth = 3 * intensity;
+      // Burnished copper top specular edge
+      _strokePaint
+        ..strokeWidth = 1.6
+        ..color = primaryColor.withValues(alpha: (0.16 * pipeBreath * scale).clamp(0.0, 0.24));
+      canvas.drawLine(a.translate(-1.5, -1.5), b.translate(-1.5, -1.5), _strokePaint);
 
-      _drawDetailedGear(
-        canvas,
-        paint,
-        Offset(gearX, gearY),
-        radius,
-        rotation,
-        config.teeth,
-        isBackground: true,
+      // Flanged collar joints
+      _drawFlange(canvas, b, scale);
+    }
+  }
+
+  void _drawFlange(Canvas canvas, Offset pos, double scale) {
+    _strokePaint
+      ..strokeWidth = 1.4
+      ..color = primaryColor.withValues(alpha: (0.20 * scale).clamp(0.0, 0.28));
+    canvas.drawCircle(pos, 9.0, _strokePaint);
+    _fillPaint.color = accentColor.withValues(alpha: (0.22 * scale).clamp(0.0, 0.32));
+    for (var i = 0; i < 4; i++) {
+      final a = i * (math.pi / 2) + math.pi / 4;
+      canvas.drawCircle(pos + Offset(math.cos(a) * 6.5, math.sin(a) * 6.5), 1.3, _fillPaint);
+    }
+  }
+
+  void _paintClockworkGears(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
+
+    for (final g in _gears) {
+      final center = Offset(g.nx * size.width, g.ny * size.height);
+      final radius = g.radiusRatio * unit * scale;
+      final rot = phase * g.cycles + g.phaseOffset;
+      final baseColor = g.verdigris ? accentColor : primaryColor;
+      final alpha = g.background
+          ? (0.065 * scale).clamp(0.0, 0.11)
+          : (0.15 * scale).clamp(0.0, 0.24);
+
+      _drawGear(
+        canvas: canvas,
+        center: center,
+        radius: radius,
+        rotation: rot,
+        teeth: g.teeth,
+        color: baseColor.withValues(alpha: alpha),
+        strokeWidth: g.background ? 2.0 : 1.5,
+        spokes: g.background ? 6 : 4,
       );
     }
   }
 
-  void _drawInterlockingGears(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.stroke;
-
-    // Create gear clusters that mesh together
-    final clusters = [
-      // Top-left cluster
-      [
-        _GearConfig(0.2, 0.25, 45, 12, 1.0),
-        _GearConfig(0.28, 0.18, 30, 8, -1.5),
-        _GearConfig(0.12, 0.32, 25, 7, 1.8),
-      ],
-      // Bottom-right cluster
-      [
-        _GearConfig(0.75, 0.7, 50, 14, -0.8),
-        _GearConfig(0.85, 0.65, 35, 10, 1.1),
-        _GearConfig(0.7, 0.8, 28, 8, -1.4),
-      ],
-      // Center-right cluster
-      [
-        _GearConfig(0.88, 0.4, 40, 11, 1.0),
-        _GearConfig(0.95, 0.32, 25, 7, -1.6),
-      ],
-    ];
-
-    for (final cluster in clusters) {
-      for (int i = 0; i < cluster.length; i++) {
-        final config = cluster[i];
-        final gearX = size.width * config.xRatio;
-        final gearY = size.height * config.yRatio;
-        final radius = config.radius * intensity;
-        final rotation = secondaryAnimation * 2 * math.pi * config.speedMultiplier;
-
-        // Breathing opacity effect
-        final breathe = math.sin(secondaryAnimation * 4 * math.pi + i * 1.2) * 0.02 + 0.08;
-        paint.color = Color.lerp(
-          primaryColor.withValues(alpha: breathe * intensity),
-          accentColor.withValues(alpha: breathe * 0.8 * intensity),
-          i / cluster.length,
-        )!;
-        paint.strokeWidth = 2 * intensity;
-
-        _drawDetailedGear(
-          canvas,
-          paint,
-          Offset(gearX, gearY),
-          radius,
-          rotation,
-          config.teeth,
-          isBackground: false,
-        );
-      }
-    }
-  }
-
-  void _drawDetailedGear(
-    Canvas canvas,
-    Paint paint,
-    Offset center,
-    double radius,
-    double rotation,
-    int teeth, {
-    bool isBackground = false,
+  void _drawGear({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double rotation,
+    required int teeth,
+    required Color color,
+    required double strokeWidth,
+    required int spokes,
   }) {
+    if (radius < 6) return;
+    final toothH = radius * 0.16;
+    final innerR = radius * 0.68;
+    final hubR = radius * 0.26;
+
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(rotation);
 
-    final toothHeight = radius * 0.18;
-    final innerRadius = radius * 0.65;
-    final hubRadius = radius * 0.25;
+    _path.reset();
+    for (var i = 0; i < teeth; i++) {
+      final a0 = (i / teeth) * _tau;
+      final a1 = ((i + 0.22) / teeth) * _tau;
+      final a2 = ((i + 0.50) / teeth) * _tau;
+      final a3 = ((i + 0.78) / teeth) * _tau;
 
-    // Outer gear teeth
-    final teethPath = Path();
-    for (int i = 0; i < teeth; i++) {
-      final angle = i * 2 * math.pi / teeth;
-      final nextAngle = (i + 0.5) * 2 * math.pi / teeth;
-      final endAngle = (i + 1) * 2 * math.pi / teeth;
-
-      final innerStart = Offset(
-        math.cos(angle) * (radius - toothHeight * 0.5),
-        math.sin(angle) * (radius - toothHeight * 0.5),
-      );
-      final outerStart = Offset(
-        math.cos(angle + 0.1) * radius,
-        math.sin(angle + 0.1) * radius,
-      );
-      final outerPeak = Offset(
-        math.cos(nextAngle) * (radius + toothHeight),
-        math.sin(nextAngle) * (radius + toothHeight),
-      );
-      final outerEnd = Offset(
-        math.cos(endAngle - 0.1) * radius,
-        math.sin(endAngle - 0.1) * radius,
-      );
-      final innerEnd = Offset(
-        math.cos(endAngle) * (radius - toothHeight * 0.5),
-        math.sin(endAngle) * (radius - toothHeight * 0.5),
-      );
+      final p0 = Offset(math.cos(a0) * (radius - toothH * 0.4), math.sin(a0) * (radius - toothH * 0.4));
+      final p1 = Offset(math.cos(a1) * (radius + toothH), math.sin(a1) * (radius + toothH));
+      final p2 = Offset(math.cos(a2) * (radius + toothH), math.sin(a2) * (radius + toothH));
+      final p3 = Offset(math.cos(a3) * (radius - toothH * 0.4), math.sin(a3) * (radius - toothH * 0.4));
 
       if (i == 0) {
-        teethPath.moveTo(innerStart.dx, innerStart.dy);
+        _path.moveTo(p0.dx, p0.dy);
+      } else {
+        _path.lineTo(p0.dx, p0.dy);
       }
-      teethPath.lineTo(outerStart.dx, outerStart.dy);
-      teethPath.lineTo(outerPeak.dx, outerPeak.dy);
-      teethPath.lineTo(outerEnd.dx, outerEnd.dy);
-      teethPath.lineTo(innerEnd.dx, innerEnd.dy);
+      _path
+        ..lineTo(p1.dx, p1.dy)
+        ..lineTo(p2.dx, p2.dy)
+        ..lineTo(p3.dx, p3.dy);
     }
-    teethPath.close();
-    canvas.drawPath(teethPath, paint);
+    _path.close();
 
-    // Inner ring
-    canvas.drawCircle(Offset.zero, innerRadius, paint);
+    _strokePaint
+      ..strokeWidth = strokeWidth
+      ..strokeJoin = StrokeJoin.miter
+      ..color = color;
+    canvas.drawPath(_path, _strokePaint);
+    canvas.drawCircle(Offset.zero, innerR, _strokePaint);
+    canvas.drawCircle(Offset.zero, hubR, _strokePaint);
 
-    // Hub
-    canvas.drawCircle(Offset.zero, hubRadius, paint);
-
-    // Spokes with decorative cutouts
-    final spokeCount = isBackground ? 6 : 4;
-    for (int i = 0; i < spokeCount; i++) {
-      final spokeAngle = i * 2 * math.pi / spokeCount;
+    for (var i = 0; i < spokes; i++) {
+      final a = (i / spokes) * _tau;
       canvas.drawLine(
-        Offset(
-          math.cos(spokeAngle) * hubRadius,
-          math.sin(spokeAngle) * hubRadius,
-        ),
-        Offset(
-          math.cos(spokeAngle) * innerRadius,
-          math.sin(spokeAngle) * innerRadius,
-        ),
-        paint,
+        Offset(math.cos(a) * hubR, math.sin(a) * hubR),
+        Offset(math.cos(a) * innerR, math.sin(a) * innerR),
+        _strokePaint,
       );
-
-      // Decorative holes between spokes
-      if (!isBackground) {
-        final holeAngle = spokeAngle + math.pi / spokeCount;
-        final holeRadius = (innerRadius - hubRadius) * 0.3;
-        final holeDistance = (innerRadius + hubRadius) * 0.5;
-        canvas.drawCircle(
-          Offset(
-            math.cos(holeAngle) * holeDistance,
-            math.sin(holeAngle) * holeDistance,
-          ),
-          holeRadius,
-          paint,
-        );
-      }
     }
 
-    // Center bolt
-    final boltPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = paint.color.withValues(alpha: paint.color.opacity * 0.5);
-    canvas.drawCircle(Offset.zero, hubRadius * 0.4, boltPaint);
-
+    _fillPaint.color = color.withValues(alpha: (color.a * 0.55).clamp(0.0, 1.0));
+    canvas.drawCircle(Offset.zero, hubR * 0.42, _fillPaint);
     canvas.restore();
   }
 
-  void _drawPipeNetwork(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+  /// Compact animated boiler pressure dial tucked in the upper-left corner.
+  void _paintPressureDial(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.05 || size.shortestSide < 150) return;
+    final scale = intensity.clamp(0.35, 1.3);
+    final center = Offset(size.width * 0.08, size.height * 0.13);
+    final r = (unit * 0.044).clamp(16.0, 30.0);
+    final pressure = 0.5 + 0.5 * math.sin(phase * 2 + 0.8);
 
-    // Main pipes
-    final pipes = [
-      [Offset(0, size.height * 0.4), Offset(size.width * 0.3, size.height * 0.4)],
-      [Offset(size.width * 0.3, size.height * 0.4), Offset(size.width * 0.3, size.height * 0.7)],
-      [Offset(size.width * 0.7, 0), Offset(size.width * 0.7, size.height * 0.3)],
-      [Offset(size.width * 0.7, size.height * 0.3), Offset(size.width, size.height * 0.3)],
-      [Offset(size.width * 0.5, size.height), Offset(size.width * 0.5, size.height * 0.8)],
-    ];
+    _strokePaint
+      ..strokeWidth = 1.5
+      ..color = primaryColor.withValues(alpha: (0.24 * scale).clamp(0.0, 0.34));
+    canvas.drawCircle(center, r, _strokePaint);
 
-    for (int i = 0; i < pipes.length; i++) {
-      final pipe = pipes[i];
-      final pipeOpacity = 0.06 + math.sin(secondaryAnimation * 2 * math.pi + i * 0.8) * 0.02;
+    _strokePaint
+      ..strokeWidth = 2.4
+      ..color = _ember.withValues(alpha: (0.22 * scale).clamp(0.0, 0.30));
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: r * 0.72),
+      -math.pi * 0.25,
+      math.pi * 0.45,
+      false,
+      _strokePaint,
+    );
 
-      // Pipe shadow
-      paint.strokeWidth = 10 * intensity;
-      paint.color = Colors.black.withValues(alpha: 0.1 * intensity);
-      canvas.drawLine(
-        pipe[0] + Offset(2, 2),
-        pipe[1] + Offset(2, 2),
-        paint,
-      );
+    final needleAngle = -math.pi * 0.75 + pressure * math.pi * 1.45;
+    _strokePaint
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = Color.lerp(primaryColor, _ember, pressure)!.withValues(alpha: (0.38 * scale).clamp(0.0, 0.52));
+    canvas.drawLine(
+      center,
+      center + Offset(math.cos(needleAngle) * r * 0.68, math.sin(needleAngle) * r * 0.68),
+      _strokePaint,
+    );
 
-      // Main pipe
-      paint.strokeWidth = 8 * intensity;
-      paint.color = _darkIron.withValues(alpha: pipeOpacity * intensity);
-      canvas.drawLine(pipe[0], pipe[1], paint);
-
-      // Pipe highlight
-      paint.strokeWidth = 2 * intensity;
-      paint.color = primaryColor.withValues(alpha: pipeOpacity * 0.5 * intensity);
-      canvas.drawLine(
-        pipe[0] + const Offset(-2, -2),
-        pipe[1] + const Offset(-2, -2),
-        paint,
-      );
-
-      // Pipe joints/flanges
-      _drawPipeJoint(canvas, pipe[0], pipeOpacity);
-      _drawPipeJoint(canvas, pipe[1], pipeOpacity);
-    }
+    _fillPaint.color = accentColor.withValues(alpha: (0.35 * scale).clamp(0.0, 0.48));
+    canvas.drawCircle(center, 2.5, _fillPaint);
   }
 
-  void _drawPipeJoint(Canvas canvas, Offset position, double opacity) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * intensity
-      ..color = primaryColor.withValues(alpha: opacity * 0.8 * intensity);
+  /// Zero-blur rising radial-gradient steam puffs & drifting forge embers.
+  void _paintSteamAndEmbers(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
 
-    canvas.drawCircle(position, 12 * intensity, paint);
-
-    // Bolts around joint
-    for (int i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3;
-      final boltPos = position +
-          Offset(
-            math.cos(angle) * 9 * intensity,
-            math.sin(angle) * 9 * intensity,
-          );
-      final boltPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = primaryColor.withValues(alpha: opacity * 0.6 * intensity);
-      canvas.drawCircle(boltPos, 1.5 * intensity, boltPaint);
-    }
-  }
-
-  void _drawClockworkMechanisms(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.stroke;
-
-    final mechanisms = [
-      Offset(size.width * 0.25, size.height * 0.6),
-      Offset(size.width * 0.65, size.height * 0.35),
-      Offset(size.width * 0.8, size.height * 0.75),
+    // 1. Soft rising steam puffs from 2 outer pipe vents (zero MaskFilter.blur)
+    final vents = [
+      Offset(size.width * 0.16, size.height * 0.74),
+      Offset(size.width * 0.84, size.height * 0.30),
     ];
 
-    for (int i = 0; i < mechanisms.length; i++) {
-      final center = mechanisms[i];
-      final radius = (30 + i * 8) * intensity;
-      final rotation = secondaryAnimation * 2 * math.pi * (i % 2 == 0 ? 1 : -0.6);
-      final opacity = 0.07 + math.cos(secondaryAnimation * 3 * math.pi + i * 1.1) * 0.02;
+    for (var v = 0; v < vents.length; v++) {
+      final vent = vents[v];
+      for (var i = 0; i < 4; i++) {
+        final life = (t * 2 + i * 0.25 + v * 0.13) % 1.0;
+        final fade = math.sin(math.pi * life).clamp(0.0, 1.0);
+        final rise = life * size.height * 0.22;
+        final drift = math.sin(life * _tau + v * 1.4) * 18.0 * scale;
+        final r = (14.0 + life * 34.0) * scale;
+        final pos = vent + Offset(drift, -rise);
 
-      paint.color = accentColor.withValues(alpha: opacity * intensity);
-      paint.strokeWidth = 1.5 * intensity;
-
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(rotation);
-
-      // Outer decorative ring
-      canvas.drawCircle(Offset.zero, radius, paint);
-      canvas.drawCircle(Offset.zero, radius * 0.85, paint);
-
-      // Roman numeral markers (simplified as lines)
-      for (int j = 0; j < 12; j++) {
-        final markerAngle = j * math.pi / 6;
-        final isHour = j % 3 == 0;
-        final markerLength = isHour ? radius * 0.15 : radius * 0.08;
-        paint.strokeWidth = isHour ? 2 * intensity : 1 * intensity;
-
-        canvas.drawLine(
-          Offset(
-            math.cos(markerAngle) * (radius * 0.7),
-            math.sin(markerAngle) * (radius * 0.7),
-          ),
-          Offset(
-            math.cos(markerAngle) * (radius * 0.7 + markerLength),
-            math.sin(markerAngle) * (radius * 0.7 + markerLength),
-          ),
-          paint,
-        );
-      }
-
-      // Clock hands
-      paint.strokeWidth = 2 * intensity;
-      // Hour hand
-      final hourAngle = secondaryAnimation * 2 * math.pi * 0.1;
-      canvas.drawLine(
-        Offset.zero,
-        Offset(
-          math.cos(hourAngle - math.pi / 2) * radius * 0.4,
-          math.sin(hourAngle - math.pi / 2) * radius * 0.4,
-        ),
-        paint,
-      );
-      // Minute hand
-      final minuteAngle = secondaryAnimation * 2 * math.pi;
-      paint.strokeWidth = 1.5 * intensity;
-      canvas.drawLine(
-        Offset.zero,
-        Offset(
-          math.cos(minuteAngle - math.pi / 2) * radius * 0.6,
-          math.sin(minuteAngle - math.pi / 2) * radius * 0.6,
-        ),
-        paint,
-      );
-
-      // Center hub
-      final hubPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = accentColor.withValues(alpha: opacity * 0.5 * intensity);
-      canvas.drawCircle(Offset.zero, 4 * intensity, hubPaint);
-
-      canvas.restore();
-    }
-  }
-
-  void _drawPressureGauges(Canvas canvas, Size size) {
-    final gauges = [
-      Offset(size.width * 0.12, size.height * 0.15),
-      Offset(size.width * 0.92, size.height * 0.55),
-      Offset(size.width * 0.08, size.height * 0.7),
-      Offset(size.width * 0.55, size.height * 0.12),
-    ];
-
-    for (int i = 0; i < gauges.length; i++) {
-      final center = gauges[i];
-      final radius = (18 + i * 3) * intensity;
-
-      // Gauge pressure varies over time
-      final pressure = (math.sin(particleAnimation * 4 * math.pi + i * 1.5) + 1) / 2;
-      final opacity = 0.08 + pressure * 0.04;
-
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2 * intensity
-        ..color = primaryColor.withValues(alpha: opacity * intensity);
-
-      // Gauge housing
-      canvas.drawCircle(center, radius, paint);
-      canvas.drawCircle(center, radius * 0.9, paint);
-
-      // Gauge face gradient
-      final gradientPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..shader = ui.Gradient.radial(
-          center,
-          radius,
+        _fillPaint.shader = ui.Gradient.radial(
+          pos,
+          r,
           [
-            _darkIron.withValues(alpha: 0.1 * intensity),
+            _steam.withValues(alpha: (0.075 * fade * scale).clamp(0.0, 0.12)),
             Colors.transparent,
           ],
         );
-      canvas.drawCircle(center, radius * 0.85, gradientPaint);
-
-      // Danger zone arc (red section)
-      final dangerPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4 * intensity
-        ..color = _hotMetal.withValues(alpha: 0.1 * intensity);
-
-      final dangerRect = Rect.fromCircle(center: center, radius: radius * 0.7);
-      canvas.drawArc(dangerRect, -math.pi * 0.25, math.pi * 0.5, false, dangerPaint);
-
-      // Tick marks
-      paint.strokeWidth = 1 * intensity;
-      for (int j = 0; j < 10; j++) {
-        final angle = -math.pi * 0.75 + j * math.pi * 1.5 / 9;
-        final innerR = j % 2 == 0 ? radius * 0.7 : radius * 0.75;
-        canvas.drawLine(
-          center + Offset(math.cos(angle) * innerR, math.sin(angle) * innerR),
-          center + Offset(math.cos(angle) * radius * 0.82, math.sin(angle) * radius * 0.82),
-          paint,
-        );
+        canvas.drawCircle(pos, r, _fillPaint);
       }
+    }
+    _fillPaint.shader = null;
 
-      // Needle
-      final needleAngle = -math.pi * 0.75 + pressure * math.pi * 1.5;
-      paint.strokeWidth = 2 * intensity;
-      paint.color = Color.lerp(
-        primaryColor,
-        _hotMetal,
-        pressure,
-      )!
-          .withValues(alpha: opacity * 1.5 * intensity);
+    // 2. Drifting forge ember sparks rising seamlessly over 56s
+    const margin = 20.0;
+    final travelY = size.height + margin * 2.0;
+    for (final e in _embers) {
+      final life = (t * e.riseCycles + e.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final twinkle = 0.55 + 0.45 * math.sin(phase * 3 + e.phase * _tau);
+      final x = e.nx * size.width + math.sin(phase + e.phase * _tau) * e.swayAmp;
+      final col = e.hotOrange ? _ember : primaryColor;
+      final alpha = (0.48 * edgeFade * twinkle * scale).clamp(0.0, 0.62);
 
-      canvas.drawLine(
-        center,
-        center +
-            Offset(
-              math.cos(needleAngle) * radius * 0.65,
-              math.sin(needleAngle) * radius * 0.65,
-            ),
-        paint,
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(x, y),
+        e.radius * 2.8,
+        [col.withValues(alpha: alpha), Colors.transparent],
       );
-
-      // Center pivot
-      final pivotPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = accentColor.withValues(alpha: opacity * intensity);
-      canvas.drawCircle(center, 3 * intensity, pivotPaint);
+      canvas.drawCircle(Offset(x, y), e.radius * 2.8, _fillPaint);
     }
+    _fillPaint.shader = null;
   }
 
-  void _drawSteamEffects(Canvas canvas, Size size) {
-    // Steam vents
-    final vents = [
-      Offset(size.width * 0.3, size.height * 0.7),
-      Offset(size.width * 0.7, size.height * 0.3),
-      Offset(size.width * 0.5, size.height * 0.85),
-    ];
-
-    for (int v = 0; v < vents.length; v++) {
-      final vent = vents[v];
-
-      // Multiple steam puffs per vent
-      for (int i = 0; i < 5; i++) {
-        final progress = (particleAnimation + i * 0.2 + v * 0.1) % 1.0;
-        final rise = progress * size.height * 0.3;
-        final drift = math.sin(progress * math.pi * 2 + v) * 30 * intensity;
-        final expand = 8 + progress * 25;
-
-        final steamOpacity = math.max(0.0, (1 - progress) * 0.08 * intensity);
-
-        if (steamOpacity > 0.01) {
-          final steamPos = vent + Offset(drift, -rise);
-
-          // Layered cloud effect
-          final steamPaint = Paint()
-            ..style = PaintingStyle.fill
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-
-          // Core
-          steamPaint.color = _steam.withValues(alpha: steamOpacity);
-          canvas.drawCircle(steamPos, expand * intensity, steamPaint);
-
-          // Secondary puffs
-          steamPaint.color = _steam.withValues(alpha: steamOpacity * 0.6);
-          canvas.drawCircle(
-            steamPos + Offset(-expand * 0.4, expand * 0.2),
-            expand * 0.7 * intensity,
-            steamPaint,
-          );
-          canvas.drawCircle(
-            steamPos + Offset(expand * 0.3, -expand * 0.1),
-            expand * 0.5 * intensity,
-            steamPaint,
-          );
-        }
-      }
-    }
-  }
-
-  void _drawMechanicalParticles(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    final particleCount = (30 * intensity).round();
-
-    for (int i = 0; i < particleCount; i++) {
-      final baseX = _random.nextDouble() * size.width;
-      final baseY = _random.nextDouble() * size.height;
-
-      // Floating motion
-      final floatX = baseX + math.sin(particleAnimation * 2 * math.pi + i * 0.4) * 12 * intensity;
-      final floatY = baseY + math.cos(particleAnimation * 1.5 * math.pi + i * 0.6) * 10 * intensity;
-
-      // Twinkling effect
-      final twinkle = math.sin(particleAnimation * 6 * math.pi + i * 0.8) * 0.5 + 0.5;
-
-      if (twinkle > 0.3) {
-        final particleOpacity = twinkle * 0.25 * intensity;
-        final particleColor = Color.lerp(
-          primaryColor,
-          accentColor,
-          _random.nextDouble(),
-        )!
-            .withValues(alpha: particleOpacity);
-
-        paint.color = particleColor;
-
-        // Variety of particle shapes
-        switch (i % 5) {
-          case 0: // Spark
-            paint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
-            canvas.drawCircle(Offset(floatX, floatY), 2 * intensity * twinkle, paint);
-            paint.maskFilter = null;
-            break;
-
-          case 1: // Hex bolt
-            _drawHexagon(canvas, paint, Offset(floatX, floatY), 2.5 * intensity * twinkle);
-            break;
-
-          case 2: // Gear fragment
-            final fragmentPath = Path()
-              ..moveTo(floatX - 2 * intensity, floatY)
-              ..lineTo(floatX, floatY - 3 * intensity)
-              ..lineTo(floatX + 2 * intensity, floatY)
-              ..lineTo(floatX, floatY + 2 * intensity)
-              ..close();
-            canvas.drawPath(fragmentPath, paint);
-            break;
-
-          case 3: // Rivet
-            canvas.drawCircle(Offset(floatX, floatY), 1.8 * intensity * twinkle, paint);
-            paint.color = particleColor.withValues(alpha: particleOpacity * 0.5);
-            canvas.drawCircle(Offset(floatX, floatY), 1 * intensity * twinkle, paint);
-            break;
-
-          case 4: // Metal shard
-            final shardPath = Path()
-              ..moveTo(floatX, floatY - 3 * intensity)
-              ..lineTo(floatX + 1.5 * intensity, floatY + 2 * intensity)
-              ..lineTo(floatX - 1 * intensity, floatY + 1 * intensity)
-              ..close();
-            canvas.drawPath(shardPath, paint);
-            break;
-        }
-      }
-    }
-  }
-
-  void _drawPatinaEffects(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
-
-    final patinaCount = (5 * intensity).round();
-    for (int i = 0; i < patinaCount; i++) {
-      final x = _random.nextDouble() * size.width;
-      final y = _random.nextDouble() * size.height;
-      final radius = (40 + _random.nextDouble() * 60) * intensity;
-
-      final pulsate = math.sin(mainAnimation * 2 * math.pi + i * 0.9) * 0.15 + 0.3;
-
-      // Verdigris (green oxidation)
-      paint.color = _verdigris.withValues(alpha: 0.025 * pulsate * intensity);
-      canvas.drawCircle(Offset(x, y), radius, paint);
-
-      // Rust spots
-      if (i % 2 == 0) {
-        paint.color = _rust.withValues(alpha: 0.02 * pulsate * intensity);
-        canvas.drawCircle(
-          Offset(x + radius * 0.3, y + radius * 0.2),
-          radius * 0.6,
-          paint,
-        );
-      }
-    }
-  }
-
-  void _drawAmbientLightRays(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30);
-
-    // Warm ambient light from top-left
-    final lightOpacity = 0.03 + math.sin(mainAnimation * math.pi) * 0.01;
-
-    final lightGradient = ui.Gradient.radial(
-      Offset(size.width * 0.2, size.height * 0.1),
-      size.longestSide * 0.6,
-      [
-        accentColor.withValues(alpha: lightOpacity * intensity),
-        Colors.transparent,
-      ],
-    );
-
-    paint.shader = lightGradient;
-    canvas.drawRect(Offset.zero & size, paint);
-
-    // Secondary warm glow from bottom
-    final bottomGlow = ui.Gradient.linear(
-      Offset(0, size.height),
-      Offset(0, size.height * 0.7),
-      [
-        _hotMetal.withValues(alpha: 0.02 * intensity),
-        Colors.transparent,
-      ],
-    );
-
-    paint.shader = bottomGlow;
-    canvas.drawRect(Offset.zero & size, paint);
-  }
-
-  void _drawVignette(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.longestSide * 0.8;
-
-    final vignette = ui.Gradient.radial(
-      center,
-      radius,
+  void _paintVignette(Canvas canvas, Size size) {
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.80,
       [
         Colors.transparent,
-        Colors.black.withValues(alpha: 0.3 * intensity),
-        Colors.black.withValues(alpha: 0.5 * intensity),
+        Colors.black.withValues(alpha: (0.38 * intensity).clamp(0.0, 0.55)),
       ],
-      [0.5, 0.8, 1.0],
+      const [0.52, 1.0],
     );
-
-    final paint = Paint()..shader = vignette;
-    canvas.drawRect(Offset.zero & size, paint);
-  }
-
-  void _drawHexagon(Canvas canvas, Paint paint, Offset center, double radius) {
-    final path = Path();
-    for (int i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3 - math.pi / 6;
-      final x = center.dx + math.cos(angle) * radius;
-      final y = center.dy + math.sin(angle) * radius;
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-    canvas.drawPath(path, paint);
+    canvas.drawRect(Offset.zero & size, _fillPaint);
+    _fillPaint.shader = null;
   }
 
   @override
   bool shouldRepaint(covariant _CopperSteampunkPainter oldDelegate) {
-    return animationEnabled;
-  }
-}
-
-// Helper class for gear configurations
-class _GearConfig {
-  final double xRatio;
-  final double yRatio;
-  final double radius;
-  final int teeth;
-  final double speedMultiplier;
-
-  const _GearConfig(
-    this.xRatio,
-    this.yRatio,
-    this.radius,
-    this.teeth,
-    this.speedMultiplier,
-  );
-}
-
-// Extension to reset random seed
-extension on math.Random {
-  void setSeed(int seed) {
-    // Note: This is a workaround since Dart's Random doesn't support reseeding
-    // In production, you'd use a seedable PRNG like xorshift
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }

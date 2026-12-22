@@ -7,7 +7,7 @@ import 'package:picell/data.dart';
 
 import '../../../../core.dart';
 import '../../../../l10n/strings.dart';
-import '../../dialogs/rename_project_dialog.dart';
+import '../project_menu_button.dart';
 import '../project_thumbnail.dart';
 
 /// RetroWave flagship project card.
@@ -232,9 +232,11 @@ class _CardContent extends StatelessWidget {
                         ),
                       ),
                     ),
-                  _PopupMenu(
+                  ProjectMenuButton(
                     project: project,
                     iconColor: _textMuted,
+                    iconSize: 17,
+                    buttonSize: 24,
                     onTapProject: onTapProject,
                     onDeleteProject: onDeleteProject,
                     onEditProject: onEditProject,
@@ -428,106 +430,4 @@ class _ScanlinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScanlinesPainter _) => false;
-}
-
-// ── Popup menu ───────────────────────────────────────────────────────────────
-
-class _PopupMenu extends StatelessWidget {
-  final Project project;
-  final Color iconColor;
-  final Function(Project)? onTapProject;
-  final Function(Project)? onDeleteProject;
-  final Function(Project)? onEditProject;
-  final Function(Project)? onUploadProject;
-  final Function(Project)? onUpdateProject;
-  final Function(Project)? onDeleteCloudProject;
-
-  const _PopupMenu({
-    required this.project,
-    required this.iconColor,
-    this.onTapProject,
-    this.onDeleteProject,
-    this.onEditProject,
-    this.onUploadProject,
-    this.onUpdateProject,
-    this.onDeleteCloudProject,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final errorColor = Theme.of(context).colorScheme.error;
-    return PopupMenuButton<String>(
-      icon: Icon(Feather.more_vertical, size: 17, color: iconColor),
-      style: IconButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(24, 24),
-      ),
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: 'rename',
-          child: Row(children: [
-            const Icon(Feather.edit_2, size: 16),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).rename),
-          ]),
-        ),
-        PopupMenuItem(
-          value: 'edit',
-          child: Row(children: [
-            const Icon(Feather.edit, size: 16),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).edit),
-          ]),
-        ),
-        if (project.isCloudSynced)
-          const PopupMenuItem(
-            value: 'update',
-            child: Row(children: [
-              Icon(Feather.upload_cloud, size: 16),
-              SizedBox(width: 8),
-              Text('Resync'),
-            ]),
-          )
-        else if (project.remoteId == null)
-          const PopupMenuItem(
-            value: 'upload',
-            child: Row(children: [
-              Icon(Feather.upload, size: 16),
-              SizedBox(width: 8),
-              Text('Sync to cloud'),
-            ]),
-          ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(children: [
-            Icon(Feather.trash_2, size: 16, color: errorColor),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).delete, style: TextStyle(color: errorColor)),
-          ]),
-        ),
-      ],
-      onSelected: (value) => _handle(context, value),
-    );
-  }
-
-  void _handle(BuildContext context, String value) {
-    switch (value) {
-      case 'edit':
-        onTapProject?.call(project);
-      case 'rename':
-        showDialog(
-          context: context,
-          builder: (_) => RenameProjectDialog(
-            onRename: (name) => onEditProject?.call(project.copyWith(name: name)),
-          ),
-        );
-      case 'delete':
-        onDeleteProject?.call(project);
-      case 'upload':
-        onUploadProject?.call(project);
-      case 'update':
-        onUpdateProject?.call(project);
-    }
-  }
 }
