@@ -7,7 +7,7 @@ import 'flagship_config.dart';
 FlagshipConfig buildCrystalineFlagshipConfig() {
   return FlagshipConfig(
     isFlagship: true,
-    transitionDuration: const Duration(milliseconds: 400),
+    transitionDuration: const Duration(milliseconds: 340),
     transitionBuilder: CrystalineShardTransition.builder,
     cardBuilder: (ctx, data) => CrystalineProjectCard(
       project: data.project,
@@ -19,13 +19,43 @@ FlagshipConfig buildCrystalineFlagshipConfig() {
       onDeleteCloudProject: data.onDeleteCloudProject,
     ),
     appBarGradient: const LinearGradient(
-      colors: [Color(0xFF1A0D2E), Color(0xFF2D1854)],
+      colors: [Color(0xFF161124), Color(0xFF28184B)],
     ),
+    appBarWrapper: (_, original) => _CrystalAppBar(child: original),
     enableIconGlow: true,
-    iconGlowColor: const Color(0xFF9B59B6),
-    iconGlowRadius: 12,
+    iconGlowColor: const Color(0xFFAF7CE8),
+    iconGlowRadius: 10,
     badgeLabel: '💎 CRYSTAL',
-    badgeColor: const Color(0xFF9B59B6),
-    badgeTextColor: const Color(0xFFE8D5FF),
+    badgeColor: const Color(0xFF7A3FA0),
+    badgeTextColor: Colors.white,
   );
+}
+
+class _CrystalAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _CrystalAppBar({required this.child});
+  final PreferredSizeWidget child;
+
+  @override
+  Size get preferredSize => Size(child.preferredSize.width, child.preferredSize.height + 1.5);
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          Container(
+            height: 1.5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF7A3FA0),
+                  Color(0xFF7BE0D6),
+                  Color(0xFFEDE6F7),
+                  Color(0xFFAF7CE8),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
 }

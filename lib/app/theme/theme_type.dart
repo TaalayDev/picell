@@ -193,6 +193,7 @@ enum ThemeType {
   Duration get animationDuration {
     switch (this) {
       case ThemeType.cosmic:
+        return const Duration(seconds: 52);
       case ThemeType.neon:
         return const Duration(seconds: 8);
       case ThemeType.midnight:
@@ -214,7 +215,7 @@ enum ThemeType {
       case ThemeType.cherryBlossom:
         return const Duration(seconds: 25);
       case ThemeType.retroWave:
-        return const Duration(seconds: 8);
+        return const Duration(seconds: 14);
       case ThemeType.iceCrystal:
         return const Duration(seconds: 18);
       case ThemeType.volcanic:
@@ -240,7 +241,7 @@ enum ThemeType {
       case ThemeType.artDeco:
         return const Duration(seconds: 20);
       case ThemeType.crystalline:
-        return const Duration(seconds: 15);
+        return const Duration(seconds: 48);
       case ThemeType.enchantedForest:
         return const Duration(seconds: 25);
       case ThemeType.coralReef:
@@ -248,9 +249,11 @@ enum ThemeType {
       case ThemeType.stainedGlass:
         return const Duration(seconds: 15);
       case ThemeType.candyCarnival:
-        return const Duration(seconds: 16);
+        return const Duration(seconds: 48);
+      case ThemeType.origami:
+        return const Duration(seconds: 56);
       case ThemeType.studioDark:
-        return const Duration(seconds: 18);
+        return const Duration(seconds: 40);
       default:
         return const Duration(seconds: 10);
     }

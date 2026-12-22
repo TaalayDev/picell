@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Soft crossfade with a gentle scale, plus floating petal particles
-/// that bloom over the screen at the start of the transition.
-class CherryPetalTransition extends StatefulWidget {
+import '../../theme/cherry_blossom.dart' show createSakuraPetalUnitPath;
+
+/// Soft spring crossfade with gentle scale and notched sakura petals drifting
+/// across the opening of the transition. Respects system reduced-motion settings.
+class CherryPetalTransition extends StatelessWidget {
   const CherryPetalTransition({
     super.key,
     required this.animation,
@@ -23,56 +25,60 @@ class CherryPetalTransition extends StatefulWidget {
     return CherryPetalTransition(animation: animation, child: child);
   }
 
-  @override
-  State<CherryPetalTransition> createState() => _CherryPetalTransitionState();
-}
+  static final List<_PetalData> _petals = List.unmodifiable(_generatePetals());
 
-class _CherryPetalTransitionState extends State<CherryPetalTransition> {
-  static final _rng = math.Random(42);
-  late final List<_PetalData> _petals = List.generate(
-    12,
-    (i) => _PetalData(
-      x: _rng.nextDouble(),
-      startY: _rng.nextDouble() * 0.4,
-      size: 8 + _rng.nextDouble() * 10,
-      speed: 0.6 + _rng.nextDouble() * 0.4,
-      angle: _rng.nextDouble() * math.pi,
-    ),
-  );
+  static List<_PetalData> _generatePetals() {
+    final rng = math.Random(198904);
+    return List.generate(
+      14,
+      (_) => _PetalData(
+        x: rng.nextDouble(),
+        startY: rng.nextDouble() * 0.38,
+        size: 9.0 + rng.nextDouble() * 9.0,
+        speed: 0.45 + rng.nextDouble() * 0.35,
+        angle: rng.nextDouble() * 2 * math.pi,
+        tint: rng.nextDouble(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final curved = CurvedAnimation(
-      parent: widget.animation,
-      curve: Curves.easeInOutSine,
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     );
-    final scale = Tween<double>(begin: 0.97, end: 1.0).animate(curved);
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return FadeTransition(opacity: curved, child: child);
+    }
+
+    final scale = Tween<double>(begin: 0.975, end: 1.0).animate(curved);
 
     return AnimatedBuilder(
       animation: curved,
       builder: (context, child) {
         return Stack(
+          fit: StackFit.expand,
           children: [
             FadeTransition(
               opacity: curved,
               child: ScaleTransition(scale: scale, child: child),
             ),
-            // Petal particles — visible in first 60% of transition
-            if (curved.value < 0.6)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _PetalPainter(
-                      petals: _petals,
-                      progress: curved.value / 0.6,
-                    ),
+            if (curved.value > 0.01 && curved.value < 0.68)
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: _PetalPainter(
+                    petals: _petals,
+                    progress: curved.value / 0.68,
                   ),
                 ),
               ),
           ],
         );
       },
-      child: widget.child,
+      child: child,
     );
   }
 }
@@ -83,13 +89,15 @@ class _PetalData {
   final double size;
   final double speed;
   final double angle;
+  final double tint;
 
-  _PetalData({
+  const _PetalData({
     required this.x,
     required this.startY,
     required this.size,
     required this.speed,
     required this.angle,
+    required this.tint,
   });
 }
 
@@ -97,29 +105,29 @@ class _PetalPainter extends CustomPainter {
   final List<_PetalData> petals;
   final double progress; // 0..1
 
-  _PetalPainter({required this.petals, required this.progress});
+  const _PetalPainter({required this.petals, required this.progress});
+
+  static final Path _unitPetal = createSakuraPetalUnitPath();
+  static const _blush = Color(0xFFFFB7C8);
+  static const _rose = Color(0xFFE3789B);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFFFB7C5).withValues(alpha: (1 - progress) * 0.7)
-      ..style = PaintingStyle.fill;
+    final paint = Paint()..style = PaintingStyle.fill;
+    final fade = math.sin(progress * math.pi).clamp(0.0, 1.0);
 
-    for (final p in petals) {
-      final x = p.x * size.width + math.sin(progress * math.pi * 2) * 20;
+    for (var i = 0; i < petals.length; i++) {
+      final p = petals[i];
+      final x = p.x * size.width + math.sin(progress * math.pi * 2 + i) * 22;
       final y = (p.startY + progress * p.speed) * size.height;
-      final opacity = (1 - progress).clamp(0.0, 1.0);
+      final flutter = 0.45 + 0.55 * math.cos(progress * math.pi * 2 + i * 0.7).abs();
+      paint.color = Color.lerp(_blush, _rose, p.tint * 0.5)!.withValues(alpha: fade * 0.75);
 
       canvas.save();
       canvas.translate(x, y);
-      canvas.rotate(p.angle + progress * math.pi);
-      paint.color = const Color(0xFFFFB7C5).withValues(alpha: opacity * 0.8);
-
-      // Draw a simple oval petal shape
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.6),
-        paint,
-      );
+      canvas.rotate(p.angle + progress * math.pi * 0.9);
+      canvas.scale(p.size * 0.75 * flutter, p.size);
+      canvas.drawPath(_unitPetal, paint);
       canvas.restore();
     }
   }

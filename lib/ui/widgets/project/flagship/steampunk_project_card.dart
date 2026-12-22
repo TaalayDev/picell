@@ -247,54 +247,59 @@ class SteampunkProjectCard extends HookWidget {
     [null, null, 3.0, 3.0], // bottom-right
   ];
 
-  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) => [
-        PopupMenuItem(
-          value: 'rename',
+  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) {
+    final errorColor = Theme.of(context).colorScheme.error;
+    return [
+      PopupMenuItem(
+        value: 'rename',
+        child: Row(children: [
+          const Icon(Feather.edit_2, size: 16),
+          const SizedBox(width: 8),
+          Text(Strings.of(context).rename),
+        ]),
+      ),
+      PopupMenuItem(
+        value: 'edit',
+        child: Row(children: [
+          const Icon(Feather.edit, size: 16),
+          const SizedBox(width: 8),
+          Text(Strings.of(context).edit),
+        ]),
+      ),
+      if (project.isCloudSynced)
+        const PopupMenuItem(
+          value: 'update',
           child: Row(children: [
-            const Icon(Feather.edit_2, size: 16),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).rename),
+            Icon(Feather.upload_cloud, size: 16),
+            SizedBox(width: 8),
+            Text('Resync'),
+          ]),
+        )
+      else if (project.remoteId == null)
+        const PopupMenuItem(
+          value: 'upload',
+          child: Row(children: [
+            Icon(Feather.upload, size: 16),
+            SizedBox(width: 8),
+            Text('Sync to cloud'),
           ]),
         ),
-        PopupMenuItem(
-          value: 'edit',
-          child: Row(children: [
-            const Icon(Feather.edit, size: 16),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).edit),
-          ]),
-        ),
-        if (project.isCloudSynced)
-          const PopupMenuItem(
-            value: 'update',
-            child: Row(children: [
-              Icon(Feather.upload_cloud, size: 16),
-              SizedBox(width: 8),
-              Text('Resync'),
-            ]),
-          )
-        else if (project.remoteId == null)
-          const PopupMenuItem(
-            value: 'upload',
-            child: Row(children: [
-              Icon(Feather.upload, size: 16),
-              SizedBox(width: 8),
-              Text('Sync to cloud'),
-            ]),
-          ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(children: [
-            const Icon(Feather.trash_2, size: 16, color: Colors.red),
-            const SizedBox(width: 8),
-            Text(Strings.of(context).delete, style: const TextStyle(color: Colors.red)),
-          ]),
-        ),
-      ];
+      const PopupMenuDivider(),
+      PopupMenuItem(
+        value: 'delete',
+        child: Row(children: [
+          Icon(Feather.trash_2, size: 16, color: errorColor),
+          const SizedBox(width: 8),
+          Text(Strings.of(context).delete, style: TextStyle(color: errorColor)),
+        ]),
+      ),
+    ];
+  }
 
   void _handle(BuildContext context, String value) {
     switch (value) {
+      case 'edit':
+        onTapProject?.call(project);
       case 'rename':
         showDialog(
           context: context,

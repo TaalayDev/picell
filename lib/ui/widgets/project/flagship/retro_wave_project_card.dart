@@ -11,8 +11,11 @@ import '../../dialogs/rename_project_dialog.dart';
 import '../project_thumbnail.dart';
 
 /// RetroWave flagship project card.
-/// Features: sharp corners, hot-pink border with glow, CRT scanlines overlay,
-/// animated gradient border, monospace typography, L-shaped corner accents.
+///
+/// Features a refined midnight-indigo synthwave chassis, crisp pearl-lavender
+/// monospace header, whisper-light CRT scanline bezel with L-shaped brackets,
+/// animated frame-count / sync badges, and a hover-reactive neon chrome border
+/// sweep (battery-friendly: animates smoothly on hover rather than 60fps idle).
 class RetroWaveProjectCard extends HookWidget {
   final Project project;
   final Function(Project)? onTapProject;
@@ -33,63 +36,101 @@ class RetroWaveProjectCard extends HookWidget {
     this.onDeleteCloudProject,
   });
 
-  static const _pink = Color(0xFFFF0080);
-  static const _cyan = Color(0xFF00FFFF);
-  static const _purple = Color(0xFFBF5FFF);
-  static const _bg = Color(0xFF0A0A1A);
+  static const _magenta = Color(0xFFFF2A85);
+  static const _violet = Color(0xFF9D5CFF);
+  static const _cyan = Color(0xFF2CF6FF);
+  static const _surfaceTop = Color(0xFF120F24);
+  static const _surfaceBottom = Color(0xFF1A1434);
 
   @override
   Widget build(BuildContext context) {
-    final borderAnim = useAnimationController(
-      duration: const Duration(seconds: 4),
-    )..repeat();
+    final hovered = useState(false);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final sweepAnim = useAnimationController(
+      duration: const Duration(milliseconds: 2400),
+    );
 
-    return AnimatedBuilder(
-      animation: borderAnim,
-      builder: (context, child) {
-        final t = borderAnim.value;
-        // Rotate gradient hue: pink → purple → cyan → pink
-        final borderColors = [
-          Color.lerp(_pink, _purple, math.sin(t * math.pi) * 0.5 + 0.5)!,
-          Color.lerp(_purple, _cyan, math.sin((t + 0.33) * math.pi) * 0.5 + 0.5)!,
-          Color.lerp(_cyan, _pink, math.sin((t + 0.66) * math.pi) * 0.5 + 0.5)!,
-        ];
+    useEffect(() {
+      if (hovered.value && !reducedMotion) {
+        sweepAnim.repeat();
+      } else {
+        sweepAnim.stop();
+        sweepAnim.value = 0;
+      }
+      return null;
+    }, [hovered.value, reducedMotion]);
 
-        // gradient acts as the neon border; color and gradient cannot coexist
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: borderColors,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _pink.withValues(alpha: 0.35),
-                blurRadius: 14,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-          child: Container(
-            margin: const EdgeInsets.all(1.5), // border thickness
+    return MouseRegion(
+      onEnter: (_) => hovered.value = true,
+      onExit: (_) => hovered.value = false,
+      child: AnimatedBuilder(
+        animation: sweepAnim,
+        builder: (context, child) {
+          final isHovered = hovered.value;
+          final angle = sweepAnim.value * 2 * math.pi;
+
+          // Seamless circular gradient rotation on hover; calm synth bezel at rest.
+          final borderGradient = isHovered
+              ? LinearGradient(
+                  begin: Alignment(math.cos(angle), math.sin(angle)),
+                  end: Alignment(-math.cos(angle), -math.sin(angle)),
+                  colors: const [_magenta, _violet, _cyan],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    _magenta.withValues(alpha: 0.55),
+                    _violet.withValues(alpha: 0.42),
+                    _cyan.withValues(alpha: 0.48),
+                  ],
+                );
+
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
             decoration: BoxDecoration(
-              color: _bg,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(8),
+              gradient: borderGradient,
+              boxShadow: [
+                BoxShadow(
+                  color: (isHovered ? _magenta : _violet).withValues(alpha: isHovered ? 0.34 : 0.14),
+                  blurRadius: isHovered ? 18 : 10,
+                  spreadRadius: isHovered ? 1 : 0,
+                  offset: Offset(0, isHovered ? 3 : 2),
+                ),
+                if (isHovered)
+                  BoxShadow(
+                    color: _cyan.withValues(alpha: 0.16),
+                    blurRadius: 14,
+                    offset: const Offset(0, -1),
+                  ),
+              ],
             ),
-            child: child,
-          ),
-        );
-      },
-      child: _CardContent(
-        project: project,
-        onTapProject: onTapProject,
-        onDeleteProject: onDeleteProject,
-        onEditProject: onEditProject,
-        onUploadProject: onUploadProject,
-        onUpdateProject: onUpdateProject,
-        onDeleteCloudProject: onDeleteCloudProject,
+            child: Container(
+              margin: const EdgeInsets.all(1.35),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.65),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_surfaceTop, _surfaceBottom],
+                ),
+              ),
+              child: child,
+            ),
+          );
+        },
+        child: _CardContent(
+          project: project,
+          hovered: hovered.value,
+          onTapProject: onTapProject,
+          onDeleteProject: onDeleteProject,
+          onEditProject: onEditProject,
+          onUploadProject: onUploadProject,
+          onUpdateProject: onUpdateProject,
+          onDeleteCloudProject: onDeleteCloudProject,
+        ),
       ),
     );
   }
@@ -97,6 +138,7 @@ class RetroWaveProjectCard extends HookWidget {
 
 class _CardContent extends StatelessWidget {
   final Project project;
+  final bool hovered;
   final Function(Project)? onTapProject;
   final Function(Project)? onDeleteProject;
   final Function(Project)? onEditProject;
@@ -106,6 +148,7 @@ class _CardContent extends StatelessWidget {
 
   const _CardContent({
     required this.project,
+    required this.hovered,
     this.onTapProject,
     this.onDeleteProject,
     this.onEditProject,
@@ -114,142 +157,174 @@ class _CardContent extends StatelessWidget {
     this.onDeleteCloudProject,
   });
 
-  static const _pink = Color(0xFFFF0080);
-  static const _cyan = Color(0xFF00FFFF);
-  static const _bg = Color(0xFF0A0A1A);
+  static const _magenta = Color(0xFFFF2A85);
+  static const _cyan = Color(0xFF2CF6FF);
+  static const _textPrimary = Color(0xFFF4EEFF);
+  static const _textMuted = Color(0xFFB3A6D4);
+  static const _bezelBorder = Color(0xFF2E2654);
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(3),
-      onTap: () => onTapProject?.call(project),
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Header ─────────────────────────────────────────────────────
-            Row(
-              children: [
-                // Terminal prompt prefix
-                const Text(
-                  '>_ ',
-                  style: TextStyle(
-                    color: _cyan,
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    project.name.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    final bracketColor = hovered ? _cyan : _cyan.withValues(alpha: 0.72);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(6.65),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6.65),
+        splashColor: _magenta.withValues(alpha: 0.16),
+        highlightColor: _cyan.withValues(alpha: 0.06),
+        onTap: () => onTapProject?.call(project),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Header ───────────────────────────────────────────────────
+              Row(
+                children: [
+                  Text(
+                    '>_ ',
                     style: TextStyle(
-                      color: _pink,
-                      fontSize: MediaQuery.sizeOf(context).adaptiveValue(
-                        11.0,
-                        {ScreenSize.md: 13.0, ScreenSize.lg: 14.0},
-                      ),
+                      color: hovered ? _cyan : _magenta,
+                      fontSize: 11,
                       fontFamily: 'monospace',
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                if (project.isCloudSynced)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                    margin: const EdgeInsets.only(right: 4),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: _cyan.withValues(alpha: 0.5)),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: const Text(
-                      'SYNCED',
+                  Expanded(
+                    child: Text(
+                      project.name.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: _cyan,
-                        fontSize: 8,
+                        color: _textPrimary,
+                        fontSize: MediaQuery.sizeOf(context).adaptiveValue(
+                          11.0,
+                          {ScreenSize.md: 12.5, ScreenSize.lg: 13.5},
+                        ),
                         fontFamily: 'monospace',
-                        letterSpacing: 1,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                        shadows: hovered
+                            ? [Shadow(color: _magenta.withValues(alpha: 0.45), blurRadius: 8)]
+                            : null,
                       ),
                     ),
                   ),
-                _PopupMenu(
-                  project: project,
-                  onTapProject: onTapProject,
-                  onDeleteProject: onDeleteProject,
-                  onEditProject: onEditProject,
-                  onUploadProject: onUploadProject,
-                  onUpdateProject: onUpdateProject,
-                  onDeleteCloudProject: onDeleteCloudProject,
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            // ── Thumbnail with scanlines + corner accents ───────────────────
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: project.width / project.height,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: ProjectThumbnailWidget(project: project),
+                  if (project.isCloudSynced)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        color: _cyan.withValues(alpha: 0.12),
+                        border: Border.all(color: _cyan.withValues(alpha: 0.5)),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'SYNC',
+                        style: TextStyle(
+                          color: _cyan,
+                          fontSize: 8,
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                  _PopupMenu(
+                    project: project,
+                    iconColor: _textMuted,
+                    onTapProject: onTapProject,
+                    onDeleteProject: onDeleteProject,
+                    onEditProject: onEditProject,
+                    onUploadProject: onUploadProject,
+                    onUpdateProject: onUpdateProject,
+                    onDeleteCloudProject: onDeleteCloudProject,
                   ),
-                ),
-                // Scanlines overlay
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: CustomPaint(painter: _ScanlinesPainter()),
-                  ),
-                ),
-                // Corner accents
-                Positioned(top: 4, left: 4, child: _CornerAccent(color: _cyan)),
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: Transform.flip(flipX: true, child: _CornerAccent(color: _cyan)),
-                ),
-                Positioned(
-                  bottom: 4,
-                  left: 4,
-                  child: Transform.flip(flipY: true, child: _CornerAccent(color: _cyan)),
-                ),
-                Positioned(
-                  bottom: 4,
-                  right: 4,
-                  child: Transform.flip(
-                    flipX: true,
-                    flipY: true,
-                    child: _CornerAccent(color: _cyan),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-            // ── Info chips ──────────────────────────────────────────────────
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min,
-              children: [
-                _TerminalChip(
-                  label: '${project.width}x${project.height}',
-                  icon: Feather.grid,
+              // ── Thumbnail with subtle CRT bezel + corner brackets ─────────
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: hovered ? _cyan.withValues(alpha: 0.45) : _bezelBorder),
                 ),
-                const SizedBox(width: 8),
-                _TerminalChip(
-                  label: _formatLastEdited(context, project.editedAt),
-                  icon: Feather.clock,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: project.width / project.height,
+                      child: ProjectThumbnailWidget(project: project),
+                    ),
+                    // Whisper-light scanlines preserve true pixel art colors.
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _ScanlinesPainter()),
+                      ),
+                    ),
+                    Positioned(top: 4, left: 4, child: _CornerAccent(color: bracketColor)),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Transform.flip(flipX: true, child: _CornerAccent(color: bracketColor)),
+                    ),
+                    Positioned(
+                      bottom: 4,
+                      left: 4,
+                      child: Transform.flip(flipY: true, child: _CornerAccent(color: bracketColor)),
+                    ),
+                    Positioned(
+                      bottom: 4,
+                      right: 4,
+                      child: Transform.flip(
+                        flipX: true,
+                        flipY: true,
+                        child: _CornerAccent(color: bracketColor),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            )),
+              ),
 
-            const SizedBox(height: 4),
-          ],
+              const SizedBox(height: 10),
+
+              // ── Metadata chips ───────────────────────────────────────────
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _TerminalChip(
+                      label: '${project.width}×${project.height}',
+                      icon: Feather.grid,
+                      accent: _cyan,
+                    ),
+                    const SizedBox(width: 6),
+                    _TerminalChip(
+                      label: _formatLastEdited(context, project.editedAt),
+                      icon: Feather.clock,
+                      accent: _textMuted,
+                    ),
+                    if (project.frames.length > 1) ...[
+                      const SizedBox(width: 6),
+                      _TerminalChip(
+                        label: '${project.frames.length}F',
+                        icon: Feather.film,
+                        accent: _magenta,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 2),
+            ],
+          ),
         ),
       ),
     );
@@ -269,31 +344,36 @@ class _CardContent extends StatelessWidget {
 class _TerminalChip extends StatelessWidget {
   final String label;
   final IconData icon;
+  final Color accent;
 
-  const _TerminalChip({required this.label, required this.icon});
-
-  static const _cyan = Color(0xFF00FFFF);
+  const _TerminalChip({
+    required this.label,
+    required this.icon,
+    required this.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        border: Border.all(color: _cyan.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(2),
+        color: accent.withValues(alpha: 0.08),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 10, color: _cyan.withValues(alpha: 0.8)),
+          Icon(icon, size: 10, color: accent.withValues(alpha: 0.9)),
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: _cyan,
+            style: TextStyle(
+              color: accent,
               fontSize: 10,
               fontFamily: 'monospace',
-              letterSpacing: 0.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
             ),
           ),
         ],
@@ -309,7 +389,7 @@ class _CornerAccent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      size: const Size(12, 12),
+      size: const Size(10, 10),
       painter: _CornerPainter(color: color),
     );
   }
@@ -323,7 +403,7 @@ class _CornerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.5
+      ..strokeWidth = 1.4
       ..style = PaintingStyle.stroke;
     canvas.drawLine(Offset.zero, Offset(size.width, 0), paint);
     canvas.drawLine(Offset.zero, Offset(0, size.height), paint);
@@ -334,10 +414,12 @@ class _CornerPainter extends CustomPainter {
 }
 
 class _ScanlinesPainter extends CustomPainter {
+  const _ScanlinesPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.06)
+      ..color = Colors.black.withValues(alpha: 0.035)
       ..strokeWidth = 1;
     for (double y = 0; y < size.height; y += 3) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
@@ -348,10 +430,11 @@ class _ScanlinesPainter extends CustomPainter {
   bool shouldRepaint(_ScanlinesPainter _) => false;
 }
 
-// ── Popup menu (reused across all flagship cards) ────────────────────────────
+// ── Popup menu ───────────────────────────────────────────────────────────────
 
 class _PopupMenu extends StatelessWidget {
   final Project project;
+  final Color iconColor;
   final Function(Project)? onTapProject;
   final Function(Project)? onDeleteProject;
   final Function(Project)? onEditProject;
@@ -361,6 +444,7 @@ class _PopupMenu extends StatelessWidget {
 
   const _PopupMenu({
     required this.project,
+    required this.iconColor,
     this.onTapProject,
     this.onDeleteProject,
     this.onEditProject,
@@ -371,8 +455,9 @@ class _PopupMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorColor = Theme.of(context).colorScheme.error;
     return PopupMenuButton<String>(
-      icon: const Icon(Feather.more_vertical, size: 18),
+      icon: Icon(Feather.more_vertical, size: 17, color: iconColor),
       style: IconButton.styleFrom(
         padding: EdgeInsets.zero,
         minimumSize: const Size(24, 24),
@@ -416,10 +501,9 @@ class _PopupMenu extends StatelessWidget {
         PopupMenuItem(
           value: 'delete',
           child: Row(children: [
-            const Icon(Feather.trash_2, size: 16, color: Colors.red),
+            Icon(Feather.trash_2, size: 16, color: errorColor),
             const SizedBox(width: 8),
-            Text(Strings.of(context).delete,
-                style: const TextStyle(color: Colors.red)),
+            Text(Strings.of(context).delete, style: TextStyle(color: errorColor)),
           ]),
         ),
       ],

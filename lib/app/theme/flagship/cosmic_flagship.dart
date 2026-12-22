@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../ui/widgets/project/flagship/cosmic_project_card.dart';
+import '../../routing/transitions/cosmic_warp_transition.dart';
 import 'flagship_config.dart';
 
 FlagshipConfig buildCosmicFlagshipConfig() {
   return FlagshipConfig(
     isFlagship: true,
-    transitionDuration: const Duration(milliseconds: 420),
+    transitionDuration: const Duration(milliseconds: 340),
     cardBuilder: (ctx, data) => CosmicProjectCard(
       project: data.project,
       onTapProject: data.onTapProject,
@@ -16,24 +17,7 @@ FlagshipConfig buildCosmicFlagshipConfig() {
       onUpdateProject: data.onUpdateProject,
       onDeleteCloudProject: data.onDeleteCloudProject,
     ),
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.03),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
-      );
-    },
+    transitionBuilder: CosmicWarpTransition.builder,
     appBarGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -43,11 +27,36 @@ FlagshipConfig buildCosmicFlagshipConfig() {
         Color(0xFF08213A),
       ],
     ),
+    appBarWrapper: (_, original) => _CosmicAppBar(child: original),
     enableIconGlow: true,
     iconGlowColor: const Color(0xFF00D9FF),
-    iconGlowRadius: 14,
+    iconGlowRadius: 12,
     badgeLabel: '✦ COSMIC',
-    badgeColor: const Color(0xFFFF6B35),
-    badgeTextColor: Colors.white,
+    badgeColor: const Color(0xFFFF7847),
+    badgeTextColor: const Color(0xFF120B2E),
   );
+}
+
+class _CosmicAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _CosmicAppBar({required this.child});
+  final PreferredSizeWidget child;
+
+  @override
+  Size get preferredSize => Size(child.preferredSize.width, child.preferredSize.height + 1.5);
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          Container(
+            height: 1.5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFFF7847), Color(0xFF7A6BFF), Color(0xFF00D9FF)],
+              ),
+            ),
+          ),
+        ],
+      );
 }

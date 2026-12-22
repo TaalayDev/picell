@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Horizontal slide with chromatic aberration effect on the incoming screen.
-/// R/G/B layers start slightly offset and converge by end of animation.
+/// Horizontal Outrun slide with calibrated magenta/cyan chromatic aberration
+/// edge gleam. Respects system reduced-motion preferences with a clean fade.
 class RetroWaveTransition extends StatelessWidget {
   const RetroWaveTransition({
     super.key,
@@ -11,6 +11,9 @@ class RetroWaveTransition extends StatelessWidget {
 
   final Animation<double> animation;
   final Widget child;
+
+  static const _magenta = Color(0xFFFF2A85);
+  static const _cyan = Color(0xFF2CF6FF);
 
   static Widget builder(
     BuildContext context,
@@ -26,26 +29,27 @@ class RetroWaveTransition extends StatelessWidget {
     final curved = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     );
 
-    // Slide from right
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return FadeTransition(opacity: curved, child: child);
+    }
+
     final slide = Tween<Offset>(
       begin: const Offset(1.0, 0),
       end: Offset.zero,
     ).animate(curved);
 
-    // Chromatic aberration: offset shrinks from 8px → 0 as animation completes
-    final aberrationOffset = Tween<double>(begin: 10, end: 0).animate(curved);
-
     return AnimatedBuilder(
       animation: curved,
       builder: (context, child) {
-        final chromaStrength = (aberrationOffset.value / 10).clamp(0.0, 1.0);
+        final strength = (1.0 - curved.value).clamp(0.0, 1.0);
         return Stack(
           fit: StackFit.expand,
           children: [
             SlideTransition(position: slide, child: child),
-            if (chromaStrength > 0)
+            if (strength > 0.01)
               IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -53,12 +57,11 @@ class RetroWaveTransition extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        const Color(0xFFFF4D6D)
-                            .withValues(alpha: 0.08 * chromaStrength),
+                        _magenta.withValues(alpha: 0.10 * strength),
                         Colors.transparent,
-                        const Color(0xFF4DD2FF)
-                            .withValues(alpha: 0.08 * chromaStrength),
+                        _cyan.withValues(alpha: 0.10 * strength),
                       ],
+                      stops: const [0.0, 0.5, 1.0],
                     ),
                   ),
                 ),

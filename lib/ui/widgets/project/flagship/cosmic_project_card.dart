@@ -11,8 +11,9 @@ import '../../dialogs/rename_project_dialog.dart';
 import '../project_thumbnail.dart';
 
 /// Cosmic flagship card.
-/// Features: animated nebula border, soft starfield, orbital highlight,
-/// glassy cosmic chips, and a polished sci-fi header.
+/// Features: orbiting supernova-cyan-violet rim glow on hover, precomputed
+/// micro-starfield shell, unobscured framed thumbnail, and WCAG AA+
+/// differentiated cyan/violet/supernova metadata chips.
 class CosmicProjectCard extends HookWidget {
   final Project project;
   final Function(Project)? onTapProject;
@@ -35,255 +36,292 @@ class CosmicProjectCard extends HookWidget {
 
   static const _space = Color(0xFF0F1230);
   static const _space2 = Color(0xFF171B44);
-  static const _orange = Color(0xFFFF6B35);
+  static const _orange = Color(0xFFFF7847);
   static const _cyan = Color(0xFF00D9FF);
   static const _violet = Color(0xFF7A6BFF);
   static const _text = Color(0xFFEAF2FF);
 
+  // WCAG AA+ differentiated chip & pill tokens (>= 7.0:1)
+  static const syncPillBg = Color(0xFF102B3D);
+  static const syncPillInk = Color(0xFF7BEBFF);
+  static const chipCyanBg = Color(0xFF102A3C);
+  static const chipCyanInk = Color(0xFF8BEFFF);
+  static const chipVioletBg = Color(0xFF212252);
+  static const chipVioletInk = Color(0xFFCFCFF8);
+  static const chipNovaBg = Color(0xFF331D2B);
+  static const chipNovaInk = Color(0xFFFFA07A);
+
   @override
   Widget build(BuildContext context) {
+    final hovered = useState(false);
+    final pressed = useState(false);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 9),
+      duration: const Duration(seconds: 8),
     );
 
     useEffect(() {
-      controller.repeat();
+      if (hovered.value && !reducedMotion) {
+        controller.repeat();
+      } else {
+        controller.stop();
+      }
       return null;
-    }, const []);
+    }, [hovered.value, reducedMotion]);
 
-    final t = useAnimation(controller);
-    final glowColor = Color.lerp(_orange, _cyan, (math.sin(t * 2 * math.pi) + 1) * 0.5)!;
-    final borderColor = Color.lerp(_violet, _cyan, (math.cos(t * 2 * math.pi) + 1) * 0.5)!;
+    final isHovered = hovered.value;
+    final isPressed = pressed.value;
+    final animDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _orange.withValues(alpha: 0.90),
-            borderColor.withValues(alpha: 0.95),
-            _violet.withValues(alpha: 0.92),
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: glowColor.withValues(alpha: 0.22),
-            blurRadius: 22,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Container(
-        margin: const EdgeInsets.all(1.4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.5),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_space, _space2],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.06),
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _CosmicShellPainter(progress: t, seed: project.id),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => hovered.value = true,
+      onExit: (_) {
+        hovered.value = false;
+        pressed.value = false;
+      },
+      child: AnimatedContainer(
+        duration: animDuration,
+        curve: Curves.easeOutCubic,
+        transform: (!reducedMotion && isPressed)
+            ? Matrix4.translationValues(0.0, 1.0, 0.0)
+            : (!reducedMotion && isHovered)
+                ? Matrix4.translationValues(0.0, -2.0, 0.0)
+                : Matrix4.identity(),
+        child: AnimatedBuilder(
+          animation: controller,
+          builder: (context, child) {
+            final t = controller.value;
+            final wave = 0.5 + 0.5 * math.sin(t * 2 * math.pi);
+            final glowColor = Color.lerp(_orange, _cyan, wave)!;
+            final borderMid = Color.lerp(_violet, _cyan, 0.5 + 0.5 * math.cos(t * 2 * math.pi))!;
+
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  transform: GradientRotation(t * 2 * math.pi),
+                  colors: [
+                    _orange.withValues(alpha: isHovered ? 0.92 : 0.62),
+                    borderMid.withValues(alpha: isHovered ? 0.95 : 0.72),
+                    _violet.withValues(alpha: isHovered ? 0.92 : 0.65),
+                  ],
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: glowColor.withValues(
+                      alpha: isPressed
+                          ? 0.14
+                          : isHovered
+                              ? 0.30
+                              : 0.14,
+                    ),
+                    blurRadius: isPressed
+                        ? 8
+                        : isHovered
+                            ? 20
+                            : 12,
+                    spreadRadius: isHovered ? 0.5 : 0,
+                  ),
+                ],
               ),
-            ),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => onTapProject?.call(project),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 26,
-                            height: 26,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  _orange.withValues(alpha: 0.9),
-                                  _cyan.withValues(alpha: 0.9),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _cyan.withValues(alpha: 0.18),
-                                  blurRadius: 10,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              MaterialCommunityIcons.star_four_points_outline,
-                              size: 15,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  project.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: MediaQuery.sizeOf(context).adaptiveValue(
-                                    const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
-                                      color: _text,
-                                    ),
-                                    {
-                                      ScreenSize.md: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.8,
-                                        color: _text,
-                                      ),
-                                    },
-                                  )!,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  project.frames.length > 1
-                                      ? '${project.frames.length} frames in orbit'
-                                      : 'Single-frame pixel project',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: _text.withValues(alpha: 0.72),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (project.isCloudSynced)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              margin: const EdgeInsets.only(right: 4),
-                              decoration: BoxDecoration(
-                                color: _cyan.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: _cyan.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Text(
-                                'SYNC',
-                                style: TextStyle(
-                                  color: _cyan.withValues(alpha: 0.95),
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.9,
-                                ),
-                              ),
-                            ),
-                          _CosmicPopupMenu(
-                            project: project,
-                            onTapProject: onTapProject,
-                            onDeleteProject: onDeleteProject,
-                            onEditProject: onEditProject,
-                            onUploadProject: onUploadProject,
-                            onUpdateProject: onUpdateProject,
-                            onDeleteCloudProject: onDeleteCloudProject,
-                          ),
-                        ],
+              child: Padding(
+                padding: const EdgeInsets.all(1.4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15.6),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [_space, _space2],
                       ),
-                      const SizedBox(height: 12),
-                      Stack(
-                        children: [
-                          AspectRatio(
-                            aspectRatio: project.width / project.height,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: ProjectThumbnailWidget(project: project),
-                            ),
-                          ),
-                          Positioned(
-                            top: 8,
-                            left: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.28),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.auto_awesome,
-                                    size: 11,
-                                    color: _orange,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'COSMIC',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.9,
-                                    ),
-                                  ),
-                                ],
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _CosmicShellPainter(
+                                progress: t,
+                                isHovered: isHovered,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _CosmicChip(
-                            icon: Feather.grid,
-                            label: '${project.width}×${project.height}',
-                          ),
-                          _CosmicChip(
-                            icon: Feather.clock,
-                            label: _formatLastEdited(context, project.editedAt),
-                          ),
-                          if (project.frames.length > 1)
-                            _CosmicChip(
-                              icon: MaterialCommunityIcons.movie_open_outline,
-                              label: '${project.frames.length} frames',
-                            ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Material(
+                          color: Colors.transparent,
+                          child: child,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+            );
+          },
+          child: InkWell(
+            borderRadius: BorderRadius.circular(15.6),
+            splashColor: _cyan.withValues(alpha: 0.16),
+            highlightColor: _orange.withValues(alpha: 0.08),
+            hoverColor: Colors.transparent,
+            onHighlightChanged: (active) => pressed.value = active,
+            onTap: () => onTapProject?.call(project),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Sleek Cosmic Header ───────────────────────────────────
+                  Row(
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [_orange, _cyan],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _cyan.withValues(alpha: isHovered ? 0.35 : 0.16),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          MaterialCommunityIcons.star_four_points_outline,
+                          size: 13,
+                          color: _space,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          project.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MediaQuery.sizeOf(context).adaptiveValue(
+                            const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                              color: _text,
+                            ),
+                            {
+                              ScreenSize.md: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                                color: _text,
+                              ),
+                            },
+                          )!,
+                        ),
+                      ),
+                      if (project.isCloudSynced)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2.5,
+                          ),
+                          margin: const EdgeInsets.only(left: 4, right: 2),
+                          decoration: BoxDecoration(
+                            color: syncPillBg,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: _cyan.withValues(alpha: 0.48),
+                              width: 0.85,
+                            ),
+                          ),
+                          child: const Text(
+                            'SYNC',
+                            style: TextStyle(
+                              color: syncPillInk,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                        ),
+                      _CosmicPopupMenu(
+                        project: project,
+                        onTapProject: onTapProject,
+                        onDeleteProject: onDeleteProject,
+                        onEditProject: onEditProject,
+                        onUploadProject: onUploadProject,
+                        onUpdateProject: onUpdateProject,
+                        onDeleteCloudProject: onDeleteCloudProject,
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // ── Unobscured Luminous-Framed Thumbnail ──────────────────
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: isHovered
+                            ? _cyan.withValues(alpha: 0.45)
+                            : Colors.white.withValues(alpha: 0.12),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(1),
+                      child: AspectRatio(
+                        aspectRatio: project.width / project.height,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: ProjectThumbnailWidget(project: project),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // ── Differentiated Cosmic Chips ───────────────────────────
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _CosmicChip(
+                        icon: Feather.grid,
+                        label: '${project.width}×${project.height}',
+                        background: chipCyanBg,
+                        foreground: chipCyanInk,
+                        borderColor: _cyan.withValues(alpha: 0.36),
+                      ),
+                      _CosmicChip(
+                        icon: Feather.clock,
+                        label: _formatLastEdited(context, project.editedAt),
+                        background: chipVioletBg,
+                        foreground: chipVioletInk,
+                        borderColor: _violet.withValues(alpha: 0.38),
+                      ),
+                      if (project.frames.length > 1)
+                        _CosmicChip(
+                          icon: MaterialCommunityIcons.orbit,
+                          label: '${project.frames.length}F',
+                          background: chipNovaBg,
+                          foreground: chipNovaInk,
+                          borderColor: _orange.withValues(alpha: 0.48),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -301,37 +339,47 @@ class CosmicProjectCard extends HookWidget {
 class _CosmicChip extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color background;
+  final Color foreground;
+  final Color borderColor;
 
-  const _CosmicChip({required this.icon, required this.label});
-
-  static const _cyan = Color(0xFF00D9FF);
-  static const _text = Color(0xFFEAF2FF);
+  const _CosmicChip({
+    required this.icon,
+    required this.label,
+    required this.background,
+    required this.foreground,
+    required this.borderColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        color: _cyan.withValues(alpha: 0.10),
-        border: Border.all(color: _cyan.withValues(alpha: 0.25)),
+        color: background,
+        border: Border.all(color: borderColor, width: 0.85),
       ),
-      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: _cyan.withValues(alpha: 0.95)),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: _text,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 10.5, color: foreground),
+            const SizedBox(width: 4.5),
+            Text(
+              label,
+              style: TextStyle(
+                color: foreground,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+              ),
             ),
-          ),
-        ],
-      )),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -360,8 +408,8 @@ class _CosmicPopupMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: Icon(
         Feather.more_vertical,
-        size: 18,
-        color: Colors.white.withValues(alpha: 0.78),
+        size: 17,
+        color: CosmicProjectCard._text.withValues(alpha: 0.78),
       ),
       style: IconButton.styleFrom(
         padding: EdgeInsets.zero,
@@ -415,11 +463,11 @@ class _CosmicPopupMenu extends StatelessWidget {
           value: 'delete',
           child: Row(
             children: [
-              const Icon(Feather.trash_2, size: 16, color: Colors.red),
+              Icon(Feather.trash_2, size: 16, color: Theme.of(context).colorScheme.error),
               const SizedBox(width: 8),
               Text(
                 Strings.of(context).delete,
-                style: const TextStyle(color: Colors.red),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
           ),
@@ -450,11 +498,36 @@ class _CosmicPopupMenu extends StatelessWidget {
   }
 }
 
+class _ShellStar {
+  final double nx;
+  final double ny;
+  final double radius;
+  final double phase;
+
+  const _ShellStar(this.nx, this.ny, this.radius, this.phase);
+}
+
 class _CosmicShellPainter extends CustomPainter {
   final double progress;
-  final int seed;
+  final bool isHovered;
 
-  const _CosmicShellPainter({required this.progress, required this.seed});
+  const _CosmicShellPainter({
+    required this.progress,
+    required this.isHovered,
+  });
+
+  // Precomputed once — zero per-frame Random allocation.
+  static final List<_ShellStar> _stars = List.unmodifiable(
+    List.generate(18, (i) {
+      final rng = math.Random(101 + i * 37);
+      return _ShellStar(
+        rng.nextDouble(),
+        rng.nextDouble(),
+        0.55 + rng.nextDouble() * 1.1,
+        rng.nextDouble() * math.pi * 2.0,
+      );
+    }),
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -465,102 +538,42 @@ class _CosmicShellPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          const Color(0xFFFF6B35).withValues(alpha: 0.08),
-          const Color(0xFF7A6BFF).withValues(alpha: 0.06),
-          const Color(0xFF00D9FF).withValues(alpha: 0.08),
+          const Color(0xFFFF7847).withValues(alpha: isHovered ? 0.11 : 0.06),
+          const Color(0xFF7A6BFF).withValues(alpha: isHovered ? 0.08 : 0.05),
+          const Color(0xFF00D9FF).withValues(alpha: isHovered ? 0.11 : 0.06),
         ],
       ).createShader(rect);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(16)),
-      nebula,
+    canvas.drawRect(rect, nebula);
+
+    // Subtle orbital arc sheen tucked in the card's bottom-right shell corner
+    final arcPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = const Color(0xFF00D9FF).withValues(alpha: isHovered ? 0.22 : 0.10);
+    canvas.drawCircle(
+      Offset(size.width * 0.96, size.height * 0.96),
+      size.shortestSide * 0.34,
+      arcPaint,
     );
 
     final starPaint = Paint()..style = PaintingStyle.fill;
-    final rng = math.Random(seed);
-    for (int i = 0; i < 18; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      final r = 0.5 + rng.nextDouble() * 1.2;
-      final twinkle = (math.sin(progress * 2 * math.pi + i * 0.7) + 1) * 0.5;
+    for (final s in _stars) {
+      final twinkle = 0.5 + 0.5 * math.sin(progress * 2 * math.pi + s.phase);
       starPaint.color = Color.lerp(
-        const Color(0xFFFF6B35).withValues(alpha: 0.18),
-        const Color(0xFF00D9FF).withValues(alpha: 0.22),
+        const Color(0xFFFF7847).withValues(alpha: 0.16),
+        const Color(0xFF00D9FF).withValues(alpha: isHovered ? 0.32 : 0.20),
         twinkle,
       )!;
-      canvas.drawCircle(Offset(x, y), r, starPaint);
+      canvas.drawCircle(
+        Offset(s.nx * size.width, s.ny * size.height),
+        s.radius,
+        starPaint,
+      );
     }
   }
 
   @override
   bool shouldRepaint(covariant _CosmicShellPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.seed != seed;
-  }
-}
-
-class _OrbitOverlayPainter extends CustomPainter {
-  final double progress;
-  final int seed;
-
-  const _OrbitOverlayPainter({required this.progress, required this.seed});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-
-    final shade = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.black.withValues(alpha: 0.06),
-          Colors.transparent,
-          const Color(0xFF00D9FF).withValues(alpha: 0.06),
-        ],
-      ).createShader(rect);
-    canvas.drawRect(rect, shade);
-
-    final ringPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = const Color(0xFF00D9FF).withValues(alpha: 0.18);
-
-    final orbitRect = Rect.fromCenter(
-      center: Offset(size.width * 0.72, size.height * 0.28),
-      width: size.width * 0.40,
-      height: size.height * 0.22,
-    );
-    canvas.drawOval(orbitRect, ringPaint);
-
-    final orbitRect2 = Rect.fromCenter(
-      center: Offset(size.width * 0.30, size.height * 0.76),
-      width: size.width * 0.30,
-      height: size.height * 0.16,
-    );
-    ringPaint.color = const Color(0xFFFF6B35).withValues(alpha: 0.16);
-    canvas.drawOval(orbitRect2, ringPaint);
-
-    final cometPaint = Paint()
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-      ..color = const Color(0xFF00D9FF).withValues(alpha: 0.55);
-
-    final a = progress * 2 * math.pi;
-    final cx = orbitRect.center.dx + math.cos(a) * orbitRect.width * 0.5;
-    final cy = orbitRect.center.dy + math.sin(a) * orbitRect.height * 0.5;
-    canvas.drawCircle(Offset(cx, cy), 3.5, cometPaint);
-
-    final rng = math.Random(seed * 13 + 7);
-    final starPaint = Paint()..style = PaintingStyle.fill;
-    for (int i = 0; i < 14; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      final twinkle = (math.sin(progress * 2 * math.pi + i) + 1) * 0.5;
-      starPaint.color = Colors.white.withValues(alpha: 0.10 + twinkle * 0.15);
-      canvas.drawCircle(Offset(x, y), 0.6 + rng.nextDouble() * 1.1, starPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _OrbitOverlayPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.seed != seed;
+    return oldDelegate.progress != progress || oldDelegate.isHovered != isHovered;
   }
 }

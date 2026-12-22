@@ -14,8 +14,8 @@ import 'theme.dart';
 // ============================================================================
 
 AppTheme buildSteampunkTheme() {
-  final baseTextTheme = GoogleFonts.cinzelDecorativeTextTheme();
   final bodyTextTheme = appBaseTextTheme();
+  final baseTextTheme = appFontTextTheme(GoogleFonts.cinzelDecorativeTextTheme);
 
   return AppTheme(
     type: ThemeType.steampunk,

@@ -275,3 +275,8 @@ extension PvTokensContext on BuildContext {
 /// Body text theme shared by every app theme; plain text when [PvTokens.useDesignFonts] is off.
 TextTheme appBaseTextTheme() =>
     PvTokens.useDesignFonts ? GoogleFonts.sourceCodeProTextTheme() : Typography.material2021().black;
+
+/// Builds a Google Fonts [TextTheme] when design fonts are enabled, falling back
+/// cleanly to [appBaseTextTheme] during offline tests.
+TextTheme appFontTextTheme(TextTheme Function() builder) =>
+    PvTokens.useDesignFonts ? builder() : appBaseTextTheme();
