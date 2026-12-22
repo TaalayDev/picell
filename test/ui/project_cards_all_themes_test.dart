@@ -243,7 +243,7 @@ void main() {
     });
   });
 
-  group('Unified Duplicate menu parity across all 14 flagship cards', () {
+  group('Unified Duplicate menu parity across all 16 flagship cards', () {
     for (final type in const [
       ThemeType.retroWave,
       ThemeType.cherryBlossom,
@@ -259,6 +259,8 @@ void main() {
       ThemeType.prismatic,
       ThemeType.pointillism,
       ThemeType.artNouveau,
+      ThemeType.coralReef,
+      ThemeType.stainedGlass,
     ]) {
       testWidgets('${type.displayName} flagship card exposes Duplicate via ProjectMenuButton', (tester) async {
         final theme = _buildThemeOffline(type);

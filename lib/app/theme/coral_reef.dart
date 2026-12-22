@@ -5,87 +5,107 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/coral_reef_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// CORAL REEF THEME BUILDER
+// CORAL REEF THEME BUILDER — SUNLIT TROPICAL LAGOON & LIVING REEF
 // ============================================================================
 
 AppTheme buildCoralReefTheme() {
-  final baseTextTheme = GoogleFonts.quicksandTextTheme();
-  final bodyTextTheme = GoogleFonts.openSansTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.quicksandTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.openSansTextTheme);
+
+  // Deep Reef Coral (~5.3:1 with pearl white & surface) + Tropical Lagoon Teal (~5.6:1).
+  const primary = Color(0xFFBD3B23);
+  const primaryVariant = Color(0xFF992C18);
+  const accent = Color(0xFF0E6F78);
+  const background = Color(0xFFEBF9FA);
+  const surface = Color(0xFFF4FDFD);
+  const surfaceVariant = Color(0xFFDDF3F5);
+  const textPrimary = Color(0xFF0B3A42);
+  const textSecondary = Color(0xFF255D66);
 
   return AppTheme(
     type: ThemeType.coralReef,
-    isDark: false, // Bright and colorful
+    isDark: false,
 
-    // Primary: Coral / Salmon
-    primaryColor: const Color(0xFFFF7F50),
-    // Variant: Darker Red/Orange
-    primaryVariant: const Color(0xFFE55050),
-    onPrimary: Colors.white,
+    // Primary: deep reef vermilion coral
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFFFFF9F6),
 
-    // Accent: Turquoise / Teal
-    accentColor: const Color(0xFF40E0D0),
-    onAccent: const Color(0xFF004D40),
+    // Accent: deep tropical lagoon teal
+    accentColor: accent,
+    onAccent: const Color(0xFFF4FDFD),
 
-    // Backgrounds: Ocean Blue gradients handled by painter, but set defaults
-    background: const Color(0xFF2890B0), // Deep blue
-    surface: const Color(0xFFE0F7FA), // Very light cyan
-    surfaceVariant: const Color(0xFFB2EBF2),
+    // Backgrounds: sunlit lagoon shallows ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
 
-    // Text: Dark Blue/Teal for contrast
-    textPrimary: const Color(0xFF006064),
-    textSecondary: const Color(0xFF00838F),
-    textDisabled: const Color(0xFF80DEEA),
+    // Text: deep abyssal reef teal
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF68949B),
 
-    // UI Colors
-    divider: const Color(0xFF4DD0E1),
-    toolbarColor: const Color(0xFF2890B0),
-    error: const Color(0xFFD32F2F),
-    success: const Color(0xFF388E3C),
-    warning: const Color(0xFFFFA000),
+    // UI colors
+    divider: const Color(0xFFB2DCE1),
+    toolbarColor: surface,
+    error: const Color(0xFFC62828),
+    success: const Color(0xFF237A57),
+    warning: const Color(0xFF9E6200),
 
-    // Grid
-    gridLine: const Color(0xFF80DEEA),
-    gridBackground: const Color(0xFFE0F7FA),
+    // Grid colors
+    gridLine: const Color(0xFFC4E6EA),
+    gridBackground: surface,
 
-    // Canvas
-    canvasBackground: const Color(0xFFF0FCFF),
-    selectionOutline: const Color(0xFFFF7F50),
-    selectionFill: const Color(0x33FF7F50),
+    // Canvas colors
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x28BD3B23),
 
-    // Icons
-    activeIcon: const Color(0xFFFF7F50),
-    inactiveIcon: const Color(0xFF0097A7),
+    // Icon colors
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
 
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      displayLarge: baseTextTheme.displayLarge!.copyWith(
-        color: const Color(0xFF006064),
-        fontWeight: FontWeight.bold,
-      ),
-      displayMedium: baseTextTheme.displayMedium!.copyWith(
-        color: const Color(0xFF006064),
-        fontWeight: FontWeight.bold,
-      ),
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF00838F),
+    // Typography — Quicksand buoyant headings + Open Sans crisp studio body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
       ),
-      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF004D40),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
       ),
-      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF00695C),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.35,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
       ),
     ),
     primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.coralReef,
+    flagship: buildCoralReefFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// CORAL REEF ANIMATED BACKGROUND
+// CORAL REEF BACKGROUND — STATELESS ZERO-BLUR SUNLIT TROPICAL LAGOON
 // ============================================================================
 
 class CoralReefBackground extends HookWidget {
@@ -102,32 +122,28 @@ class CoralReefBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Controller acts as a ticker
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 20),
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
       } else {
         controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    // 2. Persist state for smooth infinite time accumulation
-    final reefState = useMemoized(() => _ReefState());
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _CoralReefPainter(
-          repaint: controller,
-          state: reefState,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -135,772 +151,475 @@ class CoralReefBackground extends HookWidget {
   }
 }
 
-// State class to hold accumulated time
-class _ReefState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-}
-
-// Data structures
-class _CoralData {
-  final double x;
-  final double baseY;
-  final double height;
-  final double width;
+class _ReefCoralSpec {
+  final double nx;
+  final double heightRatio;
+  final double widthRatio;
+  final int kind; // 0: staghorn, 1: sea-fan, 2: tube cluster
   final int colorIndex;
-  final int type;
-  final double phaseOffset;
+  final double phase;
 
-  const _CoralData(this.x, this.baseY, this.height, this.width, this.colorIndex, this.type, this.phaseOffset);
+  const _ReefCoralSpec({
+    required this.nx,
+    required this.heightRatio,
+    required this.widthRatio,
+    required this.kind,
+    required this.colorIndex,
+    required this.phase,
+  });
 }
 
-class _FishData {
-  final double baseX;
-  final double baseY;
-  final double size;
-  final double speed;
-  final double phaseOffset;
+class _KelpSpec {
+  final double nx;
+  final double heightRatio;
+  final double phase;
+  final bool seafoam;
+
+  const _KelpSpec({
+    required this.nx,
+    required this.heightRatio,
+    required this.phase,
+    this.seafoam = false,
+  });
+}
+
+class _ReefFishSpec {
+  final double ny;
+  final double sizeRatio;
+  final int cycles;
+  final double phase;
   final int colorIndex;
   final bool facingRight;
 
-  const _FishData(this.baseX, this.baseY, this.size, this.speed, this.phaseOffset, this.colorIndex, this.facingRight);
+  const _ReefFishSpec({
+    required this.ny,
+    required this.sizeRatio,
+    required this.cycles,
+    required this.phase,
+    required this.colorIndex,
+    required this.facingRight,
+  });
 }
 
-class _BubbleData {
-  final double x;
-  final double size;
-  final double speed;
-  final double phaseOffset;
-  final double wobbleSpeed;
+class _BubbleSpec {
+  final double nx;
+  final double phase;
+  final double radius;
+  final double swayAmp;
 
-  const _BubbleData(this.x, this.size, this.speed, this.phaseOffset, this.wobbleSpeed);
-}
-
-class _SeaweedData {
-  final double x;
-  final double height;
-  final double phaseOffset;
-  final int colorIndex;
-
-  const _SeaweedData(this.x, this.height, this.phaseOffset, this.colorIndex);
+  const _BubbleSpec({
+    required this.nx,
+    required this.phase,
+    required this.radius,
+    required this.swayAmp,
+  });
 }
 
 class _CoralReefPainter extends CustomPainter {
-  final _ReefState state;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Color palette
-  static const Color _coral = Color(0xFFFF7F50);
-  static const Color _coralPink = Color(0xFFFF9999);
-  static const Color _coralRed = Color(0xFFE55050);
-  static const Color _turquoise = Color(0xFF40E0D0);
-  static const Color _seafoam = Color(0xFF70F0E0);
-  static const Color _deepBlue = Color(0xFF1E90B0);
-  static const Color _yellow = Color(0xFFFFE066);
-  static const Color _purple = Color(0xFFAA77DD);
-  static const Color _green = Color(0xFF66CC88);
-  static const Color _sand = Color(0xFFF5E6C8);
+  static const double _tau = math.pi * 2.0;
+
+  static const Color _waterTop = Color(0xFFF3FDFE);
+  static const Color _waterMid = Color(0xFFE4F7F9);
+  static const Color _waterLow = Color(0xFFCBEEF2);
+  static const Color _turquoise = Color(0xFF2EC4B6);
+  static const Color _seafoam = Color(0xFF70DFD4);
+  static const Color _kelp = Color(0xFF3AA87A);
+  static const Color _sand = Color(0xFFF0E1C4);
   static const Color _white = Color(0xFFFFFFFF);
 
-  static const List<Color> _coralColors = [_coral, _coralPink, _coralRed, _purple, _yellow, _turquoise];
-  static const List<Color> _fishColors = [_yellow, _coral, _turquoise, _purple, _coralPink, _seafoam];
-  static const List<Color> _seaweedColors = [_green, _seafoam, _turquoise];
-
-  // Pre-computed data
-  static const List<_CoralData> _corals = [
-    _CoralData(0.06, 0.94, 0.20, 0.10, 0, 0, 0.0),
-    _CoralData(0.16, 0.96, 0.14, 0.14, 1, 1, 0.5),
-    _CoralData(0.26, 0.92, 0.24, 0.09, 2, 2, 1.0),
-    _CoralData(0.38, 0.95, 0.16, 0.12, 3, 0, 1.5),
-    _CoralData(0.50, 0.90, 0.28, 0.07, 4, 3, 2.0),
-    _CoralData(0.62, 0.94, 0.15, 0.13, 5, 1, 2.5),
-    _CoralData(0.74, 0.91, 0.22, 0.10, 0, 2, 3.0),
-    _CoralData(0.84, 0.95, 0.17, 0.11, 1, 0, 3.5),
-    _CoralData(0.94, 0.93, 0.19, 0.08, 2, 3, 4.0),
+  static const List<Color> _coralPalette = [
+    Color(0xFFFF7F50), // Luminous Coral
+    Color(0xFFEE768E), // Reef Rose
+    Color(0xFF2EC4B6), // Turquoise
+    Color(0xFFF5C542), // Sun Tang Gold
+    Color(0xFF9B72CF), // Anemone Violet
   ];
 
-  static const List<_FishData> _fish = [
-    _FishData(0.2, 0.28, 0.045, 0.10, 0.0, 0, true), // Reduced speeds slightly since we use seconds now
-    _FishData(0.5, 0.18, 0.04, 0.08, 1.0, 1, false),
-    _FishData(0.7, 0.38, 0.05, 0.12, 2.0, 2, true),
-    _FishData(0.3, 0.48, 0.035, 0.09, 3.0, 3, false),
-    _FishData(0.8, 0.22, 0.042, 0.11, 4.0, 4, true),
-    _FishData(0.15, 0.42, 0.048, 0.07, 5.0, 5, false),
+  // Perimeter-anchored coral clusters tucked gracefully along the lower seafloor.
+  static const List<_ReefCoralSpec> _corals = [
+    _ReefCoralSpec(nx: 0.06, heightRatio: 0.16, widthRatio: 0.08, kind: 0, colorIndex: 0, phase: 0.0),
+    _ReefCoralSpec(nx: 0.16, heightRatio: 0.13, widthRatio: 0.09, kind: 1, colorIndex: 1, phase: 1.1),
+    _ReefCoralSpec(nx: 0.28, heightRatio: 0.11, widthRatio: 0.07, kind: 2, colorIndex: 3, phase: 2.2),
+    _ReefCoralSpec(nx: 0.72, heightRatio: 0.12, widthRatio: 0.08, kind: 2, colorIndex: 2, phase: 3.3),
+    _ReefCoralSpec(nx: 0.84, heightRatio: 0.14, widthRatio: 0.09, kind: 1, colorIndex: 4, phase: 4.4),
+    _ReefCoralSpec(nx: 0.94, heightRatio: 0.17, widthRatio: 0.08, kind: 0, colorIndex: 0, phase: 5.5),
   ];
 
-  static final List<_BubbleData> _bubbles = List.generate(18, (i) {
-    final rng = math.Random(i * 111);
-    return _BubbleData(
-      rng.nextDouble(),
-      2 + rng.nextDouble() * 5,
-      0.05 + rng.nextDouble() * 0.1, // Adjusted speed for seconds
-      rng.nextDouble() * 6.28,
-      1.2 + rng.nextDouble() * 1.5,
-    );
-  });
-
-  static const List<_SeaweedData> _seaweed = [
-    _SeaweedData(0.04, 0.16, 0.0, 0),
-    _SeaweedData(0.12, 0.20, 0.5, 1),
-    _SeaweedData(0.22, 0.14, 1.0, 2),
-    _SeaweedData(0.44, 0.22, 1.5, 0),
-    _SeaweedData(0.58, 0.15, 2.0, 1),
-    _SeaweedData(0.76, 0.18, 2.5, 2),
-    _SeaweedData(0.88, 0.14, 3.0, 0),
-    _SeaweedData(0.96, 0.17, 3.5, 1),
+  static const List<_KelpSpec> _kelps = [
+    _KelpSpec(nx: 0.03, heightRatio: 0.24, phase: 0.0),
+    _KelpSpec(nx: 0.11, heightRatio: 0.18, phase: 1.4, seafoam: true),
+    _KelpSpec(nx: 0.89, heightRatio: 0.19, phase: 2.8, seafoam: true),
+    _KelpSpec(nx: 0.97, heightRatio: 0.23, phase: 4.1),
   ];
 
-  // Reusable objects
+  // 4 serene tropical reef fish gliding smoothly on exact integer cycles.
+  static const List<_ReefFishSpec> _fish = [
+    _ReefFishSpec(ny: 0.14, sizeRatio: 0.026, cycles: 1, phase: 0.12, colorIndex: 3, facingRight: true),
+    _ReefFishSpec(ny: 0.22, sizeRatio: 0.022, cycles: 1, phase: 0.58, colorIndex: 0, facingRight: false),
+    _ReefFishSpec(ny: 0.76, sizeRatio: 0.024, cycles: 1, phase: 0.35, colorIndex: 2, facingRight: true),
+    _ReefFishSpec(ny: 0.82, sizeRatio: 0.020, cycles: 1, phase: 0.80, colorIndex: 1, facingRight: false),
+  ];
+
+  static final List<_BubbleSpec> _bubbles = List.unmodifiable(
+    List.generate(18, (i) {
+      final rng = math.Random(1975 + i * 59);
+      return _BubbleSpec(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        radius: 2.2 + rng.nextDouble() * 3.4,
+        swayAmp: 6.0 + rng.nextDouble() * 10.0,
+      );
+    }),
+  );
+
   final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
   final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
   final Path _path = Path();
 
   _CoralReefPainter({
-    required Listenable repaint,
-    required this.state,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
-
-  // Helper methods using accumulated time from state
-  double _wave(double speed, [double offset = 0]) => math.sin(state.time * speed + offset);
-  double _norm(double speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time Accumulation Logic
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    _paintWaterGradient(canvas, size);
-    _paintCausticLight(canvas, size);
-    _paintLightRays(canvas, size);
-    _paintDistantFish(canvas, size);
-    _paintSeaweed(canvas, size);
-    _paintCorals(canvas, size);
-    _paintSandyBottom(canvas, size);
-    _paintFish(canvas, size);
-    _paintBubbles(canvas, size);
-    _paintWaterSurface(canvas, size);
-    _paintParticles(canvas, size);
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
+    final unit = size.shortestSide.clamp(220.0, 900.0);
+
+    _paintWaterAndCaustics(canvas, size, phase);
+    _paintSunShaftsAndSurface(canvas, size, phase);
+    _paintKelpAndCorals(canvas, size, unit, phase);
+    _paintSandyFloor(canvas, size);
+    _paintReefFish(canvas, size, unit, t, phase);
+    _paintBubbles(canvas, size, t, phase);
   }
 
-  void _paintWaterGradient(Canvas canvas, Size size) {
-    final gradient = ui.Gradient.linear(
+  void _paintWaterAndCaustics(Canvas canvas, Size size, double phase) {
+    final rect = Offset.zero & size;
+    _fillPaint.shader = ui.Gradient.linear(
       Offset.zero,
       Offset(0, size.height),
-      const [
-        Color(0xFFA8E8F0), // Bright surface
-        Color(0xFF78D0E8), // Light blue
-        Color(0xFF50C0D8), // Mid blue
-        Color(0xFF38A8C8), // Deeper
-        Color(0xFF2890B0), // Near bottom
-      ],
-      const [0.0, 0.25, 0.5, 0.75, 1.0],
+      const [_waterTop, _waterMid, _waterLow],
+      const [0.0, 0.52, 1.0],
     );
+    canvas.drawRect(rect, _fillPaint);
 
-    _fillPaint.shader = gradient;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
-    _fillPaint.shader = null;
-  }
-
-  void _paintCausticLight(Canvas canvas, Size size) {
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 25 * intensity);
-
-    // Animated caustic patterns
-    for (int i = 0; i < 8; i++) {
-      final baseX = (i + 0.5) / 8 * size.width;
-      final wobbleX = _wave(1.2, i * 1.5) * 30 * intensity;
-      final wobbleY = _wave(0.9, i * 1.2 + 1.0) * 20 * intensity;
-      final x = baseX + wobbleX;
-
-      final pulse = _norm(1.5, i * 0.9) * 0.5 + 0.5;
-      final causticSize = (40 + pulse * 30) * intensity;
-
-      // Organic caustic shape
-      _fillPaint.color = _white.withValues(alpha: 0.12 * pulse * intensity);
-
-      for (int j = 0; j < 3; j++) {
-        final offsetX = _wave(1.8, i * 2 + j * 1.5) * 20 * intensity;
-        final offsetY = _wave(1.4, i * 1.8 + j * 2.0) * 15 * intensity;
-        final y = size.height * (0.15 + j * 0.2) + wobbleY + offsetY;
-
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(x + offsetX, y),
-            width: causticSize * (1.2 - j * 0.2),
-            height: causticSize * (0.6 - j * 0.1),
-          ),
-          _fillPaint,
-        );
-      }
+    if (intensity <= 0.04) {
+      _fillPaint.shader = null;
+      return;
     }
 
-    _fillPaint.maskFilter = null;
-  }
+    // Zero-blur radial sunlit caustic glints near the upper shallows
+    final scale = intensity.clamp(0.3, 1.3);
+    for (var i = 0; i < 4; i++) {
+      final cx = size.width * (0.16 + i * 0.22) + math.sin(phase + i * 1.4) * 24.0 * scale;
+      final cy = size.height * (0.12 + (i % 2) * 0.10) + math.cos(phase + i * 1.1) * 12.0 * scale;
+      final r = size.longestSide * 0.24;
+      final pulse = 0.72 + 0.28 * (0.5 + 0.5 * math.sin(phase * 2 + i * 1.5));
 
-  void _paintLightRays(Canvas canvas, Size size) {
-    for (int i = 0; i < 5; i++) {
-      final baseX = size.width * (0.1 + i * 0.2);
-      final sway = _wave(0.8, i * 1.0) * 25 * intensity;
-      final pulse = _norm(0.6, i * 1.4) * 0.4 + 0.6;
-
-      final x = baseX + sway;
-      final rayWidth = (30 + i * 5) * intensity;
-
-      _path.reset();
-      _path.moveTo(x - rayWidth, 0);
-      _path.lineTo(x + rayWidth, 0);
-      _path.lineTo(x + rayWidth * 2.5 + sway, size.height * 0.75);
-      _path.lineTo(x - rayWidth * 1.5 + sway, size.height * 0.75);
-      _path.close();
-
-      final gradient = ui.Gradient.linear(
-        Offset(x, 0),
-        Offset(x + sway, size.height * 0.75),
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(cx, cy),
+        r,
         [
-          _white.withValues(alpha: 0.1 * pulse * intensity),
-          _white.withValues(alpha: 0.03 * pulse * intensity),
+          _white.withValues(alpha: (0.22 * pulse * scale).clamp(0.0, 0.32)),
+          Colors.transparent,
         ],
       );
-
-      _fillPaint.shader = gradient;
-      canvas.drawPath(_path, _fillPaint);
+      canvas.drawCircle(Offset(cx, cy), r, _fillPaint);
     }
-
     _fillPaint.shader = null;
   }
 
-  void _paintDistantFish(Canvas canvas, Size size) {
-    // Deterministic random using loop index
-    for (int i = 0; i < 10; i++) {
-      // Create consistent random properties
-      final r1 = ((i * 132.0) % 100) / 100.0;
-      final r2 = ((i * 45.0) % 100) / 100.0;
-      final r3 = ((i * 99.0) % 100) / 100.0;
+  void _paintSunShaftsAndSurface(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-      final baseX = r1;
-      final y = size.height * (0.12 + r2 * 0.35);
-      final fishSize = (5 + r3 * 8) * intensity;
-      final speed = 0.05 + r1 * 0.05; // speed in screen-widths per second
+    // 4 gentle diagonal translucent sunbeams descending from the sunlit surface
+    for (var i = 0; i < 4; i++) {
+      final baseX = size.width * (0.14 + i * 0.24);
+      final sway = math.sin(phase + i * 1.3) * 18.0 * scale;
+      final pulse = 0.75 + 0.25 * (0.5 + 0.5 * math.sin(phase + i * 1.7));
+      final halfW = (24.0 + i * 4.0) * scale;
 
-      // Infinite wrapping position
-      final swimProgress = (state.time * speed + i * 0.1) % 1.0;
-      final x = (baseX + swimProgress) % 1.0 * size.width;
+      _path
+        ..reset()
+        ..moveTo(baseX - halfW + sway * 0.4, 0)
+        ..lineTo(baseX + halfW + sway * 0.4, 0)
+        ..lineTo(baseX + halfW * 2.4 + sway, size.height * 0.62)
+        ..lineTo(baseX - halfW * 1.2 + sway, size.height * 0.62)
+        ..close();
 
-      _fillPaint.color = _deepBlue.withValues(alpha: 0.18 * intensity);
-      _drawSimpleFish(canvas, Offset(x, y), fishSize, i % 2 == 0);
+      _fillPaint.shader = ui.Gradient.linear(
+        Offset(baseX, 0),
+        Offset(baseX + sway, size.height * 0.62),
+        [
+          _white.withValues(alpha: (0.24 * pulse * scale).clamp(0.0, 0.34)),
+          Colors.transparent,
+        ],
+      );
+      canvas.drawPath(_path, _fillPaint);
     }
+    _fillPaint.shader = null;
+
+    // Gentle sunlit water-surface wave ribbon along the top edge
+    _path
+      ..reset()
+      ..moveTo(0, 0);
+    final step = (size.width / 24).clamp(12.0, 48.0);
+    for (var x = 0.0; x <= size.width + step; x += step) {
+      final waveY = 8.0 + math.sin(phase * 2 + x * 0.018) * 3.0 * scale;
+      _path.lineTo(x, waveY);
+    }
+    _path
+      ..lineTo(size.width, 0)
+      ..close();
+
+    _fillPaint.color = _turquoise.withValues(alpha: (0.12 * scale).clamp(0.0, 0.18));
+    canvas.drawPath(_path, _fillPaint);
   }
 
-  void _paintSeaweed(Canvas canvas, Size size) {
-    for (final sw in _seaweed) {
-      final baseX = sw.x * size.width;
-      final height = sw.height * size.height * intensity;
-      final color = _seaweedColors[sw.colorIndex];
+  void _paintKelpAndCorals(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.35, 1.3);
+    final floorY = size.height * 0.94;
 
-      for (int blade = 0; blade < 4; blade++) {
-        final x = baseX + (blade - 1.5) * 6 * intensity;
-        final bladeHeight = height * (0.65 + blade * 0.12);
-        // Sway uses accumulated time
-        final sway = _wave(1.2, sw.phaseOffset + blade * 0.4) * 15 * intensity;
-        final sway2 = _wave(1.8, sw.phaseOffset + blade * 0.6 + 1.0) * 8 * intensity;
+    // 1. Swaying translucent kelp blades framing the far left & right edges
+    for (final k in _kelps) {
+      final bx = k.nx * size.width;
+      final h = k.heightRatio * size.height * scale;
+      final col = k.seafoam ? _seafoam : _kelp;
 
-        _path.reset();
-        _path.moveTo(x - 2.5 * intensity, size.height);
+      for (var blade = 0; blade < 3; blade++) {
+        final x = bx + (blade - 1) * 7.0 * scale;
+        final bh = h * (0.72 + blade * 0.14);
+        final sway = math.sin(phase * 2 + k.phase + blade * 0.6) * 10.0 * scale;
 
-        // Curved seaweed with multiple control points
-        _path.cubicTo(
-          x + sway * 0.3,
-          size.height - bladeHeight * 0.33,
-          x + sway * 0.7 + sway2 * 0.3,
-          size.height - bladeHeight * 0.66,
-          x + sway + sway2,
-          size.height - bladeHeight,
-        );
+        _path
+          ..reset()
+          ..moveTo(x - 2.2 * scale, size.height)
+          ..cubicTo(
+            x + sway * 0.3,
+            size.height - bh * 0.35,
+            x + sway * 0.75,
+            size.height - bh * 0.70,
+            x + sway,
+            size.height - bh,
+          )
+          ..cubicTo(
+            x + sway * 0.75 + 3.2 * scale,
+            size.height - bh * 0.70,
+            x + sway * 0.3 + 3.0 * scale,
+            size.height - bh * 0.35,
+            x + 2.2 * scale,
+            size.height,
+          )
+          ..close();
 
-        _path.cubicTo(
-          x + sway * 0.7 + sway2 * 0.3 + 3 * intensity,
-          size.height - bladeHeight * 0.66,
-          x + sway * 0.3 + 3 * intensity,
-          size.height - bladeHeight * 0.33,
-          x + 2.5 * intensity,
-          size.height,
-        );
-
-        _path.close();
-
-        final seaweedGradient = ui.Gradient.linear(
-          Offset(x, size.height),
-          Offset(x + sway, size.height - bladeHeight),
-          [
-            color.withValues(alpha: 0.75),
-            Color.lerp(color, _white, 0.2)!.withValues(alpha: 0.6),
-          ],
-        );
-
-        _fillPaint.shader = seaweedGradient;
+        _fillPaint.color = col.withValues(alpha: (0.26 * scale).clamp(0.0, 0.38));
         canvas.drawPath(_path, _fillPaint);
       }
     }
 
-    _fillPaint.shader = null;
-  }
+    // 2. Delicate illustrated coral formations along the lower reef corners
+    for (final c in _corals) {
+      final cx = c.nx * size.width;
+      final ch = c.heightRatio * unit * scale;
+      final cw = c.widthRatio * unit * scale;
+      final sway = math.sin(phase + c.phase) * 3.0 * scale;
+      final col = _coralPalette[c.colorIndex].withValues(alpha: (0.34 * scale).clamp(0.0, 0.46));
 
-  void _paintCorals(Canvas canvas, Size size) {
-    for (final coral in _corals) {
-      final x = coral.x * size.width;
-      final baseY = coral.baseY * size.height;
-      final height = coral.height * size.height * intensity;
-      final width = coral.width * size.width * intensity;
-      final color = _coralColors[coral.colorIndex];
-      final sway = _wave(0.8, coral.phaseOffset) * 4 * intensity;
-
-      switch (coral.type) {
+      switch (c.kind) {
         case 0:
-          _drawBranchingCoral(canvas, Offset(x + sway, baseY), height, width, color);
-          break;
+          _drawStaghornCoral(canvas, Offset(cx + sway, floorY), ch, col, scale);
         case 1:
-          _drawBrainCoral(canvas, Offset(x, baseY), height * 0.7, width * 1.2, color);
-          break;
+          _drawSeaFanCoral(canvas, Offset(cx + sway, floorY), ch, cw, col, scale);
         case 2:
-          _drawFanCoral(canvas, Offset(x + sway, baseY), height, width, color);
-          break;
-        case 3:
-          _drawTubeCoral(canvas, Offset(x + sway * 0.5, baseY), height, width * 1.3, color);
-          break;
+          _drawTubeCoral(canvas, Offset(cx, floorY), ch, cw, col, scale);
       }
     }
   }
 
-  void _drawBranchingCoral(Canvas canvas, Offset base, double height, double width, Color color) {
-    void drawBranch(Offset start, double length, double angle, double thickness, int depth) {
-      if (depth > 4 || length < 5) return;
+  void _drawStaghornCoral(Canvas canvas, Offset base, double height, Color color, double scale) {
+    _strokePaint
+      ..strokeCap = StrokeCap.round
+      ..color = color;
 
-      final end = Offset(
-        start.dx + math.sin(angle) * length,
-        start.dy - math.cos(angle) * length,
-      );
-
-      _strokePaint.strokeWidth = thickness * intensity;
-      _strokePaint.strokeCap = StrokeCap.round;
-      _strokePaint.color = Color.lerp(color, _white, depth * 0.08)!;
+    void branch(Offset start, double len, double angle, double width, int depth) {
+      if (depth > 3 || len < 6) return;
+      final end = start + Offset(math.sin(angle) * len, -math.cos(angle) * len);
+      _strokePaint.strokeWidth = width * scale;
       canvas.drawLine(start, end, _strokePaint);
-
-      // Sub-branches
-      if (depth < 4) {
-        drawBranch(end, length * 0.7, angle - 0.4 - depth * 0.1, thickness * 0.7, depth + 1);
-        drawBranch(end, length * 0.65, angle + 0.35 + depth * 0.08, thickness * 0.65, depth + 1);
+      if (depth < 3) {
+        branch(end, len * 0.68, angle - 0.44, width * 0.72, depth + 1);
+        branch(end, len * 0.64, angle + 0.38, width * 0.70, depth + 1);
       }
     }
 
-    // Main trunk and branches
-    drawBranch(base, height * 0.5, 0, 5, 0);
-    drawBranch(base, height * 0.4, -0.3, 4, 1);
-    drawBranch(base, height * 0.45, 0.25, 4.5, 1);
+    branch(base, height * 0.46, 0.0, 4.2, 0);
+    branch(base, height * 0.36, -0.34, 3.4, 1);
+    branch(base, height * 0.38, 0.30, 3.6, 1);
   }
 
-  void _drawBrainCoral(Canvas canvas, Offset base, double height, double width, Color color) {
-    final centerY = base.dy - height * 0.5;
-
-    // Main dome with gradient
-    final domeGradient = ui.Gradient.radial(
-      Offset(base.dx - width * 0.2, centerY - height * 0.2),
-      width * 0.8,
-      [
-        Color.lerp(color, _white, 0.3)!,
-        color,
-        Color.lerp(color, Colors.black, 0.15)!,
-      ],
-      const [0.0, 0.5, 1.0],
-    );
-
-    _fillPaint.shader = domeGradient;
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(base.dx, centerY), width: width, height: height),
-      _fillPaint,
-    );
-    _fillPaint.shader = null;
-
-    // Meandering grooves
-    _strokePaint.strokeWidth = 1.8 * intensity;
-    _strokePaint.strokeCap = StrokeCap.round;
-    _strokePaint.color = Color.lerp(color, Colors.black, 0.25)!.withValues(alpha: 0.6);
-
-    for (int i = 0; i < 6; i++) {
-      final grooveY = centerY - height * 0.35 + i * height * 0.12;
-      final grooveWidth = width * (0.75 - (i - 2.5).abs() * 0.12);
-
-      _path.reset();
-      _path.moveTo(base.dx - grooveWidth * 0.45, grooveY);
-
-      for (double p = 0; p <= 1.0; p += 0.2) {
-        final px = base.dx - grooveWidth * 0.45 + grooveWidth * 0.9 * p;
-        final py = grooveY + math.sin(p * math.pi * 3 + i) * 4 * intensity;
-        _path.lineTo(px, py);
-      }
-
-      canvas.drawPath(_path, _strokePaint);
+  void _drawSeaFanCoral(Canvas canvas, Offset base, double height, double width, Color color, double scale) {
+    _path
+      ..reset()
+      ..moveTo(base.dx, base.dy);
+    const segs = 12;
+    for (var i = 0; i <= segs; i++) {
+      final p = i / segs;
+      final a = -math.pi * 0.40 + p * math.pi * 0.80;
+      final r = height * (0.86 + math.sin(p * math.pi) * 0.14);
+      _path.lineTo(base.dx + math.sin(a) * width * 0.9, base.dy - math.cos(a) * r);
     }
-  }
-
-  void _drawFanCoral(Canvas canvas, Offset base, double height, double width, Color color) {
-    final segments = 16;
-
-    // Fan shape with gradient
-    _path.reset();
-    _path.moveTo(base.dx, base.dy);
-
-    for (int i = 0; i <= segments; i++) {
-      final progress = i / segments;
-      final angle = -math.pi * 0.42 + progress * math.pi * 0.84;
-      final r = height * (0.85 + math.sin(progress * math.pi) * 0.15);
-
-      final x = base.dx + math.sin(angle) * width * 0.9;
-      final y = base.dy - math.cos(angle) * r;
-
-      _path.lineTo(x, y);
-    }
-
     _path.close();
 
-    final fanGradient = ui.Gradient.linear(
-      Offset(base.dx, base.dy),
-      Offset(base.dx, base.dy - height),
-      [
-        Color.lerp(color, Colors.black, 0.1)!,
-        color,
-        Color.lerp(color, _white, 0.15)!,
-      ],
-      const [0.0, 0.4, 1.0],
-    );
-
-    _fillPaint.shader = fanGradient;
+    _fillPaint.color = color;
     canvas.drawPath(_path, _fillPaint);
-    _fillPaint.shader = null;
 
-    // Delicate ribs
-    _strokePaint.strokeWidth = 0.8 * intensity;
-    _strokePaint.color = Color.lerp(color, _white, 0.25)!.withValues(alpha: 0.5);
-
-    for (int i = 1; i < segments; i += 2) {
-      final progress = i / segments;
-      final angle = -math.pi * 0.42 + progress * math.pi * 0.84;
-      final r = height * 0.92;
-
+    _strokePaint
+      ..strokeWidth = 0.85 * scale
+      ..color = _white.withValues(alpha: (0.28 * scale).clamp(0.0, 0.40));
+    for (var i = 2; i < segs; i += 2) {
+      final p = i / segs;
+      final a = -math.pi * 0.40 + p * math.pi * 0.80;
       canvas.drawLine(
         base,
-        Offset(
-          base.dx + math.sin(angle) * width * 0.8,
-          base.dy - math.cos(angle) * r * 0.92,
-        ),
+        Offset(base.dx + math.sin(a) * width * 0.8, base.dy - math.cos(a) * height * 0.84),
         _strokePaint,
       );
     }
   }
 
-  void _drawTubeCoral(Canvas canvas, Offset base, double height, double width, Color color) {
-    final tubes = 5;
-
-    for (int i = 0; i < tubes; i++) {
-      final tubeX = base.dx - width * 0.4 + i * width / (tubes - 1);
-      final tubeHeight = height * (0.5 + ((i + 1) % 3) * 0.25);
-      final tubeWidth = width / tubes * 0.7;
-
-      // Tube body with gradient
-      final tubeGradient = ui.Gradient.linear(
-        Offset(tubeX - tubeWidth * 0.5, 0),
-        Offset(tubeX + tubeWidth * 0.5, 0),
-        [
-          Color.lerp(color, Colors.black, 0.15)!,
-          Color.lerp(color, _white, 0.1)!,
-          color,
-        ],
-        const [0.0, 0.3, 1.0],
-      );
-
-      _fillPaint.shader = tubeGradient;
+  void _drawTubeCoral(Canvas canvas, Offset base, double height, double width, Color color, double scale) {
+    const tubes = 4;
+    final tubeW = (width / tubes * 0.72).clamp(4.0, 14.0);
+    for (var i = 0; i < tubes; i++) {
+      final tx = base.dx - width * 0.38 + i * (width * 0.76 / (tubes - 1));
+      final th = height * (0.55 + ((i + 1) % 3) * 0.22);
+      _fillPaint.color = color;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(tubeX - tubeWidth * 0.5, base.dy - tubeHeight, tubeWidth, tubeHeight),
-          Radius.circular(tubeWidth * 0.5),
+          Rect.fromLTWH(tx - tubeW * 0.5, base.dy - th, tubeW, th),
+          Radius.circular(tubeW * 0.45),
         ),
         _fillPaint,
-      );
-      _fillPaint.shader = null;
-
-      // Opening with depth
-      _fillPaint.color = Color.lerp(color, Colors.black, 0.5)!;
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(tubeX, base.dy - tubeHeight + 2 * intensity),
-          width: tubeWidth * 0.85,
-          height: tubeWidth * 0.35,
-        ),
-        _fillPaint,
-      );
-
-      // Rim highlight
-      _strokePaint.strokeWidth = 1.5 * intensity;
-      _strokePaint.color = Color.lerp(color, _white, 0.3)!;
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(tubeX, base.dy - tubeHeight),
-          width: tubeWidth,
-          height: tubeWidth * 0.4,
-        ),
-        _strokePaint,
       );
     }
   }
 
-  void _paintSandyBottom(Canvas canvas, Size size) {
-    // Sandy floor
-    _path.reset();
-    _path.moveTo(0, size.height);
+  void _paintSandyFloor(Canvas canvas, Size size) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-    for (double x = 0; x <= size.width; x += size.width / 20) {
-      final dune = math.sin(x * 0.02 + 1.5) * 8 * intensity + math.sin(x * 0.05) * 4 * intensity;
-      _path.lineTo(x, size.height * 0.88 + dune);
+    _path
+      ..reset()
+      ..moveTo(0, size.height);
+    final step = (size.width / 20).clamp(16.0, 64.0);
+    for (var x = 0.0; x <= size.width + step; x += step) {
+      final dune = math.sin(x * 0.015 + 1.2) * 5.0 * scale;
+      _path.lineTo(x, size.height * 0.92 + dune);
     }
+    _path
+      ..lineTo(size.width, size.height)
+      ..close();
 
-    _path.lineTo(size.width, size.height);
-    _path.close();
-
-    final sandGradient = ui.Gradient.linear(
-      Offset(0, size.height * 0.85),
+    _fillPaint.shader = ui.Gradient.linear(
+      Offset(0, size.height * 0.90),
       Offset(0, size.height),
       [
-        _sand.withValues(alpha: 0.5 * intensity),
-        _sand.withValues(alpha: 0.7 * intensity),
+        _sand.withValues(alpha: (0.42 * scale).clamp(0.0, 0.56)),
+        _sand.withValues(alpha: (0.64 * scale).clamp(0.0, 0.78)),
       ],
     );
-
-    _fillPaint.shader = sandGradient;
-    canvas.drawPath(_path, _fillPaint);
-    _fillPaint.shader = null;
-
-    // Sand texture
-    final rng = math.Random(42);
-    for (int i = 0; i < 40; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = size.height * (0.9 + rng.nextDouble() * 0.1);
-      final particleSize = (1 + rng.nextDouble() * 2) * intensity;
-
-      _fillPaint.color = Color.lerp(_sand, _white, rng.nextDouble() * 0.3)!.withValues(alpha: 0.5 * intensity);
-      canvas.drawCircle(Offset(x, y), particleSize, _fillPaint);
-    }
-  }
-
-  void _paintFish(Canvas canvas, Size size) {
-    for (final fish in _fish) {
-      // swimProgress = (time * speed + offset) % 1.0 -> creates sawtooth 0..1
-      final swimProgress = (state.time * fish.speed + fish.phaseOffset / 6.28) % 1.0;
-
-      double x;
-      if (fish.facingRight) {
-        x = (-0.15 + swimProgress * 1.3) * size.width;
-      } else {
-        x = (1.15 - swimProgress * 1.3) * size.width;
-      }
-
-      final wobbleY = _wave(1.8, fish.phaseOffset) * 8 * intensity;
-      final y = fish.baseY * size.height + wobbleY;
-
-      final fishSize = fish.size * size.shortestSide;
-      final color = _fishColors[fish.colorIndex];
-
-      _drawFish(canvas, Offset(x, y), fishSize, fish.facingRight, color);
-    }
-  }
-
-  void _drawFish(Canvas canvas, Offset center, double size, bool facingRight, Color color) {
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    if (!facingRight) canvas.scale(-1, 1);
-
-    // Tail fin
-    _path.reset();
-    _path.moveTo(-size * 0.9, 0);
-    _path.lineTo(-size * 1.35, -size * 0.45);
-    _path.quadraticBezierTo(-size * 1.1, 0, -size * 1.35, size * 0.45);
-    _path.close();
-
-    _fillPaint.color = Color.lerp(color, Colors.black, 0.1)!.withValues(alpha: 0.85);
-    canvas.drawPath(_path, _fillPaint);
-
-    // Body
-    _path.reset();
-    _path.moveTo(-size * 0.85, 0);
-    _path.quadraticBezierTo(-size * 0.4, -size * 0.5, size * 0.4, -size * 0.22);
-    _path.quadraticBezierTo(size * 0.6, 0, size * 0.4, size * 0.22);
-    _path.quadraticBezierTo(-size * 0.4, size * 0.5, -size * 0.85, 0);
-    _path.close();
-
-    final bodyGradient = ui.Gradient.linear(
-      Offset(0, -size * 0.45),
-      Offset(0, size * 0.45),
-      [
-        Color.lerp(color, _white, 0.35)!,
-        color,
-        Color.lerp(color, Colors.black, 0.15)!,
-      ],
-      const [0.0, 0.4, 1.0],
-    );
-
-    _fillPaint.shader = bodyGradient;
-    canvas.drawPath(_path, _fillPaint);
-    _fillPaint.shader = null;
-
-    // Dorsal fin
-    _path.reset();
-    _path.moveTo(-size * 0.2, -size * 0.22);
-    _path.quadraticBezierTo(size * 0.05, -size * 0.55, size * 0.25, -size * 0.18);
-    _path.close();
-
-    _fillPaint.color = Color.lerp(color, Colors.black, 0.05)!.withValues(alpha: 0.8);
-    canvas.drawPath(_path, _fillPaint);
-
-    // Pectoral fin
-    _path.reset();
-    _path.moveTo(-size * 0.1, size * 0.1);
-    _path.quadraticBezierTo(size * 0.1, size * 0.35, -size * 0.2, size * 0.25);
-    _path.close();
-
-    _fillPaint.color = color.withValues(alpha: 0.7);
-    canvas.drawPath(_path, _fillPaint);
-
-    // Eye
-    _fillPaint.color = _white;
-    canvas.drawCircle(Offset(size * 0.22, -size * 0.05), size * 0.11, _fillPaint);
-    _fillPaint.color = Colors.black;
-    canvas.drawCircle(Offset(size * 0.25, -size * 0.05), size * 0.055, _fillPaint);
-
-    // Eye highlight
-    _fillPaint.color = _white.withValues(alpha: 0.8);
-    canvas.drawCircle(Offset(size * 0.23, -size * 0.08), size * 0.025, _fillPaint);
-
-    canvas.restore();
-  }
-
-  void _drawSimpleFish(Canvas canvas, Offset center, double size, bool facingRight) {
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    if (!facingRight) canvas.scale(-1, 1);
-
-    // Simple silhouette
-    _path.reset();
-    _path.moveTo(-size * 0.8, 0);
-    _path.quadraticBezierTo(0, -size * 0.4, size * 0.5, 0);
-    _path.quadraticBezierTo(0, size * 0.4, -size * 0.8, 0);
-
-    // Tail
-    _path.moveTo(-size * 0.8, 0);
-    _path.lineTo(-size * 1.3, -size * 0.35);
-    _path.lineTo(-size * 1.3, size * 0.35);
-    _path.close();
-
-    canvas.drawPath(_path, _fillPaint);
-    canvas.restore();
-  }
-
-  void _paintBubbles(Canvas canvas, Size size) {
-    for (final bubble in _bubbles) {
-      final progress = (state.time * bubble.speed + bubble.phaseOffset / 6.28) % 1.0;
-      final y = size.height * (1.05 - progress * 1.1);
-      final wobbleX = _wave(bubble.wobbleSpeed, bubble.phaseOffset) * 12 * intensity;
-      final x = bubble.x * size.width + wobbleX;
-
-      if (y < 0 || y > size.height) continue;
-
-      final bubbleSize = bubble.size * intensity * (0.8 + progress * 0.4);
-
-      // Bubble body
-      _strokePaint.strokeWidth = 1.2 * intensity;
-      _strokePaint.color = _white.withValues(alpha: 0.5 * intensity);
-      canvas.drawCircle(Offset(x, y), bubbleSize, _strokePaint);
-
-      // Inner highlight
-      _fillPaint.color = _white.withValues(alpha: 0.25 * intensity);
-      canvas.drawCircle(
-        Offset(x - bubbleSize * 0.3, y - bubbleSize * 0.3),
-        bubbleSize * 0.3,
-        _fillPaint,
-      );
-
-      // Small highlight dot
-      _fillPaint.color = _white.withValues(alpha: 0.5 * intensity);
-      canvas.drawCircle(
-        Offset(x - bubbleSize * 0.35, y - bubbleSize * 0.35),
-        bubbleSize * 0.12,
-        _fillPaint,
-      );
-    }
-  }
-
-  void _paintWaterSurface(Canvas canvas, Size size) {
-    // Animated wavy surface
-    _path.reset();
-    _path.moveTo(0, 0);
-
-    for (double x = 0; x <= size.width + 10; x += 8) {
-      final wave1 = _wave(1.2, x * 0.015) * 4 * intensity;
-      final wave2 = _wave(0.8, x * 0.025 + 2.0) * 3 * intensity;
-      final waveY = wave1 + wave2 + 10 * intensity;
-      _path.lineTo(x, waveY);
-    }
-
-    _path.lineTo(size.width, 0);
-    _path.close();
-
-    final surfaceGradient = ui.Gradient.linear(
-      Offset.zero,
-      Offset(0, 20 * intensity),
-      [
-        _white.withValues(alpha: 0.5 * intensity),
-        const Color(0xFFA8E8F0).withValues(alpha: 0.3 * intensity),
-      ],
-    );
-
-    _fillPaint.shader = surfaceGradient;
     canvas.drawPath(_path, _fillPaint);
     _fillPaint.shader = null;
   }
 
-  void _paintParticles(Canvas canvas, Size size) {
-    // Floating plankton/particles
-    // Deterministic random
-    for (int i = 0; i < 25; i++) {
-      // Pseudo random seeds
-      final r1 = ((i * 12.3) % 1.0);
-      final r2 = ((i * 45.6) % 1.0);
+  void _paintReefFish(Canvas canvas, Size size, double unit, double t, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-      final baseX = r1 * size.width;
-      final baseY = r2 * size.height * 0.8;
+    for (final f in _fish) {
+      final prog = (t * f.cycles + f.phase) % 1.0;
+      final x = f.facingRight ? (-0.12 + prog * 1.24) * size.width : (1.12 - prog * 1.24) * size.width;
+      final y = f.ny * size.height + math.sin(phase * 3 + f.phase * _tau) * 6.0 * scale;
+      final s = (f.sizeRatio * unit * scale).clamp(8.0, 22.0);
+      final col = _coralPalette[f.colorIndex].withValues(alpha: (0.36 * scale).clamp(0.0, 0.48));
 
-      final floatX = baseX + _wave(0.4, i * 0.5) * 10 * intensity;
-      final floatY = baseY + _wave(0.35, i * 0.7 + 1.0) * 8 * intensity;
+      canvas.save();
+      canvas.translate(x, y);
+      if (!f.facingRight) canvas.scale(-1, 1);
 
-      final twinkle = _norm(0.8, i * 0.6);
-      if (twinkle > 0.4) {
-        final particleSize = (1 + twinkle * 1.5) * intensity;
-        final opacity = (twinkle - 0.4) * 0.5 * intensity;
+      // Tail + teardrop body
+      _path
+        ..reset()
+        ..moveTo(-s * 0.78, 0)
+        ..lineTo(-s * 1.25, -s * 0.40)
+        ..quadraticBezierTo(-s * 1.02, 0, -s * 1.25, s * 0.40)
+        ..close();
+      _fillPaint.color = col;
+      canvas.drawPath(_path, _fillPaint);
 
-        _fillPaint.color = _white.withValues(alpha: opacity);
-        canvas.drawCircle(Offset(floatX, floatY), particleSize, _fillPaint);
-      }
+      _path
+        ..reset()
+        ..moveTo(-s * 0.80, 0)
+        ..quadraticBezierTo(-s * 0.25, -s * 0.48, s * 0.55, 0)
+        ..quadraticBezierTo(-s * 0.25, s * 0.48, -s * 0.80, 0)
+        ..close();
+      canvas.drawPath(_path, _fillPaint);
+
+      // Tiny bright eye dot
+      _fillPaint.color = _white.withValues(alpha: (0.65 * scale).clamp(0.0, 0.8));
+      canvas.drawCircle(Offset(s * 0.20, -s * 0.06), s * 0.10, _fillPaint);
+      canvas.restore();
+    }
+  }
+
+  void _paintBubbles(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 16.0;
+    final travelY = size.height + margin * 2.0;
+
+    for (final b in _bubbles) {
+      final life = (t + b.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final x = b.nx * size.width + math.sin(phase * 2 + b.phase * _tau) * b.swayAmp;
+      final r = b.radius * scale * (0.85 + life * 0.30);
+
+      _strokePaint
+        ..strokeWidth = 1.05
+        ..color = accentColor.withValues(alpha: (0.28 * edgeFade * scale).clamp(0.0, 0.40));
+      canvas.drawCircle(Offset(x, y), r, _strokePaint);
+
+      _fillPaint.color = _white.withValues(alpha: (0.55 * edgeFade * scale).clamp(0.0, 0.72));
+      canvas.drawCircle(Offset(x - r * 0.32, y - r * 0.32), r * 0.26, _fillPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _CoralReefPainter oldDelegate) {
-    return animationEnabled;
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }

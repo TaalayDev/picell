@@ -30,6 +30,8 @@ const _allFlagships = [
   ThemeType.prismatic,
   ThemeType.pointillism,
   ThemeType.artNouveau,
+  ThemeType.coralReef,
+  ThemeType.stainedGlass,
 ];
 
 void main() {
