@@ -1,99 +1,112 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/pointillism_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// POINTILLISM THEME BUILDER
+// POINTILLISM THEME BUILDER — NEO-IMPRESSIONIST SEURAT GALLERY ATELIER
 // ============================================================================
 
 AppTheme buildPointillismTheme() {
-  final baseTextTheme = GoogleFonts.playfairDisplayTextTheme();
-  final bodyTextTheme = GoogleFonts.sourceSerif4TextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.playfairDisplayTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.sourceSerif4TextTheme);
+
+  // Seurat Ultramarine Cobalt (~7.1:1 with canvas white & surface) + Signac Burnt Vermilion (~5.3:1).
+  const primary = Color(0xFF2E548E);
+  const primaryVariant = Color(0xFF1F3B68);
+  const accent = Color(0xFFAE4614);
+  const background = Color(0xFFF4EFE4);
+  const surface = Color(0xFFFAF6EE);
+  const surfaceVariant = Color(0xFFEFE8DB);
+  const textPrimary = Color(0xFF241E14);
+  const textSecondary = Color(0xFF53493B);
 
   return AppTheme(
     type: ThemeType.pointillism,
     isDark: false,
 
-    // Primary colors - impressionist blue
-    primaryColor: const Color(0xFF4A6FA5), // Seurat blue
-    primaryVariant: const Color(0xFF2E4A7D), // Deeper blue
-    onPrimary: Colors.white,
+    // Primary: Seurat ultramarine cobalt
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFFFAF7F0),
 
-    // Secondary colors - complementary orange
-    accentColor: const Color(0xFFE07B39), // Warm orange
-    onAccent: Colors.white,
+    // Accent: Signac burnt vermilion ochre
+    accentColor: accent,
+    onAccent: const Color(0xFFFAF7F0),
 
-    // Background colors - warm canvas cream
-    background: const Color(0xFFF5F0E6), // Canvas cream
-    surface: const Color(0xFFFAF7F2), // Lighter cream
-    surfaceVariant: const Color(0xFFEFEAE0), // Slightly darker
+    // Backgrounds: primed warm linen canvas ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
 
-    // Text colors - rich darks
-    textPrimary: const Color(0xFF2C2416), // Warm black
-    textSecondary: const Color(0xFF5C5347), // Warm gray
-    textDisabled: const Color(0xFF9C9488), // Muted
+    // Text: warm walnut charcoal ink
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF8F8576),
 
     // UI colors
-    divider: const Color(0xFFD9D4C8),
-    toolbarColor: const Color(0xFFFAF7F2),
-    error: const Color(0xFFB84A4A),
-    success: const Color(0xFF5A8F5A),
-    warning: const Color(0xFFD4953A),
+    divider: const Color(0xFFD6CCB9),
+    toolbarColor: surface,
+    error: const Color(0xFFB33939),
+    success: const Color(0xFF3A7348),
+    warning: const Color(0xFF9C6414),
 
     // Grid colors
-    gridLine: const Color(0xFFD9D4C8),
-    gridBackground: const Color(0xFFFAF7F2),
+    gridLine: const Color(0xFFD6CCB9),
+    gridBackground: surface,
 
     // Canvas colors
-    canvasBackground: const Color(0xFFF5F0E6),
-    selectionOutline: const Color(0xFF4A6FA5),
-    selectionFill: const Color(0x304A6FA5),
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x282E548E),
 
     // Icon colors
-    activeIcon: const Color(0xFF4A6FA5),
-    inactiveIcon: const Color(0xFF5C5347),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
 
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      displayLarge: baseTextTheme.displayLarge!.copyWith(
-        color: const Color(0xFF2C2416),
+    // Typography — Playfair Display museum headings + Source Serif 4 editorial body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
+        letterSpacing: 0.6,
       ),
-      displayMedium: baseTextTheme.displayMedium!.copyWith(
-        color: const Color(0xFF2C2416),
-        fontWeight: FontWeight.w500,
-      ),
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF2C2416),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.35,
       ),
       titleMedium: bodyTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFF2C2416),
-        fontWeight: FontWeight.w500,
-      ),
-      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF2C2416),
-      ),
-      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF5C5347),
-      ),
-      labelLarge: bodyTextTheme.labelLarge!.copyWith(
-        color: const Color(0xFF4A6FA5),
+        color: textPrimary,
         fontWeight: FontWeight.w600,
       ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
+      ),
     ),
-    primaryFontWeight: FontWeight.w500,
+    primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.pointillism,
+    flagship: buildPointillismFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// POINTILLISM ANIMATED BACKGROUND
+// POINTILLISM BACKGROUND — BATCHED drawRawPoints NEO-IMPRESSIONIST CANVAS
 // ============================================================================
 
 class PointillismBackground extends HookWidget {
@@ -110,30 +123,28 @@ class PointillismBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
       } else {
         controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    final pointState = useMemoized(() => _PointillismState());
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _PointillismPainter(
-          repaint: controller,
-          state: pointState,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -141,583 +152,383 @@ class PointillismBackground extends HookWidget {
   }
 }
 
-class _PointillismState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_DotCluster>? clusters;
-  List<_FloatingDot>? floatingDots;
+class _StippleBatch {
+  final Color color;
+  final double strokeWidth;
+  final double baseAlpha;
+  final double phaseOffset;
+  final double swayX;
+  final double swayY;
+  // Interleaved normalized coordinates [nx0, ny0, nx1, ny1, ...]
+  final Float32List normCoords;
+
+  const _StippleBatch({
+    required this.color,
+    required this.strokeWidth,
+    required this.baseAlpha,
+    required this.phaseOffset,
+    required this.swayX,
+    required this.swayY,
+    required this.normCoords,
+  });
 }
 
-class _DotCluster {
-  final double centerX;
-  final double centerY;
+class _FloatingSpeck {
+  final double nx;
+  final double phase;
   final double radius;
-  final List<_Dot> dots;
-  final int colorScheme;
-  final double phase;
+  final double swayAmp;
+  final int pigmentIndex;
 
-  const _DotCluster({
-    required this.centerX,
-    required this.centerY,
+  const _FloatingSpeck({
+    required this.nx,
+    required this.phase,
     required this.radius,
-    required this.dots,
-    required this.colorScheme,
-    required this.phase,
-  });
-}
-
-class _Dot {
-  final double relX;
-  final double relY;
-  final double size;
-  final int colorIndex;
-  final double phase;
-
-  const _Dot({
-    required this.relX,
-    required this.relY,
-    required this.size,
-    required this.colorIndex,
-    required this.phase,
-  });
-}
-
-class _FloatingDot {
-  double x;
-  double y;
-  double size;
-  int colorIndex;
-  double speedX;
-  double speedY;
-  double phase;
-
-  _FloatingDot({
-    required this.x,
-    required this.y,
-    required this.size,
-    required this.colorIndex,
-    required this.speedX,
-    required this.speedY,
-    required this.phase,
+    required this.swayAmp,
+    required this.pigmentIndex,
   });
 }
 
 class _PointillismPainter extends CustomPainter {
-  final _PointillismState state;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Seurat/Signac inspired palette - pure spectral colors
-  static const List<Color> _blueFamily = [
-    Color(0xFF4A6FA5), // Ultramarine
-    Color(0xFF6B8FC5), // Light blue
-    Color(0xFF3A5A8A), // Deep blue
-    Color(0xFF7BA3D0), // Sky blue
-    Color(0xFF5578A8), // Medium blue
+  static const double _tau = math.pi * 2.0;
+
+  static const Color _linenSun = Color(0xFFFCF8EE);
+  static const Color _linenBase = Color(0xFFF4EFE4);
+  static const Color _linenWarm = Color(0xFFEBE2D1);
+
+  static const List<Color> _pigments = [
+    Color(0xFF2E548E), // 0 Ultramarine
+    Color(0xFF4B84C4), // 1 Cerulean
+    Color(0xFF7C62A6), // 2 Iris Violet
+    Color(0xFF4D8A5A), // 3 Viridian
+    Color(0xFF7AA86B), // 4 Meadow Sage
+    Color(0xFFE0B43E), // 5 Chrome Gold
+    Color(0xFFD86730), // 6 Vermilion
+    Color(0xFFC45A72), // 7 Rose Madder
   ];
 
-  static const List<Color> _orangeFamily = [
-    Color(0xFFE07B39), // Orange
-    Color(0xFFD4953A), // Golden orange
-    Color(0xFFE89B5A), // Light orange
-    Color(0xFFC86830), // Deep orange
-    Color(0xFFF0A860), // Pale orange
-  ];
+  // Precomputed once at class load — zero per-frame Random allocations.
+  static final List<_StippleBatch> _batches = _buildBatches();
 
-  static const List<Color> _greenFamily = [
-    Color(0xFF6A9B5A), // Grass green
-    Color(0xFF8AB87A), // Light green
-    Color(0xFF4A7A4A), // Deep green
-    Color(0xFF9AC88A), // Pale green
-    Color(0xFF5A8A5A), // Medium green
-  ];
+  static final List<_FloatingSpeck> _specks = List.unmodifiable(
+    List.generate(22, (i) {
+      final rng = math.Random(1884 + i * 37); // Year Seurat began La Grande Jatte
+      return _FloatingSpeck(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        radius: 1.5 + rng.nextDouble() * 1.6,
+        swayAmp: 7.0 + rng.nextDouble() * 12.0,
+        pigmentIndex: i % _pigments.length,
+      );
+    }),
+  );
 
-  static const List<Color> _yellowFamily = [
-    Color(0xFFE8C84A), // Cadmium yellow
-    Color(0xFFF0D86A), // Light yellow
-    Color(0xFFD0B030), // Deep yellow
-    Color(0xFFF8E88A), // Pale yellow
-    Color(0xFFE0D050), // Medium yellow
-  ];
+  static List<_StippleBatch> _buildBatches() {
+    final rng = math.Random(1886); // La Grande Jatte exhibition year
 
-  static const List<Color> _violetFamily = [
-    Color(0xFF8A6AA0), // Violet
-    Color(0xFFA888B8), // Light violet
-    Color(0xFF6A4A80), // Deep violet
-    Color(0xFFB898C8), // Pale violet
-    Color(0xFF7A5A90), // Medium violet
-  ];
+    Float32List makeBand({
+      required int count,
+      required double xMin,
+      required double xMax,
+      required double yMin,
+      required double yMax,
+      double edgeBias = 0.0,
+    }) {
+      final out = Float32List(count * 2);
+      for (var i = 0; i < count; i++) {
+        var u = rng.nextDouble();
+        var v = rng.nextDouble();
+        if (edgeBias > 0) {
+          v = math.pow(v, edgeBias).toDouble();
+        }
+        out[i * 2] = xMin + u * (xMax - xMin);
+        out[i * 2 + 1] = yMin + v * (yMax - yMin);
+      }
+      return out;
+    }
 
-  static const List<Color> _redFamily = [
-    Color(0xFFC85050), // Vermillion
-    Color(0xFFE87070), // Light red
-    Color(0xFFA83030), // Deep red
-    Color(0xFFF89090), // Pale red
-    Color(0xFFD86060), // Medium red
-  ];
+    Float32List makeSunArc(int count) {
+      final out = Float32List(count * 2);
+      for (var i = 0; i < count; i++) {
+        final a = rng.nextDouble() * _tau;
+        final d = math.sqrt(rng.nextDouble());
+        out[i * 2] = (0.78 + math.cos(a) * d * 0.16).clamp(0.0, 1.0);
+        out[i * 2 + 1] = (0.14 + math.sin(a) * d * 0.11).clamp(0.0, 1.0);
+      }
+      return out;
+    }
 
-  static const Color _canvasCream = Color(0xFFF5F0E6);
+    return List.unmodifiable([
+      // 1. Upper impressionist sky stipple band (ultramarine, cerulean, violet)
+      _StippleBatch(
+        color: _pigments[1],
+        strokeWidth: 4.2,
+        baseAlpha: 0.24,
+        phaseOffset: 0.0,
+        swayX: 1.8,
+        swayY: 0.8,
+        normCoords: makeBand(count: 95, xMin: 0.0, xMax: 1.0, yMin: 0.0, yMax: 0.24, edgeBias: 1.5),
+      ),
+      _StippleBatch(
+        color: _pigments[0],
+        strokeWidth: 3.6,
+        baseAlpha: 0.19,
+        phaseOffset: 0.9,
+        swayX: 1.5,
+        swayY: 0.7,
+        normCoords: makeBand(count: 70, xMin: 0.0, xMax: 1.0, yMin: 0.0, yMax: 0.19, edgeBias: 1.6),
+      ),
+      _StippleBatch(
+        color: _pigments[2],
+        strokeWidth: 3.4,
+        baseAlpha: 0.17,
+        phaseOffset: 1.8,
+        swayX: 1.4,
+        swayY: 0.7,
+        normCoords: makeBand(count: 55, xMin: 0.0, xMax: 0.72, yMin: 0.0, yMax: 0.16, edgeBias: 1.4),
+      ),
+
+      // 2. Warm sunlit afternoon glow in upper-right sky (chrome gold & vermilion)
+      _StippleBatch(
+        color: _pigments[5],
+        strokeWidth: 4.5,
+        baseAlpha: 0.28,
+        phaseOffset: 2.3,
+        swayX: 1.2,
+        swayY: 1.2,
+        normCoords: makeSunArc(52),
+      ),
+      _StippleBatch(
+        color: _pigments[6],
+        strokeWidth: 3.2,
+        baseAlpha: 0.20,
+        phaseOffset: 3.1,
+        swayX: 1.1,
+        swayY: 1.0,
+        normCoords: makeSunArc(30),
+      ),
+
+      // 3. Framing parkland cypress & sunlit foliage along left & right edges
+      _StippleBatch(
+        color: _pigments[3],
+        strokeWidth: 4.8,
+        baseAlpha: 0.24,
+        phaseOffset: 0.6,
+        swayX: 2.0,
+        swayY: 1.4,
+        normCoords: makeBand(count: 68, xMin: 0.0, xMax: 0.14, yMin: 0.18, yMax: 0.78),
+      ),
+      _StippleBatch(
+        color: _pigments[4],
+        strokeWidth: 4.0,
+        baseAlpha: 0.24,
+        phaseOffset: 1.4,
+        swayX: 2.2,
+        swayY: 1.4,
+        normCoords: makeBand(count: 56, xMin: 0.0, xMax: 0.17, yMin: 0.22, yMax: 0.76),
+      ),
+      _StippleBatch(
+        color: _pigments[3],
+        strokeWidth: 4.6,
+        baseAlpha: 0.23,
+        phaseOffset: 2.5,
+        swayX: 2.0,
+        swayY: 1.4,
+        normCoords: makeBand(count: 60, xMin: 0.86, xMax: 1.0, yMin: 0.24, yMax: 0.80),
+      ),
+      _StippleBatch(
+        color: _pigments[7],
+        strokeWidth: 3.3,
+        baseAlpha: 0.18,
+        phaseOffset: 3.8,
+        swayX: 1.6,
+        swayY: 1.2,
+        normCoords: makeBand(count: 34, xMin: 0.85, xMax: 1.0, yMin: 0.30, yMax: 0.78),
+      ),
+
+      // 4. Shimmering Seine water reflections along the lower margin
+      _StippleBatch(
+        color: _pigments[0],
+        strokeWidth: 4.6,
+        baseAlpha: 0.24,
+        phaseOffset: 0.4,
+        swayX: 4.5,
+        swayY: 0.8,
+        normCoords: makeBand(count: 85, xMin: 0.0, xMax: 1.0, yMin: 0.80, yMax: 1.0),
+      ),
+      _StippleBatch(
+        color: _pigments[1],
+        strokeWidth: 4.2,
+        baseAlpha: 0.25,
+        phaseOffset: 1.7,
+        swayX: 5.0,
+        swayY: 0.9,
+        normCoords: makeBand(count: 80, xMin: 0.0, xMax: 1.0, yMin: 0.82, yMax: 1.0),
+      ),
+      _StippleBatch(
+        color: _pigments[5],
+        strokeWidth: 3.6,
+        baseAlpha: 0.26,
+        phaseOffset: 2.9,
+        swayX: 4.0,
+        swayY: 0.7,
+        normCoords: makeBand(count: 42, xMin: 0.55, xMax: 0.96, yMin: 0.83, yMax: 0.98),
+      ),
+      _StippleBatch(
+        color: _pigments[6],
+        strokeWidth: 3.2,
+        baseAlpha: 0.20,
+        phaseOffset: 4.2,
+        swayX: 3.6,
+        swayY: 0.7,
+        normCoords: makeBand(count: 28, xMin: 0.06, xMax: 0.45, yMin: 0.85, yMax: 0.99),
+      ),
+    ]);
+  }
 
   final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _pointsPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+
+  // Reused scratch buffer for batched drawRawPoints calls.
+  Float32List _scratch = Float32List(256);
 
   _PointillismPainter({
-    required Listenable repaint,
-    required this.state,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
-
-  double _wave(double speed, [double offset = 0]) => math.sin(state.time * speed + offset);
-  double _norm(double speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));
-
-  List<Color> _getColorFamily(int scheme) {
-    switch (scheme % 6) {
-      case 0:
-        return _blueFamily;
-      case 1:
-        return _orangeFamily;
-      case 2:
-        return _greenFamily;
-      case 3:
-        return _yellowFamily;
-      case 4:
-        return _violetFamily;
-      case 5:
-        return _redFamily;
-      default:
-        return _blueFamily;
-    }
-  }
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    // Initialize dot structures
-    state.clusters ??= _generateClusters(size);
-    state.floatingDots ??= _generateFloatingDots(size);
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
 
-    // Update floating dots
-    _updateFloatingDots(size, dt);
-
-    // Layer 1: Canvas background
-    _paintCanvas(canvas, size);
-
-    // Layer 2: Background dot texture (canvas grain)
-    _paintCanvasGrain(canvas, size);
-
-    // Layer 3: Sky region - blue/violet dots
-    _paintSkyRegion(canvas, size);
-
-    // Layer 4: Landscape forms - clustered dots
-    _paintLandscapeClusters(canvas, size);
-
-    // Layer 5: Water/reflection region
-    _paintWaterRegion(canvas, size);
-
-    // Layer 6: Foliage accents
-    _paintFoliageAccents(canvas, size);
-
-    // Layer 7: Light shimmer dots
-    _paintShimmerDots(canvas, size);
-
-    // Layer 8: Floating animated dots
-    _paintFloatingDots(canvas, size);
-
-    // Layer 9: Highlight dots
-    _paintHighlightDots(canvas, size);
-
-    // Layer 10: Subtle vignette
-    _paintVignette(canvas, size);
+    _paintPrimedLinen(canvas, size, phase);
+    _paintStippleLandscape(canvas, size, phase);
+    _paintFloatingSpecks(canvas, size, t, phase);
+    _paintLinenVignette(canvas, size);
   }
 
-  List<_DotCluster> _generateClusters(Size size) {
-    final clusters = <_DotCluster>[];
-    final rng = math.Random(42);
-
-    // Generate organic cluster positions
-    final clusterCount = 25;
-    for (int c = 0; c < clusterCount; c++) {
-      final cx = rng.nextDouble();
-      final cy = rng.nextDouble();
-      final radius = 0.08 + rng.nextDouble() * 0.15;
-      final dotCount = 40 + rng.nextInt(60);
-      final colorScheme = rng.nextInt(6);
-
-      final dots = <_Dot>[];
-      for (int d = 0; d < dotCount; d++) {
-        // Gaussian-like distribution within cluster
-        final angle = rng.nextDouble() * math.pi * 2;
-        final dist = rng.nextDouble() * rng.nextDouble(); // Bias toward center
-        final relX = math.cos(angle) * dist;
-        final relY = math.sin(angle) * dist;
-
-        dots.add(_Dot(
-          relX: relX,
-          relY: relY,
-          size: 2 + rng.nextDouble() * 4,
-          colorIndex: rng.nextInt(5),
-          phase: rng.nextDouble() * math.pi * 2,
-        ));
-      }
-
-      clusters.add(_DotCluster(
-        centerX: cx,
-        centerY: cy,
-        radius: radius,
-        dots: dots,
-        colorScheme: colorScheme,
-        phase: rng.nextDouble() * math.pi * 2,
-      ));
-    }
-
-    return clusters;
-  }
-
-  List<_FloatingDot> _generateFloatingDots(Size size) {
-    final dots = <_FloatingDot>[];
-    final rng = math.Random(123);
-
-    for (int i = 0; i < 50; i++) {
-      dots.add(_FloatingDot(
-        x: rng.nextDouble(),
-        y: rng.nextDouble(),
-        size: 2 + rng.nextDouble() * 5,
-        colorIndex: rng.nextInt(30), // Will be mapped to color families
-        speedX: (rng.nextDouble() - 0.5) * 0.01,
-        speedY: (rng.nextDouble() - 0.5) * 0.008,
-        phase: rng.nextDouble() * math.pi * 2,
-      ));
-    }
-
-    return dots;
-  }
-
-  void _updateFloatingDots(Size size, double dt) {
-    for (final dot in state.floatingDots!) {
-      // Gentle drifting motion
-      dot.x += dot.speedX * dt * 60 * intensity;
-      dot.y += dot.speedY * dt * 60 * intensity;
-
-      // Add subtle wave motion
-      dot.x += _wave(0.2, dot.phase) * 0.0003 * intensity;
-      dot.y += _wave(0.15, dot.phase + 1) * 0.0002 * intensity;
-
-      // Wrap around edges
-      if (dot.x < -0.05) dot.x = 1.05;
-      if (dot.x > 1.05) dot.x = -0.05;
-      if (dot.y < -0.05) dot.y = 1.05;
-      if (dot.y > 1.05) dot.y = -0.05;
-    }
-  }
-
-  void _paintCanvas(Canvas canvas, Size size) {
-    // Warm cream base
-    _fillPaint.color = _canvasCream;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
-
-    // Subtle warm gradient
-    final warmGradient = ui.Gradient.radial(
-      Offset(size.width * 0.3, size.height * 0.3),
-      size.longestSide * 0.8,
-      [
-        const Color(0xFFFAF5EA),
-        _canvasCream,
-        const Color(0xFFF0EBE0),
-      ],
-      const [0.0, 0.5, 1.0],
+  void _paintPrimedLinen(Canvas canvas, Size size, double phase) {
+    final rect = Offset.zero & size;
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.74, size.height * 0.18),
+      size.longestSide * 0.95,
+      const [_linenSun, _linenBase, _linenWarm],
+      const [0.0, 0.52, 1.0],
     );
+    canvas.drawRect(rect, _fillPaint);
 
-    _fillPaint.shader = warmGradient;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
+    if (intensity <= 0.04) {
+      _fillPaint.shader = null;
+      return;
+    }
+
+    // Whisper-soft warm afternoon sun wash in upper right
+    final scale = intensity.clamp(0.3, 1.3);
+    final pulse = 0.88 + 0.12 * (0.5 + 0.5 * math.sin(phase));
+    final sunCenter = Offset(size.width * 0.78, size.height * 0.15);
+    final sunR = size.longestSide * 0.34;
+    _fillPaint.shader = ui.Gradient.radial(
+      sunCenter,
+      sunR,
+      [
+        _pigments[5].withValues(alpha: (0.09 * pulse * scale).clamp(0.0, 0.14)),
+        Colors.transparent,
+      ],
+    );
+    canvas.drawCircle(sunCenter, sunR, _fillPaint);
     _fillPaint.shader = null;
   }
 
-  void _paintCanvasGrain(Canvas canvas, Size size) {
-    final rng = math.Random(789);
-    final grainColors = [
-      const Color(0xFFE8E3D8),
-      const Color(0xFFF0EBE0),
-      const Color(0xFFE0DBD0),
-    ];
+  void _paintStippleLandscape(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-    for (int i = 0; i < (400 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      final dotSize = 1 + rng.nextDouble() * 2;
-
-      _fillPaint.color = grainColors[rng.nextInt(grainColors.length)].withValues(alpha: 0.4 + rng.nextDouble() * 0.3);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-    }
-  }
-
-  void _paintSkyRegion(Canvas canvas, Size size) {
-    final rng = math.Random(456);
-    final skyBottom = size.height * 0.45;
-
-    // Blue and violet dots for sky
-    for (int i = 0; i < (300 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * skyBottom;
-
-      // Gradient: more violet at top, more blue at bottom
-      final verticalRatio = y / skyBottom;
-      final useViolet = rng.nextDouble() > verticalRatio * 0.7;
-
-      final colors = useViolet ? _violetFamily : _blueFamily;
-      final color = colors[rng.nextInt(colors.length)];
-
-      final dotSize = 2 + rng.nextDouble() * 4;
-      final opacity = 0.5 + rng.nextDouble() * 0.4;
-
-      // Subtle animation
-      final pulse = _norm(0.1, i * 0.1) * 0.2 + 0.8;
-
-      _fillPaint.color = color.withValues(alpha: opacity * pulse * intensity);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-    }
-
-    // Yellow/orange sun glow area
-    final sunX = size.width * 0.7;
-    final sunY = size.height * 0.25;
-
-    for (int i = 0; i < (80 * intensity).round(); i++) {
-      final angle = rng.nextDouble() * math.pi * 2;
-      final dist = rng.nextDouble() * size.width * 0.15;
-      final x = sunX + math.cos(angle) * dist;
-      final y = sunY + math.sin(angle) * dist * 0.6;
-
-      final colors = dist < size.width * 0.08 ? _yellowFamily : _orangeFamily;
-      final color = colors[rng.nextInt(colors.length)];
-      final dotSize = 2 + rng.nextDouble() * 5;
-      final opacity = 0.6 - (dist / (size.width * 0.15)) * 0.3;
-
-      final pulse = _norm(0.15, i * 0.2) * 0.15 + 0.85;
-
-      _fillPaint.color = color.withValues(alpha: opacity * pulse * intensity);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-    }
-  }
-
-  void _paintLandscapeClusters(Canvas canvas, Size size) {
-    for (final cluster in state.clusters!) {
-      final colors = _getColorFamily(cluster.colorScheme);
-      final pulse = _norm(0.08, cluster.phase) * 0.15 + 0.85;
-
-      for (final dot in cluster.dots) {
-        final x = (cluster.centerX + dot.relX * cluster.radius) * size.width;
-        final y = (cluster.centerY + dot.relY * cluster.radius) * size.height;
-
-        // Skip if outside visible area
-        if (x < -10 || x > size.width + 10 || y < -10 || y > size.height + 10) {
-          continue;
-        }
-
-        final color = colors[dot.colorIndex];
-        final dotPulse = _norm(0.12, dot.phase) * 0.1 + 0.9;
-        final opacity = 0.6 + _norm(0.1, dot.phase + cluster.phase) * 0.3;
-
-        _fillPaint.color = color.withValues(alpha: opacity * pulse * dotPulse * intensity);
-        canvas.drawCircle(Offset(x, y), dot.size * intensity, _fillPaint);
+    for (final batch in _batches) {
+      final norm = batch.normCoords;
+      final len = norm.length;
+      if (_scratch.length < len) {
+        _scratch = Float32List(len);
       }
-    }
-  }
 
-  void _paintWaterRegion(Canvas canvas, Size size) {
-    final rng = math.Random(321);
-    final waterTop = size.height * 0.65;
+      final dx = math.sin(phase + batch.phaseOffset) * batch.swayX * scale;
+      final dy = math.cos(phase + batch.phaseOffset) * batch.swayY * scale;
+      final pulse = 0.84 + 0.16 * (0.5 + 0.5 * math.sin(phase + batch.phaseOffset));
 
-    // Blue reflections with horizontal stretching
-    for (int i = 0; i < (250 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = waterTop + rng.nextDouble() * (size.height - waterTop);
+      for (var i = 0; i < len; i += 2) {
+        _scratch[i] = norm[i] * size.width + dx;
+        _scratch[i + 1] = norm[i + 1] * size.height + dy;
+      }
 
-      // Ripple animation
-      final ripple = _wave(0.2, x * 0.01 + y * 0.005) * 3;
+      _pointsPaint
+        ..strokeWidth = (batch.strokeWidth * scale).clamp(2.0, 7.0)
+        ..color = batch.color.withValues(alpha: (batch.baseAlpha * pulse * scale).clamp(0.0, 0.42));
 
-      final colors = rng.nextDouble() > 0.3 ? _blueFamily : _violetFamily;
-      final color = colors[rng.nextInt(colors.length)];
-
-      // Horizontal elongation for water effect
-      final dotWidth = (3 + rng.nextDouble() * 6) * intensity;
-      final dotHeight = (2 + rng.nextDouble() * 3) * intensity;
-      final opacity = 0.4 + rng.nextDouble() * 0.35;
-
-      final pulse = _norm(0.15, i * 0.08) * 0.2 + 0.8;
-
-      _fillPaint.color = color.withValues(alpha: opacity * pulse * intensity);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(x + ripple, y),
-          width: dotWidth,
-          height: dotHeight,
-        ),
-        _fillPaint,
-      );
-    }
-
-    // Light reflections on water
-    for (int i = 0; i < (40 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = waterTop + rng.nextDouble() * (size.height - waterTop) * 0.5;
-
-      final shimmer = _norm(0.25, i * 0.3) * 0.5 + 0.5;
-      final colors = _yellowFamily;
-      final color = colors[rng.nextInt(colors.length)];
-
-      _fillPaint.color = color.withValues(alpha: 0.3 * shimmer * intensity);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(x, y),
-          width: 4 * intensity,
-          height: 2 * intensity,
-        ),
-        _fillPaint,
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        Float32List.sublistView(_scratch, 0, len),
+        _pointsPaint,
       );
     }
   }
 
-  void _paintFoliageAccents(Canvas canvas, Size size) {
-    final rng = math.Random(654);
+  void _paintFloatingSpecks(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 16.0;
+    final travelY = size.height + margin * 2.0;
 
-    // Tree/foliage areas on sides
-    final foliageAreas = [
-      Rect.fromLTWH(0, size.height * 0.3, size.width * 0.25, size.height * 0.4),
-      Rect.fromLTWH(size.width * 0.8, size.height * 0.35, size.width * 0.2, size.height * 0.35),
-    ];
+    for (final s in _specks) {
+      final life = (t + s.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final pulse = 0.60 + 0.40 * math.sin(phase * 2 + s.phase * _tau);
+      final x = s.nx * size.width + math.sin(phase + s.phase * _tau) * s.swayAmp;
 
-    for (final area in foliageAreas) {
-      for (int i = 0; i < (120 * intensity).round(); i++) {
-        final x = area.left + rng.nextDouble() * area.width;
-        final y = area.top + rng.nextDouble() * area.height;
-
-        // Mix of greens and darker accents
-        final useGreen = rng.nextDouble() > 0.2;
-        final colors = useGreen ? _greenFamily : _violetFamily;
-        final color = colors[rng.nextInt(colors.length)];
-
-        final dotSize = 2 + rng.nextDouble() * 5;
-        final opacity = 0.5 + rng.nextDouble() * 0.4;
-
-        final pulse = _norm(0.1, i * 0.15 + x * 0.01) * 0.15 + 0.85;
-
-        _fillPaint.color = color.withValues(alpha: opacity * pulse * intensity);
-        canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-      }
-    }
-
-    // Grass/ground accents
-    final groundTop = size.height * 0.55;
-    final groundBottom = size.height * 0.68;
-
-    for (int i = 0; i < (150 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = groundTop + rng.nextDouble() * (groundBottom - groundTop);
-
-      final useGreen = rng.nextDouble() > 0.15;
-      final colors = useGreen ? _greenFamily : _yellowFamily;
-      final color = colors[rng.nextInt(colors.length)];
-
-      final dotSize = 2 + rng.nextDouble() * 4;
-      final opacity = 0.5 + rng.nextDouble() * 0.35;
-
-      _fillPaint.color = color.withValues(alpha: opacity * intensity);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
+      _fillPaint.color = _pigments[s.pigmentIndex].withValues(
+        alpha: (0.28 * edgeFade * pulse * scale).clamp(0.0, 0.40),
+      );
+      canvas.drawCircle(Offset(x, y), s.radius * scale, _fillPaint);
     }
   }
 
-  void _paintShimmerDots(Canvas canvas, Size size) {
-    final rng = math.Random(987);
-
-    // Scattered light shimmer across entire canvas
-    for (int i = 0; i < (60 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-
-      final shimmer = _norm(0.3, i * 0.4 + x * 0.005);
-      if (shimmer < 0.6) continue;
-
-      final brightness = (shimmer - 0.6) * 2.5;
-      final colors = [_yellowFamily, _orangeFamily][rng.nextInt(2)];
-      final color = colors[rng.nextInt(colors.length)];
-
-      final dotSize = 2 + rng.nextDouble() * 3;
-
-      _fillPaint.color = color.withValues(alpha: brightness * 0.6 * intensity);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-    }
-  }
-
-  void _paintFloatingDots(Canvas canvas, Size size) {
-    final allColors = [
-      ..._blueFamily,
-      ..._orangeFamily,
-      ..._greenFamily,
-      ..._yellowFamily,
-      ..._violetFamily,
-      ..._redFamily,
-    ];
-
-    for (final dot in state.floatingDots!) {
-      final x = dot.x * size.width;
-      final y = dot.y * size.height;
-
-      final color = allColors[dot.colorIndex % allColors.length];
-      final pulse = _norm(0.2, dot.phase) * 0.3 + 0.7;
-
-      _fillPaint.color = color.withValues(alpha: 0.7 * pulse * intensity);
-      canvas.drawCircle(Offset(x, y), dot.size * intensity, _fillPaint);
-    }
-  }
-
-  void _paintHighlightDots(Canvas canvas, Size size) {
-    final rng = math.Random(111);
-
-    // Bright white/cream highlight dots
-    for (int i = 0; i < (30 * intensity).round(); i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-
-      final twinkle = _norm(0.4, i * 0.5);
-      if (twinkle < 0.7) continue;
-
-      final brightness = (twinkle - 0.7) * 3.33;
-      final dotSize = 1.5 + rng.nextDouble() * 2;
-
-      _fillPaint.color = Colors.white.withValues(alpha: brightness * 0.5 * intensity);
-      canvas.drawCircle(Offset(x, y), dotSize * intensity, _fillPaint);
-    }
-  }
-
-  void _paintVignette(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.longestSide * 0.85;
-
-    final vignette = ui.Gradient.radial(
-      center,
-      radius,
+  void _paintLinenVignette(Canvas canvas, Size size) {
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.82,
       [
         Colors.transparent,
-        const Color(0xFF3A3028).withValues(alpha: 0.08 * intensity),
-        const Color(0xFF3A3028).withValues(alpha: 0.2 * intensity),
+        const Color(0xFF4A3D2B).withValues(alpha: (0.10 * intensity).clamp(0.0, 0.16)),
       ],
-      const [0.5, 0.8, 1.0],
+      const [0.58, 1.0],
     );
-
-    _fillPaint.shader = vignette;
     canvas.drawRect(Offset.zero & size, _fillPaint);
     _fillPaint.shader = null;
   }
 
   @override
   bool shouldRepaint(covariant _PointillismPainter oldDelegate) {
-    return animationEnabled;
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }

@@ -44,7 +44,8 @@ enum ThemeType {
   studioDark;
 
   // Flagship themes (retroWave, candyCarnival, cherryBlossom, steampunk,
-  // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk, prismatic) are intentionally excluded — they are always free.
+  // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk,
+  // prismatic, pointillism, artNouveau) are intentionally excluded — they are always free.
   static List<ThemeType> lockedThemeTypes = [
     ThemeType.ocean,
     ThemeType.monochrome,
@@ -63,8 +64,6 @@ enum ThemeType {
     ThemeType.coralReef,
     ThemeType.stainedGlass,
     ThemeType.lofiNight,
-    ThemeType.artNouveau,
-    ThemeType.pointillism,
   ];
 
   bool get isDark => [
@@ -248,6 +247,10 @@ enum ThemeType {
       case ThemeType.candyCarnival:
         return const Duration(seconds: 48);
       case ThemeType.origami:
+        return const Duration(seconds: 56);
+      case ThemeType.pointillism:
+        return const Duration(seconds: 52);
+      case ThemeType.artNouveau:
         return const Duration(seconds: 56);
       case ThemeType.studioDark:
         return const Duration(seconds: 40);

@@ -28,6 +28,8 @@ const _allFlagships = [
   ThemeType.artDeco,
   ThemeType.copperSteampunk,
   ThemeType.prismatic,
+  ThemeType.pointillism,
+  ThemeType.artNouveau,
 ];
 
 void main() {

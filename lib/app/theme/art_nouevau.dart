@@ -5,89 +5,108 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/art_nouveau_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// ART NOUVEAU THEME BUILDER
+// ART NOUVEAU THEME BUILDER — ALPHONSE MUCHA BELLE ÉPOQUE SALON
 // ============================================================================
 
 AppTheme buildArtNouveauTheme() {
-  // Elegant, decorative serif fonts suited for the era
-  final baseTextTheme = GoogleFonts.playfairDisplayTextTheme();
-  final bodyTextTheme = GoogleFonts.aliceTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.playfairDisplayTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.aliceTextTheme);
+
+  // Mucha Peacock Teal (~7.1:1 with ivory & surface) + Burnished Antique Bronze (~5.6:1).
+  const primary = Color(0xFF1F5B63);
+  const primaryVariant = Color(0xFF144248);
+  const accent = Color(0xFF825B14);
+  const background = Color(0xFFF7F0DF);
+  const surface = Color(0xFFFBF6EA);
+  const surfaceVariant = Color(0xFFEFE6D1);
+  const textPrimary = Color(0xFF2A2118);
+  const textSecondary = Color(0xFF564738);
 
   return AppTheme(
     type: ThemeType.artNouveau,
     isDark: false,
 
-    // Primary: Muted Gold / Ochre
-    primaryColor: const Color(0xFFC5A059),
-    // Variant: Darker Antique Gold
-    primaryVariant: const Color(0xFF9C7C38),
-    onPrimary: const Color(0xFF2C241B),
+    // Primary: Mucha peacock teal
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFFFAF5EA),
 
-    // Accent: Dusty Rose / Peacock Blue
-    accentColor: const Color(0xFF2E5E68), // Peacock Blue
-    onAccent: const Color(0xFFFDF5E6),
+    // Accent: burnished antique bronze
+    accentColor: accent,
+    onAccent: const Color(0xFFFAF5EA),
 
-    // Backgrounds: Parchment / Cream
-    background: const Color(0xFFFDF5E6), // Old Lace
-    surface: const Color(0xFFF3EAC2), // Parchment
-    surfaceVariant: const Color(0xFFE6D6A9),
+    // Backgrounds: gilded Belle Époque parchment ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
 
-    // Text: Dark Sepia / Charcoal
-    textPrimary: const Color(0xFF2C241B),
-    textSecondary: const Color(0xFF5D4E40),
-    textDisabled: const Color(0xFFA89F91),
+    // Text: warm dark sepia ink
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF958672),
 
-    // UI Colors
-    divider: const Color(0xFFC5A059),
-    toolbarColor: const Color(0xFFFDF5E6),
-    error: const Color(0xFFB76E79), // Muted Rose Red
-    success: const Color(0xFF6B8C42), // Olive Green
-    warning: const Color(0xFFE3A857), // Amber
+    // UI colors
+    divider: const Color(0xFFD6C7A3),
+    toolbarColor: surface,
+    error: const Color(0xFFA63E4E),
+    success: const Color(0xFF3E6F46),
+    warning: const Color(0xFF9A6818),
 
-    // Grid
-    gridLine: const Color(0xFFDCC8A0),
-    gridBackground: const Color(0xFFFDF5E6),
+    // Grid colors
+    gridLine: const Color(0xFFD9CBA8),
+    gridBackground: surface,
 
-    // Canvas
-    canvasBackground: const Color(0xFFFAF0DC),
-    selectionOutline: const Color(0xFFC5A059),
-    selectionFill: const Color(0x22C5A059),
+    // Canvas colors
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x261F5B63),
 
-    // Icons
-    activeIcon: const Color(0xFFC5A059),
-    inactiveIcon: const Color(0xFF8B7355),
+    // Icon colors
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
 
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      displayLarge: baseTextTheme.displayLarge!.copyWith(
-        color: const Color(0xFF2C241B),
-        fontWeight: FontWeight.bold,
+    // Typography — Playfair Display Belle Époque headings + Alice literary body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
         fontStyle: FontStyle.italic,
+        letterSpacing: 0.6,
       ),
-      displayMedium: baseTextTheme.displayMedium!.copyWith(
-        color: const Color(0xFF2C241B),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
       ),
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF2E5E68),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.45,
+      ),
+      titleMedium: bodyTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
       ),
-      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF2C241B),
-        fontSize: 16,
-      ),
-      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF5D4E40),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
       ),
     ),
-    primaryFontWeight: FontWeight.w500,
+    primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.artNouveau,
+    flagship: buildArtNouveauFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// ART NOUVEAU ANIMATED BACKGROUND
+// ART NOUVEAU BACKGROUND — STATELESS ZERO-BLUR MUCHA WHIPLASH SALON
 // ============================================================================
 
 class ArtNouveauBackground extends HookWidget {
@@ -104,31 +123,28 @@ class ArtNouveauBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
       } else {
         controller.stop();
       }
       return null;
-    }, [enableAnimation]);
-
-    final state = useMemoized(() => _NouveauState());
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _ArtNouveauPainter(
-          repaint: controller,
-          state: state,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
-          backgroundColor: theme.background,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -136,355 +152,306 @@ class ArtNouveauBackground extends HookWidget {
   }
 }
 
-// State for infinite animation
-class _NouveauState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_Vine>? vines;
-  List<_DustMote>? dust;
-}
-
-class _Vine {
-  // Base properties
-  final double startX;
-  final double width;
-  final double height;
-  final bool isLeft; // Curving left or right dominant
-
-  // Animation offsets
+class _PollenSpec {
+  final double nx;
   final double phase;
-  final double speed;
+  final double radius;
+  final double swayAmp;
+  final bool roseTint;
 
-  // Visuals
-  final Color color;
-  final int complexity; // Number of curves
-
-  _Vine({
-    required this.startX,
-    required this.width,
-    required this.height,
-    required this.isLeft,
+  const _PollenSpec({
+    required this.nx,
     required this.phase,
-    required this.speed,
-    required this.color,
-    required this.complexity,
-  });
-}
-
-class _DustMote {
-  double x;
-  double y;
-  double speedX;
-  double speedY;
-  double size;
-  double alpha;
-
-  _DustMote({
-    required this.x,
-    required this.y,
-    required this.speedX,
-    required this.speedY,
-    required this.size,
-    required this.alpha,
+    required this.radius,
+    required this.swayAmp,
+    required this.roseTint,
   });
 }
 
 class _ArtNouveauPainter extends CustomPainter {
-  final _NouveauState state;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
-  final Color backgroundColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Palette
-  static const Color _sageGreen = Color(0xFF8FA87B);
-  static const Color _dustyRose = Color(0xFFB76E79);
-  static const Color _gold = Color(0xFFC5A059);
-  static const Color _cream = Color(0xFFFDF5E6);
+  static const double _tau = math.pi * 2.0;
 
-  final math.Random _rng = math.Random(1890); // Art Nouveau era start approx
+  static const Color _parchmentLight = Color(0xFFFDF8EC);
+  static const Color _parchmentMid = Color(0xFFF6EEDC);
+  static const Color _parchmentWarm = Color(0xFFEBE0C6);
+  static const Color _leafGold = Color(0xFFC9A24B);
+  static const Color _sageLeaf = Color(0xFF6B8860);
+  static const Color _dustyRose = Color(0xFFA65261);
+
+  static final List<_PollenSpec> _pollen = List.unmodifiable(
+    List.generate(20, (i) {
+      final rng = math.Random(1900 + i * 41); // Paris Exposition Universelle 1900
+      return _PollenSpec(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        radius: 1.4 + rng.nextDouble() * 1.5,
+        swayAmp: 8.0 + rng.nextDouble() * 12.0,
+        roseTint: i % 4 == 0,
+      );
+    }),
+  );
+
+  final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
+  final Path _path = Path();
 
   _ArtNouveauPainter({
-    required Listenable repaint,
-    required this.state,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
-    required this.backgroundColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time accumulation
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    if (state.vines == null) _initWorld(size);
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
+    final unit = size.shortestSide.clamp(220.0, 900.0);
 
-    // 1. Background Texture
-    _paintBackground(canvas, size);
-
-    // 2. Animated Vines (Back layer)
-    _paintVines(canvas, size, true);
-
-    // 3. Floating Dust/Pollen
-    _updateAndPaintDust(canvas, size, dt);
-
-    // 4. Animated Vines (Front layer)
-    _paintVines(canvas, size, false);
-
-    // 5. Ornamental Frame
-    _paintFrame(canvas, size);
+    _paintParchmentAndHalo(canvas, size, unit, phase);
+    _paintWhiplashFrameAndVines(canvas, size, unit, phase);
+    _paintGildedPollen(canvas, size, t, phase);
+    _paintVignette(canvas, size);
   }
 
-  void _initWorld(Size size) {
-    state.vines = [];
-    state.dust = [];
-    final rng = math.Random(999);
-
-    // Generate Vines
-    // Background layer
-    for (int i = 0; i < 6; i++) {
-      state.vines!.add(_Vine(
-        startX: size.width * (0.1 + i * 0.15),
-        width: 30 + rng.nextDouble() * 40,
-        height: size.height * (0.6 + rng.nextDouble() * 0.4),
-        isLeft: i % 2 == 0,
-        phase: rng.nextDouble() * math.pi * 2,
-        speed: 0.5 + rng.nextDouble() * 0.5,
-        color: _sageGreen.withValues(alpha: 0.3),
-        complexity: 3 + rng.nextInt(2),
-      ));
-    }
-
-    // Foreground layer
-    for (int i = 0; i < 4; i++) {
-      state.vines!.add(_Vine(
-        startX: size.width * (0.05 + i * 0.25),
-        width: 40 + rng.nextDouble() * 50,
-        height: size.height * (0.8 + rng.nextDouble() * 0.2),
-        isLeft: i % 2 != 0,
-        phase: rng.nextDouble() * math.pi * 2,
-        speed: 0.7 + rng.nextDouble() * 0.5,
-        color: _gold.withValues(alpha: 0.8), // Foreground darker/richer
-        complexity: 4,
-      ));
-    }
-
-    // Init Dust
-    for (int i = 0; i < 40; i++) {
-      state.dust!.add(_DustMote(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height,
-        speedX: (rng.nextDouble() - 0.5) * 10,
-        speedY: (rng.nextDouble() - 0.5) * 10,
-        size: 1 + rng.nextDouble() * 3,
-        alpha: 0.2 + rng.nextDouble() * 0.3,
-      ));
-    }
-  }
-
-  void _paintBackground(Canvas canvas, Size size) {
+  void _paintParchmentAndHalo(Canvas canvas, Size size, double unit, double phase) {
     final rect = Offset.zero & size;
-    final paint = Paint()..color = backgroundColor;
-    canvas.drawRect(rect, paint);
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.20),
+      size.longestSide * 0.92,
+      const [_parchmentLight, _parchmentMid, _parchmentWarm],
+      const [0.0, 0.48, 1.0],
+    );
+    canvas.drawRect(rect, _fillPaint);
+    _fillPaint.shader = null;
 
-    // Subtle paper grain
-    final grainPaint = Paint()..style = PaintingStyle.stroke;
-    final rng = math.Random(1); // Fixed seed for texture
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.35, 1.3);
+    final pulse = 0.86 + 0.14 * (0.5 + 0.5 * math.sin(phase));
 
-    for (int i = 0; i < 1000; i++) {
-      grainPaint.color = Colors.brown.withValues(alpha: 0.03 * intensity);
-      grainPaint.strokeWidth = rng.nextDouble();
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      canvas.drawCircle(Offset(x, y), 0.5, grainPaint);
+    // Faint Alphonse Mucha concentric decorative halo arch near top center
+    final haloCenter = Offset(size.width * 0.5, size.height * 0.04);
+    final outerR = (unit * 0.34).clamp(90.0, 260.0);
+    final innerR = outerR * 0.84;
+
+    _strokePaint
+      ..strokeWidth = 1.2
+      ..color = _leafGold.withValues(alpha: (0.20 * pulse * scale).clamp(0.0, 0.30));
+    canvas.drawArc(
+      Rect.fromCircle(center: haloCenter, radius: outerR),
+      0.0,
+      math.pi,
+      false,
+      _strokePaint,
+    );
+
+    _strokePaint
+      ..strokeWidth = 0.9
+      ..color = primaryColor.withValues(alpha: (0.14 * pulse * scale).clamp(0.0, 0.22));
+    canvas.drawArc(
+      Rect.fromCircle(center: haloCenter, radius: innerR),
+      0.0,
+      math.pi,
+      false,
+      _strokePaint,
+    );
+
+    // Subtle petal medallions seated between the two halo arcs
+    final midR = (outerR + innerR) * 0.5;
+    _fillPaint.color = _leafGold.withValues(alpha: (0.14 * pulse * scale).clamp(0.0, 0.22));
+    for (var i = 1; i < 12; i++) {
+      final a = (i / 12) * math.pi;
+      final pt = haloCenter + Offset(math.cos(a) * midR, math.sin(a) * midR);
+      canvas.drawCircle(pt, 2.2 * scale, _fillPaint);
     }
   }
 
-  void _paintVines(Canvas canvas, Size size, bool backgroundLayer) {
-    if (state.vines == null) return;
+  /// Symmetrical Belle Époque whiplash side vines, lily buds & corner scrollwork
+  /// hugging the outer perimeter so the central workspace stays pristine.
+  void _paintWhiplashFrameAndVines(Canvas canvas, Size size, double unit, double phase) {
+    if (intensity <= 0.04 || size.shortestSide < 120) return;
+    final scale = intensity.clamp(0.35, 1.3);
+    final sway = math.sin(phase) * 7.0 * scale;
 
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+    // 1. Sinuous left & right margin whiplash vines
+    void drawSideVine(bool isLeft) {
+      final dir = isLeft ? 1.0 : -1.0;
+      final baseX = isLeft ? size.width * 0.045 : size.width * 0.955;
+      final reach = (size.width * 0.065).clamp(18.0, 62.0);
+      final localSway = isLeft ? sway : -sway;
 
-    for (var vine in state.vines!) {
-      // Filter layers
-      bool isBgVine = vine.color.opacity < 0.5;
-      if (backgroundLayer != isBgVine) continue;
+      final p0 = Offset(baseX, size.height);
+      final p1 = Offset(baseX + dir * reach * 0.72 + localSway * 0.4, size.height * 0.68);
+      final p2 = Offset(baseX + dir * reach * 0.34 - localSway * 0.3, size.height * 0.38);
+      final p3 = Offset(baseX + dir * reach * 0.64 + localSway * 0.5, size.height * 0.14);
 
-      paint.color = vine.color.withValues(alpha: vine.color.opacity * intensity);
-      // Width tapers at top? No, Art Nouveau lines often keep uniform or taper elegantly.
-      // We'll vary width slightly.
+      _path
+        ..reset()
+        ..moveTo(p0.dx, p0.dy)
+        ..cubicTo(
+          baseX + dir * reach * 1.15,
+          size.height * 0.86,
+          baseX + dir * reach * 0.15,
+          size.height * 0.78,
+          p1.dx,
+          p1.dy,
+        )
+        ..cubicTo(
+          baseX + dir * reach * 1.10,
+          size.height * 0.56,
+          baseX + dir * reach * 0.05,
+          size.height * 0.48,
+          p2.dx,
+          p2.dy,
+        )
+        ..cubicTo(
+          baseX + dir * reach * 0.88,
+          size.height * 0.28,
+          baseX + dir * reach * 0.20,
+          size.height * 0.22,
+          p3.dx,
+          p3.dy,
+        );
 
-      final path = Path();
-      final startY = size.height;
-      final startX = vine.startX;
+      _strokePaint
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.0 * scale
+        ..color = primaryColor.withValues(alpha: (0.18 * scale).clamp(0.0, 0.26));
+      canvas.drawPath(_path, _strokePaint);
 
-      path.moveTo(startX, startY);
+      // Sweeping sage leaves at vine inflection nodes
+      _drawBotanicalLeaf(canvas, p1, (isLeft ? -0.45 : math.pi + 0.45) + sway * 0.015, 18.0 * scale, scale);
+      _drawBotanicalLeaf(canvas, p2, (isLeft ? -0.30 : math.pi + 0.30) - sway * 0.012, 16.0 * scale, scale);
 
-      // Construct "Whiplash" curve
-      double currentX = startX;
-      double currentY = startY;
-
-      for (int i = 0; i < vine.complexity; i++) {
-        final t = state.time * vine.speed + vine.phase + i;
-
-        // Sway calculation
-        final sway = math.sin(t) * 30 * intensity;
-        final sway2 = math.cos(t * 0.7) * 20 * intensity;
-
-        final segmentHeight = vine.height / vine.complexity;
-        final targetY = currentY - segmentHeight;
-
-        // Control points for S-curve
-        final cp1X = currentX + (vine.isLeft ? -1 : 1) * vine.width + sway;
-        final cp1Y = currentY - segmentHeight * 0.3;
-
-        final cp2X = currentX + (vine.isLeft ? 1 : -1) * (vine.width * 0.5) + sway2;
-        final cp2Y = currentY - segmentHeight * 0.7;
-
-        // End point drifts slightly
-        final endX = vine.startX + math.sin(t * 0.5) * 50 * intensity;
-
-        path.cubicTo(cp1X, cp1Y, cp2X, cp2Y, endX, targetY);
-
-        currentX = endX;
-        currentY = targetY;
-
-        // Draw leaves/flowers at segment joints
-        if (!backgroundLayer && i < vine.complexity - 1) {
-          _drawStylizedLeaf(canvas, Offset(currentX, currentY), t, vine.isLeft);
-        }
-      }
-
-      // Variable stroke width for elegance
-      paint.strokeWidth = (isBgVine ? 2.0 : 4.0) * intensity;
-      canvas.drawPath(path, paint);
-
-      // Top flower/bud
-      if (!backgroundLayer) {
-        _drawNouveauFlower(canvas, Offset(currentX, currentY), state.time * vine.speed + vine.phase);
-      }
+      // Stylized Mucha dusty-rose iris/lily bud crowning the vine
+      _drawMuchaBud(canvas, p3, 13.0 * scale, phase + (isLeft ? 0.0 : 1.5), scale);
     }
+
+    drawSideVine(true);
+    drawSideVine(false);
+
+    // 2. Four delicate Art Nouveau whiplash corner flourishes
+    final cornerLen = (unit * 0.13).clamp(34.0, 86.0);
+    _strokePaint
+      ..strokeWidth = 1.4
+      ..color = _leafGold.withValues(alpha: (0.34 * scale).clamp(0.0, 0.46));
+
+    void drawCorner(Offset origin, double sx, double sy) {
+      canvas.save();
+      canvas.translate(origin.dx, origin.dy);
+      canvas.scale(sx, sy);
+      _path
+        ..reset()
+        ..moveTo(10, cornerLen)
+        ..cubicTo(10, cornerLen * 0.45, cornerLen * 0.18, 10, cornerLen, 10)
+        ..moveTo(10, cornerLen * 0.72)
+        ..cubicTo(cornerLen * 0.26, cornerLen * 0.68, cornerLen * 0.52, cornerLen * 0.38, cornerLen * 0.72, 10);
+      canvas.drawPath(_path, _strokePaint);
+      canvas.restore();
+    }
+
+    drawCorner(Offset.zero, 1, 1);
+    drawCorner(Offset(size.width, 0), -1, 1);
+    drawCorner(Offset(0, size.height), 1, -1);
+    drawCorner(Offset(size.width, size.height), -1, -1);
   }
 
-  void _drawStylizedLeaf(Canvas canvas, Offset pos, double anglePhase, bool isLeft) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = _sageGreen.withValues(alpha: 0.8 * intensity);
-
-    final size = 15.0 * intensity;
-    final sway = math.sin(anglePhase) * 0.2;
-
+  void _drawBotanicalLeaf(Canvas canvas, Offset pos, double angle, double len, double scale) {
     canvas.save();
     canvas.translate(pos.dx, pos.dy);
-    canvas.rotate((isLeft ? -0.5 : 0.5) + sway);
+    canvas.rotate(angle);
 
-    final path = Path();
-    path.moveTo(0, 0);
-    path.quadraticBezierTo(size, -size * 0.5, size * 1.5, 0);
-    path.quadraticBezierTo(size, size * 0.5, 0, 0);
-    path.close();
+    _path
+      ..reset()
+      ..moveTo(0, 0)
+      ..quadraticBezierTo(len * 0.65, -len * 0.36, len * 1.25, 0)
+      ..quadraticBezierTo(len * 0.65, len * 0.36, 0, 0)
+      ..close();
 
-    canvas.drawPath(path, paint);
+    _fillPaint.color = _sageLeaf.withValues(alpha: (0.20 * scale).clamp(0.0, 0.30));
+    canvas.drawPath(_path, _fillPaint);
+
+    _strokePaint
+      ..strokeWidth = 0.9
+      ..color = primaryColor.withValues(alpha: (0.20 * scale).clamp(0.0, 0.28));
+    canvas.drawPath(_path, _strokePaint);
     canvas.restore();
   }
 
-  void _drawNouveauFlower(Canvas canvas, Offset pos, double time) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = _dustyRose.withValues(alpha: 0.9 * intensity);
-
-    final size = 12.0 * intensity;
-    final breathe = 1.0 + 0.1 * math.sin(time * 2);
-
+  void _drawMuchaBud(Canvas canvas, Offset pos, double r, double phase, double scale) {
+    final breathe = 1.0 + 0.05 * math.sin(phase * 2);
     canvas.save();
     canvas.translate(pos.dx, pos.dy);
     canvas.scale(breathe);
 
-    // Stylized tulip/bud shape
-    final path = Path();
-    path.moveTo(0, 0);
-    // Left petal
-    path.quadraticBezierTo(-size, -size, 0, -size * 2);
-    // Right petal
-    path.quadraticBezierTo(size, -size, 0, 0);
+    // Outer dusty-rose petals
+    _path
+      ..reset()
+      ..moveTo(0, 0)
+      ..quadraticBezierTo(-r * 0.85, -r * 0.85, 0, -r * 1.75)
+      ..quadraticBezierTo(r * 0.85, -r * 0.85, 0, 0)
+      ..close();
+    _fillPaint.color = _dustyRose.withValues(alpha: (0.26 * scale).clamp(0.0, 0.36));
+    canvas.drawPath(_path, _fillPaint);
 
-    canvas.drawPath(path, paint);
-
-    // Center detail
-    paint.color = _gold;
-    canvas.drawCircle(Offset(0, -size * 1.2), size * 0.2, paint);
-
+    // Gilded stamen dot
+    _fillPaint.color = _leafGold.withValues(alpha: (0.42 * scale).clamp(0.0, 0.56));
+    canvas.drawCircle(Offset(0, -r * 0.92), r * 0.22, _fillPaint);
     canvas.restore();
   }
 
-  void _updateAndPaintDust(Canvas canvas, Size size, double dt) {
-    if (state.dust == null) return;
+  void _paintGildedPollen(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 16.0;
+    final travelY = size.height + margin * 2.0;
 
-    final paint = Paint()..style = PaintingStyle.fill;
+    for (final p in _pollen) {
+      final life = (t + p.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final twinkle = 0.55 + 0.45 * math.sin(phase * 2 + p.phase * _tau);
+      final x = p.nx * size.width + math.sin(phase + p.phase * _tau) * p.swayAmp;
+      final col = p.roseTint ? _dustyRose : _leafGold;
 
-    for (var d in state.dust!) {
-      d.x += d.speedX * dt * intensity;
-      d.y += d.speedY * dt * intensity;
-
-      // Wrap
-      if (d.x < 0) d.x = size.width;
-      if (d.x > size.width) d.x = 0;
-      if (d.y < 0) d.y = size.height;
-      if (d.y > size.height) d.y = 0;
-
-      final shimmer = 0.5 + 0.5 * math.sin(state.time + d.x);
-
-      paint.color = _gold.withValues(alpha: d.alpha * shimmer * intensity);
-      canvas.drawCircle(Offset(d.x, d.y), d.size, paint);
+      _fillPaint.color = col.withValues(alpha: (0.28 * edgeFade * twinkle * scale).clamp(0.0, 0.40));
+      canvas.drawCircle(Offset(x, y), p.radius * scale, _fillPaint);
     }
   }
 
-  void _paintFrame(Canvas canvas, Size size) {
-    // Ornamental Art Nouveau Frame corners
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = primaryColor.withValues(alpha: 0.5 * intensity)
-      ..strokeWidth = 2.0 * intensity;
-
-    final cornerSize = 100.0 * intensity;
-
-    // Top Left
-    _drawCorner(canvas, paint, Offset(0, 0), cornerSize, 1, 1);
-    // Top Right
-    _drawCorner(canvas, paint, Offset(size.width, 0), cornerSize, -1, 1);
-    // Bottom Left
-    _drawCorner(canvas, paint, Offset(0, size.height), cornerSize, 1, -1);
-    // Bottom Right
-    _drawCorner(canvas, paint, Offset(size.width, size.height), cornerSize, -1, -1);
-  }
-
-  void _drawCorner(Canvas canvas, Paint paint, Offset corner, double size, double scaleX, double scaleY) {
-    canvas.save();
-    canvas.translate(corner.dx, corner.dy);
-    canvas.scale(scaleX, scaleY);
-
-    final path = Path();
-    // Whiplash corner motif
-    path.moveTo(0, size);
-    path.cubicTo(0, size * 0.5, size * 0.1, size * 0.1, size, 0);
-    // Inner loop
-    path.moveTo(0, size * 0.8);
-    path.cubicTo(size * 0.2, size * 0.8, size * 0.5, size * 0.5, size * 0.8, 0);
-
-    canvas.drawPath(path, paint);
-    canvas.restore();
+  void _paintVignette(Canvas canvas, Size size) {
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.82,
+      [
+        Colors.transparent,
+        const Color(0xFF4F3E28).withValues(alpha: (0.10 * intensity).clamp(0.0, 0.16)),
+      ],
+      const [0.58, 1.0],
+    );
+    canvas.drawRect(Offset.zero & size, _fillPaint);
+    _fillPaint.shader = null;
   }
 
   @override
   bool shouldRepaint(covariant _ArtNouveauPainter oldDelegate) {
-    return animationEnabled;
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }

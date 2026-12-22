@@ -407,6 +407,32 @@ class AnimatedBackground extends HookConsumerWidget {
           stops: const [0.0, 0.46, 1.0],
         );
 
+      case ThemeType.pointillism:
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            theme.surface,
+            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.75)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.06)!,
+          ],
+          stops: const [0.0, 0.36, 0.74, 1.0],
+        );
+
+      case ThemeType.artNouveau:
+        return RadialGradient(
+          center: const Alignment(0.0, -0.35),
+          radius: 1.4,
+          colors: [
+            theme.surface,
+            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.80)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.06)!,
+          ],
+          stops: const [0.0, 0.40, 0.78, 1.0],
+        );
+
       case ThemeType.emeraldForest:
         return RadialGradient(
           center: Alignment.topLeft,
