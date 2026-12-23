@@ -1067,6 +1067,31 @@ class AppThemeGeometry {
     hoverCurve: Curves.easeOutCubic,
   );
 
+  static const pastel = AppThemeGeometry(
+    cardRadius: 16,
+    buttonRadius: 12,
+    dialogRadius: 18,
+    chipRadius: 12,
+    inputRadius: 12,
+    bottomSheetRadius: 22,
+    tooltipRadius: 8,
+    cardPadding: EdgeInsets.all(12),
+    buttonPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    contentPadding: EdgeInsets.all(16),
+    chipPadding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    cardElevation: 0,
+    dialogElevation: 6,
+    appBarElevation: 0,
+    shadowColor: Color(0x245D4396),
+    cardBorderWidth: 1.15,
+    hasDividers: true,
+    titleLetterSpacing: 0.3,
+    bodyLetterSpacing: 0.15,
+    iconSize: 24,
+    hoverDuration: Duration(milliseconds: 180),
+    hoverCurve: Curves.easeOutCubic,
+  );
+
   static const studioDark = AppThemeGeometry(
     cardRadius: 8,
     buttonRadius: 6,
@@ -1090,6 +1115,56 @@ class AppThemeGeometry {
     iconSize: 22,
     hoverDuration: Duration(milliseconds: 120),
     hoverCurve: Curves.easeOut,
+  );
+
+  static const dataStream = AppThemeGeometry(
+    cardRadius: 8,
+    buttonRadius: 6,
+    dialogRadius: 10,
+    chipRadius: 6,
+    inputRadius: 6,
+    bottomSheetRadius: 14,
+    tooltipRadius: 4,
+    cardPadding: EdgeInsets.all(12),
+    buttonPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    contentPadding: EdgeInsets.all(16),
+    chipPadding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    cardElevation: 0,
+    dialogElevation: 8,
+    appBarElevation: 0,
+    shadowColor: Color(0x341FF592),
+    cardBorderWidth: 1.2,
+    hasDividers: true,
+    titleLetterSpacing: 0.75,
+    bodyLetterSpacing: 0.2,
+    iconSize: 24,
+    hoverDuration: Duration(milliseconds: 160),
+    hoverCurve: Curves.easeOutCubic,
+  );
+
+  static const bioluminescentBrutalism = AppThemeGeometry(
+    cardRadius: 2,
+    buttonRadius: 2,
+    dialogRadius: 4,
+    chipRadius: 2,
+    inputRadius: 2,
+    bottomSheetRadius: 8,
+    tooltipRadius: 2,
+    cardPadding: EdgeInsets.all(12),
+    buttonPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    contentPadding: EdgeInsets.all(16),
+    chipPadding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    cardElevation: 0,
+    dialogElevation: 8,
+    appBarElevation: 0,
+    shadowColor: Color(0x386BFF3B),
+    cardBorderWidth: 1.5,
+    hasDividers: true,
+    titleLetterSpacing: 1.1,
+    bodyLetterSpacing: 0.25,
+    iconSize: 24,
+    hoverDuration: Duration(milliseconds: 150),
+    hoverCurve: Curves.easeOutCubic,
   );
 
   AppThemeGeometry copyWith({

@@ -43,9 +43,39 @@ void main() {
     });
 
     test('a border-less theme still gets a 1 px card border', () {
-      final theme = buildTheme(ThemeType.pastel);
-      expect(theme.geometry.cardBorderWidth, 0);
-      expect(pvMixTokens(theme)[PvMix.cardBorderWidth], 1);
+      final base = buildTheme(ThemeType.bioluminescentBrutalism);
+      final borderless = AppTheme(
+        type: base.type,
+        isDark: base.isDark,
+        primaryColor: base.primaryColor,
+        primaryVariant: base.primaryVariant,
+        onPrimary: base.onPrimary,
+        accentColor: base.accentColor,
+        onAccent: base.onAccent,
+        background: base.background,
+        surface: base.surface,
+        surfaceVariant: base.surfaceVariant,
+        textPrimary: base.textPrimary,
+        textSecondary: base.textSecondary,
+        textDisabled: base.textDisabled,
+        divider: base.divider,
+        toolbarColor: base.toolbarColor,
+        error: base.error,
+        success: base.success,
+        warning: base.warning,
+        gridLine: base.gridLine,
+        gridBackground: base.gridBackground,
+        canvasBackground: base.canvasBackground,
+        selectionOutline: base.selectionOutline,
+        selectionFill: base.selectionFill,
+        activeIcon: base.activeIcon,
+        inactiveIcon: base.inactiveIcon,
+        textTheme: base.textTheme,
+        primaryFontWeight: base.primaryFontWeight,
+        geometry: AppThemeGeometry.defaults,
+      );
+      expect(borderless.geometry.cardBorderWidth, 0);
+      expect(pvMixTokens(borderless)[PvMix.cardBorderWidth], 1);
     });
   });
 

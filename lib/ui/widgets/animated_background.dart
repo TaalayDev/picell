@@ -199,16 +199,16 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.pastel:
-        return RadialGradient(
-          center: Alignment.topLeft,
-          radius: 2.0,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.02)!,
+            theme.surface,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.01)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.78)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.06)!,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.36, 0.72, 1.0],
         );
 
       case ThemeType.candyCarnival:
@@ -462,6 +462,32 @@ class AnimatedBackground extends HookConsumerWidget {
             theme.background,
           ],
           stops: const [0.0, 0.45, 1.0],
+        );
+
+      case ThemeType.dataStream:
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.74)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.08)!,
+            Color.lerp(theme.background, theme.accentColor, 0.05)!,
+          ],
+          stops: const [0.0, 0.42, 0.78, 1.0],
+        );
+
+      case ThemeType.bioluminescentBrutalism:
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.76)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.07)!,
+            Color.lerp(theme.background, theme.accentColor, 0.05)!,
+          ],
+          stops: const [0.0, 0.44, 0.80, 1.0],
         );
 
       case ThemeType.enchantedForest:

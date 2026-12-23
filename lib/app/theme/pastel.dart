@@ -1,75 +1,112 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/pastel_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// PASTEL THEME BUILDER
+// PASTEL THEME BUILDER — MACARON MEADOW & HOT-AIR BALLOON DAWN
 // ============================================================================
 
 AppTheme buildPastelTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.quicksandTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.nunitoTextTheme);
+
+  // Deep Wisteria-Iris (~7.7:1 on onPrimary/surface, ~6.6:1 on surfaceVariant)
+  // + Berry-Macaron Rose (~6.6:1 on onAccent/surface, ~5.7:1 on surfaceVariant).
+  const primary = Color(0xFF5D4396);
+  const primaryVariant = Color(0xFF483178);
+  const accent = Color(0xFF9E375C);
+  const background = Color(0xFFFAF6F9);
+  const surface = Color(0xFFFFFDFF);
+  const surfaceVariant = Color(0xFFF2EAF4);
+  const textPrimary = Color(0xFF2D223D);
+  const textSecondary = Color(0xFF5C4E70);
 
   return AppTheme(
     type: ThemeType.pastel,
     isDark: false,
-    // Primary colors - soft lavender
-    primaryColor: const Color(0xFFB4A7D6), // Soft lavender
-    primaryVariant: const Color(0xFF9C8DC1), // Slightly deeper lavender
-    onPrimary: Colors.white,
-    // Secondary colors - soft pink
-    accentColor: const Color(0xFFEBB2B8), // Soft pink
-    onAccent: const Color(0xFF5D4037), // Warm brown for contrast
-    // Background colors - very light and soft
-    background: const Color(0xFFFBF9F7), // Warm off-white
-    surface: const Color(0xFFFFFFFF), // Pure white
-    surfaceVariant: const Color(0xFFF5F2F0), // Very light beige
-    // Text colors - soft but readable
-    textPrimary: const Color(0xFF4A4458), // Soft dark purple-gray
-    textSecondary: const Color(0xFF857A8C), // Muted purple-gray
-    textDisabled: const Color(0xFFC4BDC9), // Light purple-gray
+
+    // Primary: deep wisteria-iris
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: surface,
+
+    // Accent: berry-macaron rose
+    accentColor: accent,
+    onAccent: surface,
+
+    // Backgrounds: whipped vanilla-lavender ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: deep plum-charcoal & muted iris-slate
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF9B8FA8),
+
     // UI colors
-    divider: const Color(0xFFE8E2E6), // Very light purple-gray
-    toolbarColor: const Color(0xFFF5F2F0),
-    error: const Color(0xFFE8A2A2), // Soft coral
-    success: const Color(0xFFA8D5BA), // Soft mint green
-    warning: const Color(0xFFFDD4A3), // Soft peach
+    divider: const Color(0xFFDDD0E6),
+    toolbarColor: surfaceVariant,
+    error: const Color(0xFFB52A44),
+    success: const Color(0xFF1D6E52),
+    warning: const Color(0xFF945608),
+
     // Grid colors
-    gridLine: const Color(0xFFE8E2E6),
-    gridBackground: const Color(0xFFFFFFFF),
+    gridLine: const Color(0xFFE7DCEB),
+    gridBackground: surface,
+
     // Canvas colors
-    canvasBackground: const Color(0xFFFFFFFF),
-    selectionOutline: const Color(0xFFB4A7D6), // Match primary
-    selectionFill: const Color(0x30B4A7D6),
+    canvasBackground: surface,
+    selectionOutline: primary,
+    selectionFill: const Color(0x2B5D4396),
+
     // Icon colors
-    activeIcon: const Color(0xFFB4A7D6), // Soft lavender for active
-    inactiveIcon: const Color(0xFF857A8C), // Muted for inactive
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF4A4458),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Quicksand pastel storybook headings + Nunito crisp UI body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
+      ),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.25,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.25,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.15,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFF4A4458),
-        fontWeight: FontWeight.w500,
-      ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF4A4458),
-      ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF857A8C),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
       ),
     ),
-    primaryFontWeight: FontWeight.w400, // Lighter weight for softer feel
+    primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.pastel,
+    flagship: buildPastelFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// PASTEL ANIMATED BACKGROUND
+// PASTEL BACKGROUND — STATELESS ZERO-BLUR MACARON MEADOW & BALLOON DAWN
 // ============================================================================
 
 class PastelBackground extends HookWidget {
@@ -80,509 +117,432 @@ class PastelBackground extends HookWidget {
   const PastelBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Ticker controller
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = enableAnimation && !reducedMotion;
+
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: ThemeType.pastel.animationDuration,
+      initialValue: 0.25,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (shouldAnimate) {
         controller.repeat();
       } else {
         controller.stop();
+        controller.value = 0.25;
       }
       return null;
-    }, [enableAnimation]);
-
-    // 2. State for infinite animation
-    final pastelState = useMemoized(() => _PastelState());
+    }, [shouldAnimate]);
 
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _ScenicPastelPainter(
-          repaint: controller,
-          state: pastelState,
+        painter: _PastelPainter(
+          animation: controller,
+          intensity: intensity.clamp(0.0, 2.0),
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
-          intensity: intensity.clamp(0.3, 1.5),
-          animationEnabled: enableAnimation,
         ),
         size: Size.infinite,
+        isComplex: true,
+        willChange: shouldAnimate,
       ),
     );
   }
 }
 
-// State class for physics and objects
-class _PastelState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_Cloud>? clouds;
-  List<_Flower>? flowers;
-  List<_Tree>? trees;
-  List<_Pollen>? pollen;
-  // Cache hill paths to keep them static
-  List<Path>? hillPaths;
-}
+class _PollenSpec {
+  final double x;
+  final double y;
+  final double radius;
+  final double driftX;
+  final double driftY;
+  final double phase;
+  final int cycles;
+  final bool isLilac;
 
-class _Cloud {
-  double x;
-  double y;
-  double speed;
-  double size;
-  double puffiness; // Variance in cloud shape
-
-  _Cloud({
+  const _PollenSpec({
     required this.x,
     required this.y,
-    required this.speed,
-    required this.size,
-    required this.puffiness,
-  });
-}
-
-class _Flower {
-  double x;
-  double y;
-  double size;
-  double swayOffset;
-  double swaySpeed;
-  Color color;
-
-  _Flower({
-    required this.x,
-    required this.y,
-    required this.size,
-    required this.swayOffset,
-    required this.swaySpeed,
-    required this.color,
-  });
-}
-
-class _Tree {
-  double x;
-  double y;
-  double size;
-  double swayOffset;
-
-  _Tree({
-    required this.x,
-    required this.y,
-    required this.size,
-    required this.swayOffset,
-  });
-}
-
-class _Pollen {
-  double x;
-  double y;
-  double speedX;
-  double speedY;
-  double size;
-  double phase;
-
-  _Pollen({
-    required this.x,
-    required this.y,
-    required this.speedX,
-    required this.speedY,
-    required this.size,
+    required this.radius,
+    required this.driftX,
+    required this.driftY,
     required this.phase,
+    required this.cycles,
+    required this.isLilac,
   });
 }
 
-class _ScenicPastelPainter extends CustomPainter {
-  final _PastelState state;
+class _PastelPainter extends CustomPainter {
+  final Animation<double> animation;
+  final double intensity;
   final Color primaryColor;
   final Color accentColor;
-  final double intensity;
-  final bool animationEnabled;
 
-  // Pastel landscape palette
-  static const Color _skyBlue = Color(0xFFE6F3FF); // Very light blue
-  static const Color _softMint = Color(0xFFB8E6B8); // Soft mint green
-  static const Color _softPeach = Color(0xFFFFDAB9); // Soft peach
-  static const Color _lavenderMist = Color(0xFFE6E6FA); // Lavender
-  static const Color _hillGreen = Color(0xFFC8E6C9); // Light sage green
-  static const Color _sunYellow = Color(0xFFFFFACD); // Lemon chiffon
-  static const Color _flowerPink = Color(0xFFFFB6C1); // Light pink
-
-  final math.Random _rng = math.Random(777);
-
-  _ScenicPastelPainter({
-    required Listenable repaint,
-    required this.state,
+  const _PastelPainter({
+    required this.animation,
+    required this.intensity,
     required this.primaryColor,
     required this.accentColor,
-    required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(repaint: animation);
+
+  static const _tau = math.pi * 2.0;
+
+  // 12 soft floating buttercream & lilac pollen motes
+  static const _pollen = <_PollenSpec>[
+    _PollenSpec(x: 0.11, y: 0.46, radius: 1.8, driftX: 5, driftY: 4, phase: 0.3, cycles: 1, isLilac: true),
+    _PollenSpec(x: 0.19, y: 0.62, radius: 1.5, driftX: 4, driftY: 5, phase: 1.4, cycles: 2, isLilac: false),
+    _PollenSpec(x: 0.28, y: 0.52, radius: 1.9, driftX: 5, driftY: 4, phase: 2.5, cycles: 1, isLilac: true),
+    _PollenSpec(x: 0.36, y: 0.66, radius: 1.5, driftX: 4, driftY: 5, phase: 3.7, cycles: 2, isLilac: false),
+    _PollenSpec(x: 0.45, y: 0.44, radius: 1.7, driftX: 6, driftY: 4, phase: 4.8, cycles: 1, isLilac: true),
+    _PollenSpec(x: 0.53, y: 0.58, radius: 1.6, driftX: 4, driftY: 5, phase: 0.9, cycles: 2, isLilac: false),
+    _PollenSpec(x: 0.62, y: 0.49, radius: 1.8, driftX: 5, driftY: 4, phase: 2.0, cycles: 1, isLilac: true),
+    _PollenSpec(x: 0.71, y: 0.64, radius: 1.5, driftX: 4, driftY: 5, phase: 3.1, cycles: 2, isLilac: false),
+    _PollenSpec(x: 0.79, y: 0.54, radius: 1.9, driftX: 5, driftY: 4, phase: 4.3, cycles: 1, isLilac: true),
+    _PollenSpec(x: 0.88, y: 0.61, radius: 1.6, driftX: 4, driftY: 5, phase: 5.4, cycles: 2, isLilac: false),
+    _PollenSpec(x: 0.32, y: 0.35, radius: 1.5, driftX: 5, driftY: 4, phase: 1.7, cycles: 1, isLilac: false),
+    _PollenSpec(x: 0.58, y: 0.37, radius: 1.7, driftX: 4, driftY: 5, phase: 3.9, cycles: 2, isLilac: true),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time accumulation
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.width <= 0 || size.height <= 0) return;
 
-    // Initialization
-    if (state.clouds == null) _initWorld(size);
+    final t = animation.value;
+    final theta = t * _tau;
+    final scale = intensity.clamp(0.0, 2.0);
+    final compact = size.shortestSide < 180;
 
-    _paintSky(canvas, size);
-    _paintSun(canvas, size);
-    _updateAndPaintClouds(canvas, size, dt);
-    _paintDistantHills(canvas, size);
-    _paintTrees(canvas, size);
-    _paintMeadow(canvas, size);
-    _paintFlowers(canvas, size);
-    _updateAndPaintPollen(canvas, size, dt);
-    _paintAtmosphere(canvas, size);
-  }
-
-  void _initWorld(Size size) {
-    final rng = math.Random(1234);
-    state.clouds = [];
-    state.flowers = [];
-    state.trees = [];
-    state.pollen = [];
-    state.hillPaths = [];
-
-    // Init Clouds
-    int cloudCount = (5 * intensity).round().clamp(3, 8);
-    for (int i = 0; i < cloudCount; i++) {
-      state.clouds!.add(_Cloud(
-        x: rng.nextDouble() * size.width,
-        y: size.height * (0.05 + rng.nextDouble() * 0.25),
-        speed: 10 + rng.nextDouble() * 20,
-        size: 40 + rng.nextDouble() * 40,
-        puffiness: 0.8 + rng.nextDouble() * 0.4,
-      ));
+    _paintSherbetSkyAndSun(canvas, size, scale);
+    _paintMarshmallowClouds(canvas, size, theta, scale, compact);
+    if (scale > 0.05) {
+      _paintHotAirBalloons(canvas, size, theta, scale, compact);
     }
-
-    // Init Trees
-    int treeCount = (8 * intensity).round().clamp(4, 12);
-    for (int i = 0; i < treeCount; i++) {
-      state.trees!.add(_Tree(
-        x: size.width * (0.1 + i * 0.1) + (rng.nextDouble() - 0.5) * 50,
-        y: size.height * (0.6 + (i % 3) * 0.05),
-        size: 12 + i * 2.0,
-        swayOffset: rng.nextDouble() * math.pi * 2,
-      ));
-    }
-
-    // Init Flowers
-    int flowerCount = (20 * intensity).round().clamp(10, 40);
-    for (int i = 0; i < flowerCount; i++) {
-      final colors = [_flowerPink, accentColor, primaryColor, _softPeach];
-      state.flowers!.add(_Flower(
-        x: rng.nextDouble() * size.width,
-        y: size.height * (0.75 + rng.nextDouble() * 0.2),
-        size: 2 + rng.nextDouble() * 4,
-        swayOffset: rng.nextDouble() * math.pi * 2,
-        swaySpeed: 1 + rng.nextDouble(),
-        color: colors[rng.nextInt(colors.length)],
-      ));
-    }
-
-    // Init Pollen
-    int pollenCount = (30 * intensity).round().clamp(10, 50);
-    for (int i = 0; i < pollenCount; i++) {
-      state.pollen!.add(_Pollen(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height,
-        speedX: 5 + rng.nextDouble() * 10,
-        speedY: 2 + rng.nextDouble() * 5,
-        size: 1 + rng.nextDouble() * 2,
-        phase: rng.nextDouble() * math.pi * 2,
-      ));
+    _paintMacaronHillsTreesAndWildflowers(canvas, size, theta, scale, compact);
+    if (scale > 0.05) {
+      _paintPollen(canvas, size, theta, scale, compact);
     }
   }
 
-  void _paintSky(Canvas canvas, Size size) {
+  void _paintSherbetSkyAndSun(Canvas canvas, Size size, double scale) {
     final rect = Offset.zero & size;
-    final skyGradient = Paint()
-      ..shader = ui.Gradient.linear(
-        Alignment.topCenter.withinRect(rect),
-        Alignment.bottomCenter.withinRect(rect),
-        [
-          _skyBlue.withValues(alpha: 0.6),
-          _lavenderMist.withValues(alpha: 0.4),
-          _softPeach.withValues(alpha: 0.3),
-          Colors.white.withValues(alpha: 0.8),
-        ],
-        [0.0, 0.3, 0.6, 1.0],
-      );
-    canvas.drawRect(rect, skyGradient);
-  }
-
-  void _paintSun(Canvas canvas, Size size) {
-    final sunCenter = Offset(size.width * 0.75, size.height * 0.25);
-    final sunRadius = 40 * intensity;
-    // Gentle breathing sun
-    final sunPulse = 0.95 + 0.05 * math.sin(state.time * 0.5);
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    // Sun glow
-    paint
-      ..color = _sunYellow.withValues(alpha: 0.6 * intensity)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
-    canvas.drawCircle(sunCenter, sunRadius * 2.5 * sunPulse, paint);
-
-    // Sun body
-    paint
-      ..color = _sunYellow.withValues(alpha: 0.8 * intensity)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-    canvas.drawCircle(sunCenter, sunRadius * sunPulse, paint);
-
-    // Sun core
-    paint
-      ..color = Colors.white.withValues(alpha: 0.9 * intensity)
-      ..maskFilter = null;
-    canvas.drawCircle(sunCenter, sunRadius * 0.6 * sunPulse, paint);
-  }
-
-  void _updateAndPaintClouds(Canvas canvas, Size size, double dt) {
-    if (state.clouds == null) return;
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (var cloud in state.clouds!) {
-      // Update
-      cloud.x += cloud.speed * dt * intensity;
-
-      // Wrap
-      if (cloud.x > size.width + cloud.size * 2) {
-        cloud.x = -cloud.size * 2;
-        cloud.y = size.height * (0.05 + _rng.nextDouble() * 0.25);
-      }
-
-      // Paint
-      paint.color = Colors.white.withValues(alpha: 0.8);
-      _drawCloud(canvas, paint, Offset(cloud.x, cloud.y), cloud.size * intensity, cloud.puffiness);
-    }
-  }
-
-  void _drawCloud(Canvas canvas, Paint paint, Offset center, double size, double puffiness) {
-    // Main cloud body with multiple overlapping circles
-    // Use consistent offsets to avoid jitter
-    canvas.drawCircle(center, size, paint);
-    canvas.drawCircle(center + Offset(-size * 0.4 * puffiness, -size * 0.2), size * 0.8, paint);
-    canvas.drawCircle(center + Offset(size * 0.3 * puffiness, -size * 0.1), size * 0.7, paint);
-    canvas.drawCircle(center + Offset(size * 0.1, size * 0.3 * puffiness), size * 0.6, paint);
-    canvas.drawCircle(center + Offset(-size * 0.2, size * 0.2), size * 0.5, paint);
-  }
-
-  void _paintDistantHills(Canvas canvas, Size size) {
-    // Generate paths once to ensure hills don't jitter
-    if (state.hillPaths!.isEmpty) {
-      int hillLayers = (4 * intensity).round().clamp(2, 6);
-      final rng = math.Random(12345);
-
-      for (int layer = 0; layer < hillLayers; layer++) {
-        final hillHeight = size.height * (0.3 + layer * 0.1);
-        final baseY = size.height - hillHeight;
-        final path = Path();
-        path.moveTo(0, size.height);
-        path.lineTo(0, baseY);
-
-        // Create rolling hills
-        for (int i = 0; i <= 10; i++) {
-          final x = (i / 10) * size.width;
-          final noise = math.sin(i * 0.8 + layer) * 40 * intensity + math.cos(i * 0.3) * 20 * intensity;
-          final y = baseY + noise;
-
-          if (i == 0) {
-            path.lineTo(x, y);
-          } else {
-            final prevX = ((i - 1) / 10) * size.width;
-            final prevNoise =
-                math.sin((i - 1) * 0.8 + layer) * 40 * intensity + math.cos((i - 1) * 0.3) * 20 * intensity;
-            final prevY = baseY + prevNoise;
-
-            final controlX = (prevX + x) / 2;
-            final controlY = (prevY + y) / 2 - 10;
-            path.quadraticBezierTo(controlX, controlY, x, y);
-          }
-        }
-        path.lineTo(size.width, size.height);
-        path.close();
-        state.hillPaths!.add(path);
-      }
-    }
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (int layer = 0; layer < state.hillPaths!.length; layer++) {
-      final hillOpacity = (0.6 - layer * 0.1) * intensity;
-      final hillColors = [_hillGreen, _softMint, primaryColor.withValues(alpha: 0.3), _lavenderMist];
-      paint.color = hillColors[layer % hillColors.length].withValues(alpha: hillOpacity);
-
-      canvas.drawPath(state.hillPaths![layer], paint);
-    }
-  }
-
-  void _paintTrees(Canvas canvas, Size size) {
-    if (state.trees == null) return;
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    int i = 0;
-    for (var tree in state.trees!) {
-      final treeX = tree.x;
-      final treeY = tree.y;
-
-      // Gentle tree sway based on continuous time
-      final swayX = treeX + math.sin(state.time * 0.8 + tree.swayOffset) * 3 * intensity;
-
-      final treeOpacity = (0.5 + 0.2 * math.sin(tree.swayOffset)) * intensity;
-
-      // Tree colors
-      final treeColors = [_hillGreen, _softMint, primaryColor.withValues(alpha: 0.4)];
-      paint.color = treeColors[i % treeColors.length].withValues(alpha: treeOpacity);
-
-      // Simple tree shape
-      _drawSimpleTree(canvas, paint, Offset(swayX, treeY), tree.size * intensity);
-      i++;
-    }
-  }
-
-  void _drawSimpleTree(Canvas canvas, Paint paint, Offset base, double size) {
-    // Tree crown (circle)
-    canvas.drawCircle(base + Offset(0, -size), size * 0.8, paint);
-
-    // Tree trunk
-    paint.color = const Color(0xFFD2B48C).withValues(alpha: 0.3 * intensity); // Tan
     canvas.drawRect(
-      Rect.fromCenter(
-        center: base + Offset(0, -size * 0.3),
-        width: size * 0.2,
-        height: size * 0.6,
-      ),
-      paint,
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFE3F1FF),
+            Color(0xFFF1E8FA),
+            Color(0xFFFDEEE8),
+            Color(0xFFFAF6F9),
+          ],
+          stops: [0.0, 0.34, 0.68, 1.0],
+        ).createShader(rect),
+    );
+
+    // Warm buttercream morning sun in upper right
+    final sunCenter = Offset(size.width * 0.79, size.height * 0.19);
+    final sunR = (size.shortestSide * 0.062).clamp(11.0, 42.0);
+    final haloR = sunR * 3.4;
+
+    canvas.drawCircle(
+      sunCenter,
+      haloR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFF7D1).withValues(alpha: (0.76 * scale).clamp(0.0, 0.88)),
+            const Color(0xFFFDE5D0).withValues(alpha: (0.28 * scale).clamp(0.0, 0.38)),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.44, 1.0],
+        ).createShader(Rect.fromCircle(center: sunCenter, radius: haloR)),
+    );
+
+    canvas.drawCircle(
+      sunCenter,
+      sunR,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [
+            Color(0xFFFFFFFF),
+            Color(0xFFFFF4C7),
+          ],
+        ).createShader(Rect.fromCircle(center: sunCenter, radius: sunR)),
     );
   }
 
-  void _paintMeadow(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
+  void _paintMarshmallowClouds(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    const clouds = [
+      (0.38, 0.16, 0.13, 0.0),
+      (0.71, 0.25, 0.14, 2.2),
+      (0.14, 0.23, 0.11, 4.4),
+    ];
+    final list = compact ? clouds.take(2) : clouds;
 
-    // Ground layer
-    final meadowY = size.height * 0.75;
-    final meadowRect = Rect.fromLTWH(0, meadowY, size.width, size.height - meadowY);
+    for (final (cxFrac, cyFrac, wFrac, phase) in list) {
+      final drift = math.sin(theta + phase) * size.width * 0.025;
+      final cx = size.width * cxFrac + drift;
+      final cy = size.height * cyFrac;
+      final cw = (size.width * wFrac).clamp(32.0, 136.0);
+      final ch = cw * 0.30;
+      final paint = Paint()..color = Colors.white.withValues(alpha: (0.76 * scale).clamp(0.0, 0.84));
 
-    paint.color = _softMint.withValues(alpha: 0.3 * intensity);
-    canvas.drawRect(meadowRect, paint);
-
-    // Grass texture with gentle waves
-    paint.style = PaintingStyle.stroke;
-    paint.strokeWidth = 1 * intensity;
-
-    for (int i = 0; i < (size.width / 8).round(); i++) {
-      final x = i * 8.0;
-      final grassHeight = 10 + math.sin(i * 0.2) * 5 * intensity;
-      // Waving grass
-      final grassSway = math.sin(state.time + i * 0.1) * 3 * intensity;
-      final grassY = meadowY + math.sin(i * 0.1) * 3 * intensity;
-
-      paint.color = _hillGreen.withValues(alpha: 0.4 * intensity);
-
-      // Draw bent grass blade
-      final path = Path();
-      path.moveTo(x, grassY);
-      path.quadraticBezierTo(x + grassSway, grassY + grassHeight * 0.5, x + grassSway * 1.5, grassY + grassHeight);
-
-      canvas.drawPath(path, paint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(cx, cy + ch * 0.12), width: cw, height: ch * 0.76),
+          Radius.circular(ch * 0.42),
+        ),
+        paint,
+      );
+      canvas.drawCircle(Offset(cx - cw * 0.22, cy - ch * 0.06), ch * 0.56, paint);
+      canvas.drawCircle(Offset(cx + cw * 0.04, cy - ch * 0.22), ch * 0.68, paint);
+      canvas.drawCircle(Offset(cx + cw * 0.26, cy - ch * 0.04), ch * 0.48, paint);
     }
   }
 
-  void _paintFlowers(Canvas canvas, Size size) {
-    if (state.flowers == null) return;
+  void _paintHotAirBalloons(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    // Hero lilac-and-peach balloon on left + smaller mint-and-blush balloon on right
+    final heroR = (size.shortestSide * (compact ? 0.052 : 0.046)).clamp(10.0, 36.0);
+    _drawHotAirBalloon(
+      canvas,
+      Offset(
+        size.width * (0.20 + math.sin(theta + 0.5) * 0.016),
+        size.height * (0.31 + math.cos(theta + 0.5) * 0.022),
+      ),
+      heroR,
+      outerColor: const Color(0xFFC8B2EE),
+      stripeColor: const Color(0xFFF8C2D0),
+      basketColor: const Color(0xFFC8A58B),
+      alpha: (0.88 * scale).clamp(0.0, 0.94),
+    );
 
-    final paint = Paint()..style = PaintingStyle.fill;
+    if (!compact) {
+      _drawHotAirBalloon(
+        canvas,
+        Offset(
+          size.width * (0.64 + math.cos(theta + 2.8) * 0.014),
+          size.height * (0.26 + math.sin(theta + 2.8) * 0.018),
+        ),
+        heroR * 0.66,
+        outerColor: const Color(0xFFAEE2C6),
+        stripeColor: const Color(0xFFBEDEFB),
+        basketColor: const Color(0xFFC8A58B),
+        alpha: (0.82 * scale).clamp(0.0, 0.90),
+      );
+    }
+  }
 
-    for (var flower in state.flowers!) {
-      // Gentle flower sway
-      final swayX = flower.x + math.sin(state.time * flower.swaySpeed + flower.swayOffset) * 2 * intensity;
+  void _drawHotAirBalloon(
+    Canvas canvas,
+    Offset center,
+    double r, {
+    required Color outerColor,
+    required Color stripeColor,
+    required Color basketColor,
+    required double alpha,
+  }) {
+    final cx = center.dx;
+    final cy = center.dy;
 
-      final bloom = 0.5 * (1 + math.sin(state.time * 0.5 + flower.swayOffset)); // 0..1 pulse
+    // Balloon envelope silhouette
+    final envelope = Path()
+      ..moveTo(cx, cy - r * 1.05)
+      ..cubicTo(cx + r * 1.18, cy - r * 1.0, cx + r * 1.12, cy + r * 0.42, cx + r * 0.36, cy + r * 1.04)
+      ..lineTo(cx - r * 0.36, cy + r * 1.04)
+      ..cubicTo(cx - r * 1.12, cy + r * 0.42, cx - r * 1.18, cy - r * 1.0, cx, cy - r * 1.05)
+      ..close();
 
-      if (bloom > 0.3) {
-        paint.color = flower.color.withValues(alpha: 0.6 * bloom * intensity);
+    canvas.drawPath(envelope, Paint()..color = outerColor.withValues(alpha: alpha));
 
-        // Simple flower (small circle)
-        canvas.drawCircle(Offset(swayX, flower.y), flower.size * bloom * intensity, paint);
+    // Inner striped gore panels
+    final midGore = Path()
+      ..moveTo(cx, cy - r * 1.05)
+      ..cubicTo(cx + r * 0.56, cy - r * 0.90, cx + r * 0.52, cy + r * 0.42, cx + r * 0.18, cy + r * 1.04)
+      ..lineTo(cx - r * 0.18, cy + r * 1.04)
+      ..cubicTo(cx - r * 0.52, cy + r * 0.42, cx - r * 0.56, cy - r * 0.90, cx, cy - r * 1.05)
+      ..close();
+    canvas.drawPath(midGore, Paint()..color = stripeColor.withValues(alpha: alpha));
 
-        // Flower center
-        paint.color = _sunYellow.withValues(alpha: 0.8 * bloom * intensity);
-        canvas.drawCircle(Offset(swayX, flower.y), flower.size * 0.3 * bloom * intensity, paint);
+    // Center cream highlight rib
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(cx, cy - r * 0.04), width: r * 0.34, height: r * 1.85),
+      Paint()..color = const Color(0xFFFFFBF4).withValues(alpha: alpha * 0.72),
+    );
+
+    // Subtle rim outline
+    canvas.drawPath(
+      envelope,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85
+        ..color = Colors.white.withValues(alpha: alpha * 0.75),
+    );
+
+    // Rigging cables & wicker basket
+    final ropePaint = Paint()
+      ..strokeWidth = 0.8
+      ..color = primaryColor.withValues(alpha: alpha * 0.42);
+    canvas.drawLine(Offset(cx - r * 0.24, cy + r * 1.04), Offset(cx - r * 0.18, cy + r * 1.44), ropePaint);
+    canvas.drawLine(Offset(cx + r * 0.24, cy + r * 1.04), Offset(cx + r * 0.18, cy + r * 1.44), ropePaint);
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(cx, cy + r * 1.58), width: r * 0.52, height: r * 0.34),
+        Radius.circular(r * 0.08),
+      ),
+      Paint()..color = basketColor.withValues(alpha: alpha),
+    );
+  }
+
+  void _paintMacaronHillsTreesAndWildflowers(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final w = size.width;
+    final h = size.height;
+
+    // 1. Far lavender-blue hill
+    final farHill = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.77)
+      ..quadraticBezierTo(w * 0.24, h * 0.68, w * 0.52, h * 0.76)
+      ..quadraticBezierTo(w * 0.78, h * 0.82, w, h * 0.72)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(farHill, Paint()..color = const Color(0xFFDFD7F5));
+
+    // 2. Mid pistachio-mint meadow hill
+    final midHill = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.83)
+      ..quadraticBezierTo(w * 0.30, h * 0.76, w * 0.60, h * 0.84)
+      ..quadraticBezierTo(w * 0.84, h * 0.89, w, h * 0.80)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(midHill, Paint()..color = const Color(0xFFCBEBD8));
+
+    // 5 charming storybook pastel tree puffs perched along the mid hill
+    if (!compact) {
+      const trees = [
+        (0.10, 0.815, 16.0, Color(0xFFAEE0C4), 0.2),
+        (0.16, 0.805, 12.5, Color(0xFFBBE6CE), 1.4),
+        (0.84, 0.840, 15.0, Color(0xFFAEE0C4), 2.7),
+        (0.90, 0.825, 18.0, Color(0xFFC9BBE9), 4.0),
+        (0.95, 0.815, 13.0, Color(0xFFF6C2D0), 5.1),
+      ];
+      for (final (tx, ty, r, color, phase) in trees) {
+        final cx = w * tx;
+        final cy = h * ty;
+        final sway = math.sin(theta + phase) * 1.4;
+
+        // Warm slender trunk
+        canvas.drawLine(
+          Offset(cx, cy + r * 0.2),
+          Offset(cx + sway * 0.3, cy - r * 0.8),
+          Paint()
+            ..strokeWidth = (r * 0.16).clamp(2.0, 3.6)
+            ..strokeCap = StrokeCap.round
+            ..color = const Color(0xFFC4A796).withValues(alpha: 0.75),
+        );
+
+        // Soft double-puff canopy
+        final crownPaint = Paint()..color = color.withValues(alpha: (0.86 * scale).clamp(0.0, 0.94));
+        canvas.drawCircle(Offset(cx + sway, cy - r * 1.05), r * 0.72, crownPaint);
+        canvas.drawCircle(Offset(cx + sway - r * 0.35, cy - r * 0.82), r * 0.48, crownPaint);
+        canvas.drawCircle(Offset(cx + sway + r * 0.36, cy - r * 0.86), r * 0.45, crownPaint);
+      }
+    }
+
+    // 3. Foreground sage-cream meadow slope
+    final foreMeadow = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.89)
+      ..quadraticBezierTo(w * 0.34, h * 0.85, w * 0.66, h * 0.91)
+      ..quadraticBezierTo(w * 0.86, h * 0.94, w, h * 0.88)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(foreMeadow, Paint()..color = const Color(0xFFD9EFDE));
+
+    // 12 upright meadow wildflowers swaying serenely
+    if (!compact) {
+      const flowers = [
+        (0.08, 0.92, 4.2, Color(0xFFF4B3C4), 0.3),
+        (0.15, 0.94, 3.6, Color(0xFFC7B2ED), 1.1),
+        (0.23, 0.90, 4.4, Color(0xFFFFE599), 2.0),
+        (0.31, 0.93, 3.8, Color(0xFFF4B3C4), 2.9),
+        (0.39, 0.91, 4.0, Color(0xFFC7B2ED), 3.8),
+        (0.47, 0.95, 3.5, Color(0xFFBCE0FB), 4.6),
+        (0.55, 0.92, 4.3, Color(0xFFF4B3C4), 5.4),
+        (0.63, 0.94, 3.8, Color(0xFFFFE599), 0.8),
+        (0.71, 0.92, 4.1, Color(0xFFC7B2ED), 1.9),
+        (0.79, 0.95, 3.6, Color(0xFFF4B3C4), 3.1),
+        (0.87, 0.93, 4.2, Color(0xFFBCE0FB), 4.2),
+        (0.93, 0.91, 3.7, Color(0xFFFFE599), 5.2),
+      ];
+      final stemPaint = Paint()
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFF7CB697).withValues(alpha: 0.65);
+
+      for (final (fx, fy, r, color, phase) in flowers) {
+        final bx = w * fx;
+        final by = h * fy;
+        final sway = math.sin(theta + phase) * 2.0;
+        final head = Offset(bx + sway, by - r * 2.3);
+
+        canvas.drawLine(Offset(bx, by), head, stemPaint);
+        canvas.drawCircle(head, r, Paint()..color = color.withValues(alpha: (0.84 * scale).clamp(0.0, 0.92)));
+        canvas.drawCircle(head, r * 0.42, Paint()..color = const Color(0xFFFFF5CC));
       }
     }
   }
 
-  void _updateAndPaintPollen(Canvas canvas, Size size, double dt) {
-    if (state.pollen == null) return;
+  void _paintPollen(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final list = compact ? _pollen.take(5) : _pollen;
+    for (final p in list) {
+      final cx = size.width * p.x + math.sin(theta + p.phase) * p.driftX;
+      final cy = size.height * p.y + math.cos(theta + p.phase) * p.driftY;
+      final pulse = 0.42 + 0.58 * (0.5 + 0.5 * math.sin(theta * p.cycles + p.phase));
+      final color = p.isLilac ? const Color(0xFFCBB6EE) : const Color(0xFFFFE6A3);
+      final alpha = (0.55 * pulse * scale).clamp(0.0, 0.72);
 
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (var particle in state.pollen!) {
-      // Update
-      particle.x += particle.speedX * dt * intensity;
-      particle.y += math.sin(state.time + particle.phase) * particle.speedY * dt * intensity;
-
-      // Wrap
-      if (particle.x > size.width) particle.x = 0;
-      if (particle.y > size.height) particle.y = 0;
-      if (particle.y < 0) particle.y = size.height;
-
-      // Draw
-      final alpha = 0.3 + 0.2 * math.sin(state.time * 2 + particle.phase);
-      paint.color = Colors.white.withValues(alpha: alpha * intensity);
-      canvas.drawCircle(Offset(particle.x, particle.y), particle.size, paint);
-    }
-  }
-
-  void _paintAtmosphere(Canvas canvas, Size size) {
-    // Soft atmospheric haze
-    final rect = Offset.zero & size;
-
-    final atmosphereGradient = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(size.width * 0.5, 0), // Top center
-        size.height,
-        [
-          Colors.white.withValues(alpha: 0.2 * intensity),
-          _lavenderMist.withValues(alpha: 0.1 * intensity),
-          Colors.transparent,
-        ],
-        [0.0, 0.6, 1.0],
-      );
-
-    canvas.drawRect(rect, atmosphereGradient);
-
-    // Gentle morning mist balls drifting
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.1 * intensity)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
-
-    for (int i = 0; i < 3; i++) {
-      // Slow scrolling mist
-      final mistX = (size.width * (0.2 + i * 0.3) + state.time * 10) % (size.width + 200) - 100;
-      final mistY = size.height * (0.6 + i * 0.1);
-      final mistSize = (60 + i * 20) * intensity;
-
-      canvas.drawCircle(Offset(mistX, mistY), mistSize, paint);
+      canvas.drawCircle(Offset(cx, cy), p.radius, Paint()..color = color.withValues(alpha: alpha));
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ScenicPastelPainter oldDelegate) {
-    return animationEnabled;
-  }
+  bool shouldRepaint(covariant _PastelPainter oldDelegate) =>
+      oldDelegate.intensity != intensity ||
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.accentColor != accentColor;
 }

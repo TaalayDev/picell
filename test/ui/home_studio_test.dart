@@ -24,7 +24,40 @@ final _projects = [
     ),
 ];
 
-bool _themed(ThemeType type) => AppTheme.fromType(type).flagship?.cardBuilder != null;
+AppTheme _unthemedAppTheme() {
+  final base = AppTheme.fromType(ThemeType.darkMode);
+  return AppTheme(
+    type: base.type,
+    isDark: base.isDark,
+    primaryColor: base.primaryColor,
+    primaryVariant: base.primaryVariant,
+    onPrimary: base.onPrimary,
+    accentColor: base.accentColor,
+    onAccent: base.onAccent,
+    background: base.background,
+    surface: base.surface,
+    surfaceVariant: base.surfaceVariant,
+    textPrimary: base.textPrimary,
+    textSecondary: base.textSecondary,
+    textDisabled: base.textDisabled,
+    divider: base.divider,
+    toolbarColor: base.toolbarColor,
+    error: base.error,
+    success: base.success,
+    warning: base.warning,
+    gridLine: base.gridLine,
+    gridBackground: base.gridBackground,
+    canvasBackground: base.canvasBackground,
+    selectionOutline: base.selectionOutline,
+    selectionFill: base.selectionFill,
+    activeIcon: base.activeIcon,
+    inactiveIcon: base.inactiveIcon,
+    textTheme: base.textTheme,
+    primaryFontWeight: base.primaryFontWeight,
+    geometry: AppThemeGeometry.defaults,
+    flagship: null,
+  );
+}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -41,7 +74,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     child: MaterialApp(
-      theme: (theme ?? AppTheme.fromType(ThemeType.values.firstWhere((t) => !_themed(t)))).themeData,
+      theme: (theme ?? _unthemedAppTheme()).themeData,
       localizationsDelegates: Strings.localizationsDelegates,
       supportedLocales: Strings.supportedLocales,
       home: Scaffold(

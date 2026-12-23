@@ -44,84 +44,112 @@ Project _makeProject({int id = 404, int width = 32, int height = 32, int frameCo
   );
 }
 
+AppTheme _buildSyntheticNonFlagshipTheme() {
+  final base = _buildThemeOffline(ThemeType.bioluminescentBrutalism);
+  return AppTheme(
+    type: base.type,
+    isDark: base.isDark,
+    primaryColor: base.primaryColor,
+    primaryVariant: base.primaryVariant,
+    onPrimary: base.onPrimary,
+    accentColor: base.accentColor,
+    onAccent: base.onAccent,
+    background: base.background,
+    surface: base.surface,
+    surfaceVariant: base.surfaceVariant,
+    textPrimary: base.textPrimary,
+    textSecondary: base.textSecondary,
+    textDisabled: base.textDisabled,
+    divider: base.divider,
+    toolbarColor: base.toolbarColor,
+    error: base.error,
+    success: base.success,
+    warning: base.warning,
+    gridLine: base.gridLine,
+    gridBackground: base.gridBackground,
+    canvasBackground: base.canvasBackground,
+    selectionOutline: base.selectionOutline,
+    selectionFill: base.selectionFill,
+    activeIcon: base.activeIcon,
+    inactiveIcon: base.inactiveIcon,
+    textTheme: base.textTheme,
+    primaryFontWeight: base.primaryFontWeight,
+    geometry: AppThemeGeometry.defaults,
+    flagship: null,
+  );
+}
+
 void main() {
   setUpAll(() => PvTokens.useDesignFonts = false);
   tearDownAll(() => PvTokens.useDesignFonts = true);
 
-  group('HomeProjectCard across non-flagship themes', () {
-    for (final type in const [
-      ThemeType.dataStream,
-      ThemeType.bioluminescentBrutalism,
-      ThemeType.pastel,
-    ]) {
-      testWidgets('${type.displayName} renders card shell, hover lift, tap-on-title, NF badge, and Duplicate menu',
-          (tester) async {
-        final theme = _buildThemeOffline(type);
-        var openCount = 0;
-        var duplicateCount = 0;
-        void noop(Project _) {}
+  group('HomeProjectCard fallback when flagship config is absent', () {
+    testWidgets('renders card shell, hover lift, tap-on-title, NF badge, and Duplicate menu', (tester) async {
+      final theme = _buildSyntheticNonFlagshipTheme();
+      var openCount = 0;
+      var duplicateCount = 0;
+      void noop(Project _) {}
 
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: Strings.localizationsDelegates,
-            supportedLocales: Strings.supportedLocales,
-            theme: theme.themeData,
-            home: Scaffold(
-              body: ProjectDuplicateScope(
-                onDuplicate: (_) => duplicateCount++,
-                child: Center(
-                  child: SizedBox(
-                    width: 210,
-                    child: HomeProjectCard(
-                      project: _makeProject(frameCount: 6, synced: true),
-                      actions: HomeProjectActions(
-                        open: (_) => openCount++,
-                        delete: noop,
-                        rename: noop,
-                        upload: noop,
-                        update: noop,
-                        deleteCloud: noop,
-                        duplicate: (_) => duplicateCount++,
-                      ),
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: Strings.localizationsDelegates,
+          supportedLocales: Strings.supportedLocales,
+          theme: theme.themeData,
+          home: Scaffold(
+            body: ProjectDuplicateScope(
+              onDuplicate: (_) => duplicateCount++,
+              child: Center(
+                child: SizedBox(
+                  width: 210,
+                  child: HomeProjectCard(
+                    project: _makeProject(frameCount: 6, synced: true),
+                    actions: HomeProjectActions(
+                      open: (_) => openCount++,
+                      delete: noop,
+                      rename: noop,
+                      upload: noop,
+                      update: noop,
+                      deleteCloud: noop,
+                      duplicate: (_) => duplicateCount++,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        );
-        await tester.pump();
+        ),
+      );
+      await tester.pump();
 
-        expect(find.text('Animated Knight'), findsOneWidget);
-        expect(find.text('6F'), findsOneWidget);
+      expect(find.text('Animated Knight'), findsOneWidget);
+      expect(find.text('6F'), findsOneWidget);
 
-        // Hover over card cleanly.
-        final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await gesture.addPointer(location: Offset.zero);
-        addTearDown(gesture.removePointer);
-        await gesture.moveTo(tester.getCenter(find.byType(HomeProjectCard)));
-        await tester.pump(const Duration(milliseconds: 200));
-        await gesture.moveTo(Offset.zero);
-        await tester.pump(const Duration(milliseconds: 200));
+      // Hover over card cleanly.
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(tester.getCenter(find.byType(HomeProjectCard)));
+      await tester.pump(const Duration(milliseconds: 200));
+      await gesture.moveTo(Offset.zero);
+      await tester.pump(const Duration(milliseconds: 200));
 
-        // Tapping the project title opens the project (full-card click target).
-        await tester.tap(find.text('Animated Knight'));
-        await tester.pump();
-        expect(openCount, 1);
+      // Tapping the project title opens the project (full-card click target).
+      await tester.tap(find.text('Animated Knight'));
+      await tester.pump();
+      expect(openCount, 1);
 
-        // Menu offers Duplicate via ProjectDuplicateScope.
-        await tester.tap(find.byType(PopupMenuButton<String>));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Duplicate'));
-        await tester.pumpAndSettle();
-        expect(duplicateCount, 1);
-        expect(tester.takeException(), isNull);
-      });
-    }
+      // Menu offers Duplicate via ProjectDuplicateScope.
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+      expect(duplicateCount, 1);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('non-flagship HomeProjectGrid staggers portrait, square, and landscape cards by aspect ratio',
         (tester) async {
-      final theme = _buildThemeOffline(ThemeType.pastel);
+      final theme = _buildSyntheticNonFlagshipTheme();
       void noop(Project _) {}
       final actions = HomeProjectActions(
         open: noop,
@@ -172,7 +200,7 @@ void main() {
 
   group('ProjectCard & SidebarProjectListItem enhancements', () {
     testWidgets('ProjectCard renders theme-adaptive shell, SYNC pill, NF badge, hover, and tap', (tester) async {
-      final theme = _buildThemeOffline(ThemeType.pastel);
+      final theme = _buildThemeOffline(ThemeType.bioluminescentBrutalism);
       var tapped = 0;
 
       await tester.pumpWidget(
@@ -238,49 +266,8 @@ void main() {
     });
   });
 
-  group('Unified Duplicate menu parity across all 40 flagship cards', () {
-    for (final type in const [
-      ThemeType.retroWave,
-      ThemeType.cherryBlossom,
-      ThemeType.candyCarnival,
-      ThemeType.crystalline,
-      ThemeType.origami,
-      ThemeType.steampunk,
-      ThemeType.cosmic,
-      ThemeType.studioDark,
-      ThemeType.forest,
-      ThemeType.artDeco,
-      ThemeType.copperSteampunk,
-      ThemeType.prismatic,
-      ThemeType.pointillism,
-      ThemeType.artNouveau,
-      ThemeType.coralReef,
-      ThemeType.stainedGlass,
-      ThemeType.winterWonderland,
-      ThemeType.darkMode,
-      ThemeType.lightMode,
-      ThemeType.enchantedForest,
-      ThemeType.lofiNight,
-      ThemeType.gothic,
-      ThemeType.autumnHarvest,
-      ThemeType.toxicWaste,
-      ThemeType.dreamscape,
-      ThemeType.cyberpunk,
-      ThemeType.volcanic,
-      ThemeType.monochrome,
-      ThemeType.neon,
-      ThemeType.purpleRain,
-      ThemeType.goldenHour,
-      ThemeType.deepSea,
-      ThemeType.halloween,
-      ThemeType.midnight,
-      ThemeType.arcticAurora,
-      ThemeType.ocean,
-      ThemeType.sunset,
-      ThemeType.roseQuartzGarden,
-      ThemeType.emeraldForest,
-      ThemeType.iceCrystal,
-    ]) {
+  group('Unified Duplicate menu parity across all 43 flagship cards', () {
+    for (final type in ThemeType.values) {
       testWidgets('${type.displayName} flagship card exposes Duplicate via ProjectMenuButton', (tester) async {
         final theme = _buildThemeOffline(type);
         var duplicated = 0;

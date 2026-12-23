@@ -56,6 +56,9 @@ const _allFlagships = [
   ThemeType.roseQuartzGarden,
   ThemeType.emeraldForest,
   ThemeType.iceCrystal,
+  ThemeType.pastel,
+  ThemeType.dataStream,
+  ThemeType.bioluminescentBrutalism,
 ];
 
 void main() {
@@ -78,6 +81,11 @@ void main() {
       editedAt: now.subtract(const Duration(minutes: 20)),
     );
   }
+
+  test('every ThemeType in Picell (43/43) is registered as a flagship theme', () {
+    expect(_allFlagships.toSet(), equals(ThemeType.values.toSet()));
+    expect(ThemeType.lockedThemeTypes, isEmpty);
+  });
 
   for (final type in _allFlagships) {
     group('Flagship theme: ${type.displayName}', () {

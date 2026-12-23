@@ -43,14 +43,7 @@ enum ThemeType {
   bioluminescentBrutalism,
   studioDark;
 
-  // Flagship themes (retroWave, candyCarnival, cherryBlossom, steampunk,
-  // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk,
-  // prismatic, pointillism, artNouveau, coralReef, stainedGlass, winterWonderland,
-  // darkMode, lightMode, enchantedForest, lofiNight, gothic, autumnHarvest,
-  // toxicWaste, dreamscape, cyberpunk, volcanic, monochrome, neon, purpleRain,
-  // goldenHour, deepSea, halloween, midnight, arcticAurora, ocean, sunset,
-  // roseQuartzGarden, emeraldForest, iceCrystal) are intentionally excluded —
-  // they are always free.
+  // All 43 themes are flagship themes and intentionally unlocked (always free).
   static List<ThemeType> lockedThemeTypes = [];
 
   bool get isDark => [
@@ -75,6 +68,7 @@ enum ThemeType {
         ThemeType.crystalline,
         ThemeType.enchantedForest,
         ThemeType.stainedGlass,
+        ThemeType.dataStream,
         ThemeType.lofiNight,
         ThemeType.bioluminescentBrutalism,
         ThemeType.studioDark,
@@ -190,7 +184,7 @@ enum ThemeType {
       case ThemeType.sunset:
         return const Duration(seconds: 76);
       case ThemeType.pastel:
-        return const Duration(seconds: 20);
+        return const Duration(seconds: 76);
       case ThemeType.purpleRain:
         return const Duration(seconds: 64);
       case ThemeType.goldenHour:
@@ -237,6 +231,8 @@ enum ThemeType {
         return const Duration(seconds: 52);
       case ThemeType.stainedGlass:
         return const Duration(seconds: 56);
+      case ThemeType.dataStream:
+        return const Duration(seconds: 76);
       case ThemeType.candyCarnival:
         return const Duration(seconds: 48);
       case ThemeType.origami:
@@ -257,6 +253,8 @@ enum ThemeType {
         return const Duration(seconds: 76);
       case ThemeType.studioDark:
         return const Duration(seconds: 40);
+      case ThemeType.bioluminescentBrutalism:
+        return const Duration(seconds: 76);
       default:
         return const Duration(seconds: 10);
     }
