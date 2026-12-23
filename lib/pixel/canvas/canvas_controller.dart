@@ -32,8 +32,26 @@ class PixelCanvasController extends ChangeNotifier {
   bool _previewImageBuildRunning = false;
   int _previewRevision = 0;
   int _livePreviewRevision = -1;
+  int _imageGeneration = 0;
+  int _liveStrokeLength = 0;
+  int _buildingStrokeLength = 0;
+
+  // A completed effects image covers a stable prefix of the current stroke.
+  // The painter can show the tip immediately without blending that prefix twice.
+  int get pendingPreviewStart {
+    if (!hasEffectPreview) return 0;
+    return _strokeSource == null ? _previewPixels.length : _liveStrokeLength;
+  }
 
   List<PixelPoint<int>> _previewPixels = [];
+  // Changes whenever previously published geometry can no longer be reused.
+  Object? _strokeGeometry;
+  Object? get strokeGeometry => hasEffectPreview ? null : _strokeGeometry;
+  List<PixelPoint<int>>? _strokeSource;
+  SelectionRegion? _strokeSelection;
+  Layer? _strokeLayer;
+  // Source indices of visible cells, only needed for clipped strokes.
+  final List<int> _selectedIndices = [];
   Uint32List _cachedPixels = Uint32List(0);
 
   // Drawing state
@@ -147,9 +165,10 @@ class PixelCanvasController extends ChangeNotifier {
       _updateCachedPixels(
           cacheAll: needsFullCache, changedLayerIds: changedLayerIds);
 
+      final revision = _previewRevision;
       scheduleMicrotask(() {
-        // Clear preview pixels after canvas is updated
-        clearPreviewPixels();
+        // A rapid new stroke may already own the preview by this point.
+        if (revision == _previewRevision) clearPreviewPixels();
         // A committed gradient's preview stood in for the layer until now.
         if (_gradientStart == null && _gradientPreviewPixels != null) {
           setGradientPreviewPixels(null);
@@ -161,6 +180,7 @@ class PixelCanvasController extends ChangeNotifier {
 
   void setCurrentLayerIndex(int index) {
     if (_currentLayerIndex != index && index >= 0 && index < _layers.length) {
+      _clearPreviewPixels();
       _currentLayerIndex = index;
       _updateCachedPixels();
       notifyListeners();
@@ -177,7 +197,7 @@ class PixelCanvasController extends ChangeNotifier {
 
   void setZoomLevel(double zoom) {
     if (_zoomLevel != zoom) {
-      _zoomLevel = zoom.clamp(0.5, 10.0);
+      _zoomLevel = zoom.clamp(0.1, 20.0);
       notifyListeners();
     }
   }
@@ -189,14 +209,13 @@ class PixelCanvasController extends ChangeNotifier {
     }
   }
 
-  /// Atomically updates both zoom and offset in a single [notifyListeners] call,
-  /// halving the number of rebuilds per gesture frame compared to calling the
-  /// two setters separately.
+  /// The outer transform handles translation without repainting the artwork.
+  /// Scale still affects the stroke width of guides and selection handles.
   void setZoomAndOffset(double zoom, Offset offset) {
-    final clamped = zoom.clamp(0.5, 10.0);
-    if (_zoomLevel == clamped && _offset == offset) return;
-    _zoomLevel = clamped;
+    final clamped = zoom.clamp(0.1, 20.0);
     _offset = offset;
+    if (_zoomLevel == clamped) return;
+    _zoomLevel = clamped;
     notifyListeners();
   }
 
@@ -242,14 +261,24 @@ class PixelCanvasController extends ChangeNotifier {
       _previewImageUpdateTimer = null;
       if (!_needsLivePreviewImage) return;
       final revision = _previewRevision;
+      final generation = _imageGeneration;
+      final layer = currentLayer;
+      final source = _strokeSource;
+      final length = _previewPixels.length;
+      _buildingStrokeLength = length;
+      bool valid() => generation == _imageGeneration &&
+          identical(layer, currentLayer) &&
+          _needsLivePreviewImage &&
+          (revision == _previewRevision ||
+              (source != null && identical(source, _strokeSource)));
       _previewImageBuildRunning = true;
       try {
         final pixelsForPreview = await _buildPreviewLayerPixels();
-        if (revision != _previewRevision || _previewPixels.isEmpty) return;
+        if (!valid()) return;
 
         final image = await ImageHelper.createImageFromPixels(
             pixelsForPreview, width, height);
-        if (revision != _previewRevision || _previewPixels.isEmpty) {
+        if (!valid()) {
           image.dispose();
           return;
         }
@@ -257,10 +286,12 @@ class PixelCanvasController extends ChangeNotifier {
         _livePreviewImage?.dispose();
         _livePreviewImage = image;
         _livePreviewRevision = revision;
+        _liveStrokeLength = length;
         notifyListeners();
       } catch (e) {
         debugPrint('Preview image failed: $e');
       } finally {
+        _buildingStrokeLength = 0;
         _previewImageBuildRunning = false;
         if (_needsLivePreviewImage && revision != _previewRevision) {
           _schedulePreviewImageRebuild();
@@ -286,6 +317,8 @@ class PixelCanvasController extends ChangeNotifier {
   }
 
   void _clearLivePreviewImage() {
+    _imageGeneration++;
+    _liveStrokeLength = 0;
     _previewImageUpdateTimer?.cancel();
     _livePreviewImage?.dispose();
     _livePreviewImage = null;
@@ -302,6 +335,7 @@ class PixelCanvasController extends ChangeNotifier {
     _previewRevision++;
 
     // Keep old clear for now
+    _forgetStroke();
     _previewPixels = [];
 
     _updateCurrentLayerCache();
@@ -342,18 +376,80 @@ class PixelCanvasController extends ChangeNotifier {
     }
   }
 
+  void _forgetStroke() {
+    _strokeGeometry = null;
+    _strokeSource = null;
+    _strokeSelection = null;
+    _strokeLayer = null;
+    _selectedIndices.clear();
+  }
+
+  void setStrokePreview(List<PixelPoint<int>> pixels, int unchanged) {
+    final selection = _currentSelectionRegion;
+    if (!identical(pixels, _strokeSource) ||
+        !identical(selection, _strokeSelection) ||
+        !identical(currentLayer, _strokeLayer)) {
+      _clearLivePreviewImage();
+      unchanged = 0;
+      _strokeGeometry = Object();
+      _strokeSource = pixels;
+      _strokeSelection = selection;
+      _strokeLayer = currentLayer;
+      _selectedIndices.clear();
+      _previewPixels = [];
+    }
+    final previousLength = _previewPixels.length;
+    if (selection == null) {
+      _previewPixels.length = unchanged;
+    } else {
+      while (_selectedIndices.isNotEmpty && _selectedIndices.last >= unchanged) {
+        _selectedIndices.removeLast();
+        _previewPixels.removeLast();
+      }
+    }
+    if (_previewPixels.length < previousLength) _strokeGeometry = Object();
+    // A corrected corner may remove cells already baked into an image.
+    if (_previewPixels.length < _liveStrokeLength) {
+      _clearLivePreviewImage();
+    } else if (_previewPixels.length < _buildingStrokeLength) {
+      _imageGeneration++;
+    }
+    if (selection == null) {
+      _previewPixels.addAll(pixels.getRange(unchanged, pixels.length));
+    } else {
+      for (var i = unchanged; i < pixels.length; i++) {
+        final point = pixels[i];
+        if (selection.contains(point.x, point.y)) {
+          _selectedIndices.add(i);
+          _previewPixels.add(point);
+        }
+      }
+    }
+    _previewChanged();
+  }
+
   void setPreviewPixels(List<PixelPoint<int>> pixels) {
+    if (_strokeSource != null) _clearLivePreviewImage();
+    _forgetStroke();
     _previewPixels =
         List<PixelPoint<int>>.from(filterPixelsInSelection(pixels));
+    _previewChanged();
+  }
+
+  void _previewChanged() {
     _previewRevision++;
     _schedulePreviewImageRebuild();
     notifyListeners();
   }
 
-  // void clearPreviewPixels() {
-  //   _clearPreviewPixels();
-  //   notifyListeners();
-  // }
+  @override
+  void dispose() {
+    _clearPreviewPixels();
+    _gradientPreviewPixels = null;
+    _gradientPreviewRevision++;
+    _clearGradientPreviewImage();
+    super.dispose();
+  }
 
   void applyLayerCache() {
     _updateCurrentLayerCache();
@@ -549,6 +645,7 @@ class PixelCanvasController extends ChangeNotifier {
   void _clearPreviewPixels() {
     _clearLivePreviewImage();
     _previewRevision++;
+    _forgetStroke();
     _previewPixels = [];
   }
 

@@ -200,6 +200,9 @@ class PixelDrawDetails {
   final bool pixelPerfect;
   final Modifier? modifier;
   final Function(List<PixelPoint<int>>) onPixelsUpdated;
+  /// Synchronous freehand update. Only the suffix after the stable prefix
+  /// needs copying. The tool retains ownership of the mutable list.
+  final void Function(List<PixelPoint<int>>, int)? onStrokeUpdated;
 
   PixelPoint<int> get pixelPosition => _getPixelCoordinates(
         position,
@@ -220,6 +223,7 @@ class PixelDrawDetails {
     this.pixelPerfect = false,
     required this.modifier,
     required this.onPixelsUpdated,
+    this.onStrokeUpdated,
   });
 
   PixelPoint<int> _getPixelCoordinates(
@@ -263,6 +267,7 @@ class PixelDrawDetails {
       pixelPerfect: pixelPerfect ?? this.pixelPerfect,
       modifier: modifier != null ? modifier() : this.modifier,
       onPixelsUpdated: onPixelsUpdated ?? this.onPixelsUpdated,
+      onStrokeUpdated: onPixelsUpdated == null ? onStrokeUpdated : null,
     );
   }
 }

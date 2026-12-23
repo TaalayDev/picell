@@ -68,10 +68,18 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
   late final PixelCanvasHostRuntime _canvasRuntime;
   late final PixelCanvasSurfaceRuntime _surfaceRuntime;
   late final AnimationController _selectionAnimationController;
+  late bool _aboveGridThreshold;
+
+  void _checkGridThreshold() {
+    final above = widget.viewportController.scale >= widget.editorSettings.pixelGridMinZoom;
+    if (above != _aboveGridThreshold) setState(() => _aboveGridThreshold = above);
+  }
 
   @override
   void initState() {
     super.initState();
+    _aboveGridThreshold = widget.viewportController.scale >= widget.editorSettings.pixelGridMinZoom;
+    widget.viewportController.addListener(_checkGridThreshold);
     _selectionAnimationController =
         AnimationController(duration: const Duration(seconds: 1), vsync: this);
     _syncSelectionTicker();
@@ -122,6 +130,11 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
   @override
   void didUpdateWidget(covariant PixelCanvasSceneHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.viewportController != widget.viewportController) {
+      oldWidget.viewportController.removeListener(_checkGridThreshold);
+      widget.viewportController.addListener(_checkGridThreshold);
+    }
+    _aboveGridThreshold = widget.viewportController.scale >= widget.editorSettings.pixelGridMinZoom;
     _syncSelectionTicker();
     final sceneConfig = _buildSceneConfig();
     _canvasRuntime.update(
@@ -146,6 +159,7 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
 
   @override
   void dispose() {
+    widget.viewportController.removeListener(_checkGridThreshold);
     _selectionAnimationController.dispose();
     _surfaceRuntime.dispose();
     _canvasRuntime.dispose();
@@ -309,13 +323,11 @@ class _PixelCanvasSceneHostState extends ConsumerState<PixelCanvasSceneHost>
       inputMode: inputMode,
       twoFingerUndoEnabled: widget.editorSettings.twoFingerUndoEnabled,
       gridWidth: widget.editorSettings.showGrid &&
-              widget.viewportController.scale >=
-                  widget.editorSettings.pixelGridMinZoom
+              _aboveGridThreshold
           ? (widget.project.width < 64 ? widget.project.width : 64)
           : 0,
       gridHeight: widget.editorSettings.showGrid &&
-              widget.viewportController.scale >=
-                  widget.editorSettings.pixelGridMinZoom
+              _aboveGridThreshold
           ? (widget.project.height < 64 ? widget.project.height : 64)
           : 0,
       onionSkinFrames: widget.showPrevFrames

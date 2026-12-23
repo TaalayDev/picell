@@ -76,7 +76,6 @@ class PixelCanvasShortcutsWrapper extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isPanMode = useState(false);
     final isPipetteMode = useState(false);
     final previousTool = useState<PixelTool?>(null);
 
@@ -101,14 +100,7 @@ class PixelCanvasShortcutsWrapper extends HookConsumerWidget {
           options: result.conversionOptions,
         );
       },
-      onToolChanged: (tool) {
-        currentTool.value = tool;
-        if (isPanMode.value && tool != PixelTool.drag) {
-          isPanMode.value = false;
-        } else if (tool == PixelTool.drag) {
-          isPanMode.value = true;
-        }
-      },
+      onToolChanged: (tool) => currentTool.value = tool,
       onBrushSizeChanged: (size) {
         brushSize.value = size;
       },
@@ -126,27 +118,14 @@ class PixelCanvasShortcutsWrapper extends HookConsumerWidget {
       onSwapColors: () => swapPrimarySecondaryColors(ref, notifier),
       onDefaultColors: () => resetDefaultColors(ref, notifier),
       onToggleUI: toggleUI,
-      onPanStart: () {
-        if (!isPanMode.value) {
-          // Store the current tool before switching to pan mode
-          previousTool.value = currentTool.value;
-          currentTool.value = PixelTool.drag;
-          isPanMode.value = true;
-        }
-      },
-      onPanEnd: () {
-        if (isPanMode.value) {
-          // Restore the previous tool
-          currentTool.value = previousTool.value ?? PixelTool.pencil;
-          previousTool.value = null;
-          isPanMode.value = false;
-        }
-      },
+      onPanStart: viewportController.holdSpace,
+      onPanEnd: viewportController.releaseSpace,
+      onPanCancel: viewportController.cancelHand,
       onPipetteStart: () {
         // Alt is the subtract-from-selection modifier for selection tools —
         // don't hijack it into the eyedropper temp-switch.
         if (_isSelectionTool(currentTool.value)) return;
-        if (!isPipetteMode.value && !isPanMode.value) {
+        if (!isPipetteMode.value && !viewportController.handActive) {
           // Store the current tool before switching to pipette mode
           previousTool.value = currentTool.value;
           currentTool.value = PixelTool.eyedropper;

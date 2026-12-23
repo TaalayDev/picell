@@ -60,11 +60,9 @@ class CanvasGestureHandler {
   final Map<int, PointerEvent> _activePointers = {};
   bool _isRawPointerDrawing = false;
 
-  // Frame-coalesced drawing moves: high-rate input devices (120Hz+ touch,
-  // gaming mice, trackpads) deliver several move events per display frame.
-  // Tools interpolate from their previous point, so only the latest position
-  // per frame needs processing — the stroke stays continuous.
-  PixelDrawDetails? _pendingMoveDetails;
+  // Keep turns between frames for freehand tools. Endpoint-based tools
+  // still only need the most recent position.
+  List<PixelDrawDetails> _pendingMoves = [];
   PixelTool? _pendingMoveTool;
   bool _moveFlushScheduled = false;
 
@@ -76,9 +74,11 @@ class CanvasGestureHandler {
 
   bool _canDrawWithPointer(PointerDeviceKind kind) {
     if (inputMode == GestureInputMode.standard) return true;
-    return kind == PointerDeviceKind.stylus ||
-        kind == PointerDeviceKind.invertedStylus;
+    return _isStylus(kind);
   }
+
+  bool _isStylus(PointerDeviceKind kind) =>
+      kind == PointerDeviceKind.stylus || kind == PointerDeviceKind.invertedStylus;
 
   bool _shouldUseForNavigation(PointerDeviceKind kind) {
     if (inputMode == GestureInputMode.standard) return false;
@@ -113,8 +113,22 @@ class CanvasGestureHandler {
   });
 
   void _scheduleDrawingMove(PixelTool tool, PixelDrawDetails details) {
+    if (_pendingMoveTool != tool ||
+        (tool != PixelTool.pencil && tool != PixelTool.eraser)) {
+      _pendingMoves.clear();
+    }
+    if (_pendingMoves.isNotEmpty) {
+      final last = _pendingMoves.last;
+      if (last.pixelPosition == details.pixelPosition &&
+          last.strokeWidth == details.strokeWidth &&
+          last.brushShape == details.brushShape &&
+          last.pixelPerfect == details.pixelPerfect &&
+          last.modifier == details.modifier) {
+        return;
+      }
+    }
     _pendingMoveTool = tool;
-    _pendingMoveDetails = details;
+    _pendingMoves.add(details);
     if (_moveFlushScheduled) return;
     _moveFlushScheduled = true;
     SchedulerBinding.instance.scheduleFrameCallback((_) {
@@ -123,22 +137,25 @@ class CanvasGestureHandler {
     });
   }
 
-  /// Processes the latest buffered move immediately. Must run before a
-  /// stroke ends so its final segment isn't dropped.
+  /// Drain before release so the final segment uses the last sampled turn.
   void _flushPendingMove() {
     final tool = _pendingMoveTool;
-    final details = _pendingMoveDetails;
+    if (tool == null) return;
+    final moves = _pendingMoves;
+    _pendingMoves = [];
     _pendingMoveTool = null;
-    _pendingMoveDetails = null;
-    if (tool == null || details == null) return;
     if (_isRawPointerDrawing || _isSelectionDrawingActive || _isDrawingActive) {
-      toolManager.continueDrawing(tool, details);
+      if (tool == PixelTool.pencil || tool == PixelTool.eraser) {
+        toolManager.continueFreehand(tool, moves);
+      } else {
+        toolManager.continueDrawing(tool, moves.last);
+      }
     }
   }
 
   void _discardPendingMove() {
     _pendingMoveTool = null;
-    _pendingMoveDetails = null;
+    _pendingMoves.clear();
   }
 
   void handleScaleStart(ScaleStartDetails details, PixelTool currentTool,
@@ -287,6 +304,11 @@ class CanvasGestureHandler {
   void _handleTwoFingerStart(ScaleStartDetails details, PixelTool currentTool) {
     if (_isUnbatchedTool(currentTool) && _isDrawingActive) {
       _cancelSelectionDrawing(currentTool);
+    } else if (_isDrawingActive) {
+      _discardPendingMove();
+      controller.clearPreviewPixels();
+      (onCancelDrawing ?? onFinishDrawing).call();
+      _isDrawingActive = false;
     }
     _twoFingerStartFocalPoint = details.localFocalPoint;
     _twoFingerStartTimeMs = DateTime.now().millisecondsSinceEpoch;
@@ -379,6 +401,24 @@ class CanvasGestureHandler {
 
   void handlePointerDown(PointerDownEvent event, PixelTool currentTool,
       PixelDrawDetails drawDetails) {
+    // Touch contacts must not cancel a pen stroke or turn it into undo.
+    if (currentTool == PixelTool.pencil || currentTool == PixelTool.eraser) {
+      if (event.kind == PointerDeviceKind.touch &&
+          _activePointers.values.any((p) => _isStylus(p.kind))) {
+        return;
+      }
+      if (_isStylus(event.kind) &&
+          _activePointers.isNotEmpty &&
+          _activePointers.values.every((p) => p.kind == PointerDeviceKind.touch)) {
+        _discardPendingMove();
+        if (_isRawPointerDrawing) {
+          controller.clearPreviewPixels();
+          (onCancelDrawing ?? onFinishDrawing).call();
+        }
+        _activePointers.clear();
+        _resetPointerState();
+      }
+    }
     _activePointers[event.pointer] = event;
     final pointerCount = _activePointers.length;
 
@@ -405,7 +445,7 @@ class CanvasGestureHandler {
 
   void handlePointerUp(PointerUpEvent event, PixelTool currentTool,
       PixelDrawDetails drawDetails) {
-    _activePointers.remove(event.pointer);
+    if (_activePointers.remove(event.pointer) == null) return;
     final pointerCount = _activePointers.length;
 
     if (pointerCount == 0) {
@@ -667,12 +707,12 @@ class CanvasGestureHandler {
 
   void handlePointerCancel(PointerCancelEvent event, PixelTool currentTool,
       PixelDrawDetails drawDetails) {
+    if (_activePointers.remove(event.pointer) == null) return;
     _discardPendingMove();
-    _activePointers.remove(event.pointer);
 
     if (_activePointers.isEmpty) {
-      if (_isTwoFingerPotentiallyUndo && _twoFingerStartTimeMs != null) {
-        _handleUndoGesture(_twoFingerStartTimeMs!);
+      if (currentTool == PixelTool.drag && _panStartPosition != null) {
+        onPixelDragEnd?.call(_pixelDragDelta);
       }
       if (_isRawPointerDrawing) {
         controller.clearPreviewPixels();

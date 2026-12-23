@@ -27,12 +27,14 @@ import '../../app/theme/cherry_blossom.dart';
 import '../../app/theme/copper_steampunk.dart';
 import '../../app/theme/cosmic.dart';
 import '../../app/theme/cyberpunk.dart';
+import '../../app/theme/dark.dart';
 import '../../app/theme/deep_sea.dart';
 import '../../app/theme/dream_scape.dart';
 import '../../app/theme/emerald_forest.dart';
 import '../../app/theme/forest.dart';
 import '../../app/theme/golden_hour.dart';
 import '../../app/theme/ice_crystal.dart';
+import '../../app/theme/light.dart';
 import '../../app/theme/midnight.dart';
 import '../../app/theme/monochrome.dart';
 import '../../app/theme/neon.dart';
@@ -107,15 +109,15 @@ class AnimatedBackground extends HookConsumerWidget {
     switch (theme.type) {
       case ThemeType.volcanic:
         return LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.15)!,
             theme.background,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.14)!,
             Color.lerp(theme.background, theme.accentColor, 0.08)!,
-            theme.background,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.44, 0.80, 1.0],
         );
 
       case ThemeType.iceCrystal:
@@ -159,29 +161,28 @@ class AnimatedBackground extends HookConsumerWidget {
 
       case ThemeType.cyberpunk:
         return LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.15)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.08)!,
-            theme.background,
-            Color.lerp(theme.background, theme.primaryColor, 0.05)!,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.08)!,
+            Color.lerp(theme.background, theme.accentColor, 0.06)!,
           ],
-          stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+          stops: const [0.0, 0.45, 0.80, 1.0],
         );
 
       case ThemeType.goldenHour:
-        return RadialGradient(
-          center: Alignment.topRight,
-          radius: 1.8,
+        return LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.06)!,
+            theme.surface,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.03)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.80)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.74, 1.0],
         );
 
       case ThemeType.purpleRain:
@@ -189,12 +190,12 @@ class AnimatedBackground extends HookConsumerWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.05)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.12)!,
+            Color.lerp(theme.background, theme.accentColor, 0.07)!,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.42, 0.78, 1.0],
         );
 
       case ThemeType.pastel:
@@ -320,15 +321,14 @@ class AnimatedBackground extends HookConsumerWidget {
 
       case ThemeType.neon:
         return RadialGradient(
-          center: Alignment.center,
-          radius: 1.0,
+          center: const Alignment(0.30, -0.25),
+          radius: 1.45,
           colors: [
+            Color.lerp(theme.surface, theme.accentColor, 0.08)!,
+            Color.lerp(theme.background, theme.primaryColor, 0.07)!,
             theme.background,
-            Color.lerp(theme.background, theme.primaryColor, 0.08)!,
-            theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.05)!,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.46, 1.0],
         );
 
       case ThemeType.arcticAurora:
@@ -346,28 +346,28 @@ class AnimatedBackground extends HookConsumerWidget {
 
       case ThemeType.toxicWaste:
         return LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.2)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.1)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.10)!,
+            Color.lerp(theme.background, theme.accentColor, 0.05)!,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.44, 0.80, 1.0],
         );
 
       case ThemeType.dreamscape:
-        return RadialGradient(
-          center: Alignment.center,
-          radius: 2.0,
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.03)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            theme.surface,
+            Color.lerp(theme.background, theme.accentColor, 0.07)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.70, 1.0],
         );
 
       case ThemeType.deepSea:
@@ -375,12 +375,12 @@ class AnimatedBackground extends HookConsumerWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
-            theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
+            Color.lerp(theme.surfaceVariant, theme.accentColor, 0.12)!,
+            theme.surface,
+            Color.lerp(theme.background, theme.primaryColor, 0.05)!,
             theme.background,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.34, 0.72, 1.0],
         );
 
       case ThemeType.copperSteampunk:
@@ -458,6 +458,43 @@ class AnimatedBackground extends HookConsumerWidget {
           stops: const [0.0, 0.45, 1.0],
         );
 
+      case ThemeType.enchantedForest:
+        return RadialGradient(
+          center: const Alignment(0.45, -0.40),
+          radius: 1.45,
+          colors: [
+            Color.lerp(theme.surfaceVariant, theme.accentColor, 0.12)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.06)!,
+            theme.background,
+          ],
+          stops: const [0.0, 0.46, 1.0],
+        );
+
+      case ThemeType.lofiNight:
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.70)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.14)!,
+            Color.lerp(theme.background, theme.accentColor, 0.05)!,
+          ],
+          stops: const [0.0, 0.42, 0.78, 1.0],
+        );
+
+      case ThemeType.gothic:
+        return RadialGradient(
+          center: const Alignment(0.55, -0.65),
+          radius: 1.5,
+          colors: [
+            Color.lerp(theme.surfaceVariant, theme.accentColor, 0.08)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.06)!,
+            theme.background,
+          ],
+          stops: const [0.0, 0.42, 1.0],
+        );
+
       case ThemeType.emeraldForest:
         return RadialGradient(
           center: Alignment.topLeft,
@@ -485,41 +522,41 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.winterWonderland:
-        return RadialGradient(
-          center: Alignment.topCenter,
-          radius: 1.5,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.10)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            theme.surface,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.06)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.35, 0.72, 1.0],
         );
 
       case ThemeType.autumnHarvest:
-        return RadialGradient(
-          center: Alignment.topCenter,
-          radius: 1.5,
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
+            theme.surface,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.78)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.74, 1.0],
         );
       case ThemeType.halloween:
-        return RadialGradient(
-          center: Alignment.topCenter,
-          radius: 1.5,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.10)!,
+            Color.lerp(theme.background, theme.accentColor, 0.04)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.42, 0.78, 1.0],
         );
 
       case ThemeType.studioDark:
@@ -530,6 +567,42 @@ class AnimatedBackground extends HookConsumerWidget {
             theme.background,
             Color.lerp(theme.background, theme.surface, 0.35)!,
           ],
+        );
+
+      case ThemeType.darkMode:
+        return RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          radius: 1.45,
+          colors: [
+            Color.lerp(theme.surface, theme.primaryColor, 0.08)!,
+            Color.lerp(theme.background, theme.accentColor, 0.04)!,
+            theme.background,
+          ],
+          stops: const [0.0, 0.48, 1.0],
+        );
+
+      case ThemeType.lightMode:
+        return RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          radius: 1.45,
+          colors: [
+            theme.surface,
+            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.85)!,
+          ],
+          stops: const [0.0, 0.50, 1.0],
+        );
+
+      case ThemeType.monochrome:
+        return RadialGradient(
+          center: const Alignment(-0.55, -0.55),
+          radius: 1.55,
+          colors: [
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
+            theme.surface,
+            theme.background,
+          ],
+          stops: const [0.0, 0.42, 1.0],
         );
 
       default:
@@ -747,6 +820,18 @@ class AnimatedBackground extends HookConsumerWidget {
           intensity: intensity,
           enableAnimation: enableAnimation,
         );
+      case ThemeType.darkMode:
+        return DarkModeBackground(
+          theme: theme,
+          intensity: intensity,
+          enableAnimation: enableAnimation,
+        );
+      case ThemeType.lightMode:
+        return LightModeBackground(
+          theme: theme,
+          intensity: intensity,
+          enableAnimation: enableAnimation,
+        );
       case ThemeType.gothic:
         return GothicBackground(
           theme: theme,
@@ -821,13 +906,6 @@ class AnimatedBackground extends HookConsumerWidget {
         );
       case ThemeType.bioluminescentBrutalism:
         return BioluminescentBrutalismBackground(
-          theme: theme,
-          intensity: intensity,
-          enableAnimation: enableAnimation,
-        );
-
-      default:
-        return _DefaultBackground(
           theme: theme,
           intensity: intensity,
           enableAnimation: enableAnimation,

@@ -1,68 +1,117 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/halloween_flagship.dart';
 import 'theme.dart';
 
-/// Halloween theme with spooky colors and eerie atmosphere
+// ============================================================================
+// HALLOWEEN THEME BUILDER — HARVEST MOON & HAUNTED MANOR (ALL HALLOWS' EVE)
+// ============================================================================
+
 AppTheme buildHalloweenTheme() {
-  // Spooky color palette
-  const primaryOrange = Color(0xFFFF6B35); // Pumpkin orange
-  const deepPurple = Color(0xFF6A4C93); // Dark purple
-  const ghostWhite = Color(0xFFE8E8E8); // Ghost white
-  const darkBg = Color(0xFF1A0F2E); // Very dark purple
-  const surfaceDark = Color(0xFF2D1B3D); // Dark purple surface
-  const toxicGreen = Color(0xFF39FF14); // Toxic/spooky green
-  const bloodRed = Color(0xFF8B0000); // Dark blood red
+  final displayTextTheme = appFontTextTheme(GoogleFonts.almendraTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.plusJakartaSansTextTheme);
+
+  // Jack-o'-Lantern Pumpkin Amber (~8.5:1 on onPrimary, ~7.7:1 on surface, ~6.7:1 on surfaceVariant)
+  // + Spectral Potion Mint (~13.2:1 on onAccent, ~12.6:1 on surface, ~11.1:1 on surfaceVariant).
+  const primary = Color(0xFFFF8B3D);
+  const primaryVariant = Color(0xFFE0681D);
+  const onPrimary = Color(0xFF150904);
+  const accent = Color(0xFF68F29D);
+  const onAccent = Color(0xFF071910);
+
+  const background = Color(0xFF0E0916);
+  const surface = Color(0xFF181024);
+  const surfaceVariant = Color(0xFF241935);
+  const textPrimary = Color(0xFFF7EFE4);
+  const textSecondary = Color(0xFFC5B3D6);
 
   return AppTheme(
     type: ThemeType.halloween,
     isDark: true,
-    primaryColor: primaryOrange,
-    primaryVariant: deepPurple,
-    onPrimary: darkBg,
-    accentColor: toxicGreen,
-    onAccent: darkBg,
-    background: darkBg,
-    surface: surfaceDark,
-    surfaceVariant: Color.lerp(surfaceDark, Colors.black, 0.3)!,
-    textPrimary: ghostWhite,
-    textSecondary: Color.lerp(ghostWhite, primaryOrange, 0.3)!,
-    textDisabled: Color.lerp(ghostWhite, Colors.black, 0.5)!,
-    divider: deepPurple.withValues(alpha: 0.3),
-    toolbarColor: Color.lerp(surfaceDark, Colors.black, 0.2)!,
-    error: bloodRed,
-    success: toxicGreen,
-    warning: primaryOrange,
-    gridLine: deepPurple.withValues(alpha: 0.4),
-    gridBackground: Color.lerp(darkBg, surfaceDark, 0.3)!,
-    canvasBackground: darkBg,
-    selectionOutline: primaryOrange,
-    selectionFill: primaryOrange.withValues(alpha: 0.2),
-    activeIcon: primaryOrange,
-    inactiveIcon: Color.lerp(ghostWhite, deepPurple, 0.5)!,
-    textTheme: GoogleFonts.creepsterTextTheme(
-      const TextTheme(
-        displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-        displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-        displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
-        bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-      ).apply(
-        bodyColor: ghostWhite,
-        displayColor: ghostWhite,
+
+    // Primary: jack-o'-lantern pumpkin amber
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: onPrimary,
+
+    // Accent: spectral potion mint
+    accentColor: accent,
+    onAccent: onAccent,
+
+    // Backgrounds: midnight plum-obsidian ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: warm bone-parchment & moonlit lavender mist
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF75638A),
+
+    // UI colors
+    divider: const Color(0xFF3D2B54),
+    toolbarColor: surface,
+    error: const Color(0xFFFF6B78),
+    success: accent,
+    warning: const Color(0xFFFFBF4D),
+
+    // Grid colors
+    gridLine: const Color(0xFF312247),
+    gridBackground: surface,
+
+    // Canvas colors
+    canvasBackground: const Color(0xFF120B1C),
+    selectionOutline: primary,
+    selectionFill: const Color(0x33FF8B3D),
+
+    // Icon colors
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Almendra dark-fantasy headings + Plus Jakarta Sans crisp body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
+      ),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.45,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
+      ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
       ),
     ),
-    primaryFontWeight: FontWeight.w600,
+    primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.halloween,
+    flagship: buildHalloweenFlagshipConfig(),
   );
 }
 
-/// Animated Halloween background with floating ghosts, bats, and glowing pumpkins
+// ============================================================================
+// HALLOWEEN BACKGROUND — STATELESS ZERO-BLUR HARVEST MOON & HAUNTED MANOR
+// ============================================================================
+
 class HalloweenBackground extends HookWidget {
   final AppTheme theme;
   final double intensity;
@@ -71,464 +120,737 @@ class HalloweenBackground extends HookWidget {
   const HalloweenBackground({
     super.key,
     required this.theme,
-    required this.intensity,
-    required this.enableAnimation,
+    this.intensity = 1.0,
+    this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final controller = useAnimationController(
-      duration: const Duration(seconds: 8),
-    );
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = enableAnimation && !reducedMotion;
 
-    final fastController = useAnimationController(
-      duration: const Duration(seconds: 3),
+    final controller = useAnimationController(
+      duration: ThemeType.halloween.animationDuration,
+      initialValue: 0.25,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (shouldAnimate) {
         controller.repeat();
-        fastController.repeat();
       } else {
         controller.stop();
-        fastController.stop();
+        controller.value = 0.25;
       }
       return null;
-    }, [enableAnimation]);
+    }, [shouldAnimate]);
 
-    final slowAnimation = useAnimation(
-      Tween<double>(begin: 0, end: 1).animate(controller),
-    );
-
-    final fastAnimation = useAnimation(
-      Tween<double>(begin: 0, end: 1).animate(fastController),
-    );
-
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            'assets/images/halloween_background.webp',
-            fit: BoxFit.cover,
-            color: Colors.black.withValues(alpha: 0.3 * intensity),
-            colorBlendMode: BlendMode.darken,
-          ),
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _HalloweenPainter(
+          animation: controller,
+          intensity: intensity.clamp(0.0, 2.0),
+          primaryColor: theme.primaryColor,
+          accentColor: theme.accentColor,
         ),
-        // Fog/mist layer
-        CustomPaint(
-          painter: _FogPainter(
-            animation: slowAnimation,
-            color: theme.primaryVariant.withValues(alpha: 0.1 * intensity),
-            animationEnabled: enableAnimation,
-          ),
-          size: Size.infinite,
-        ),
-        // Flying bats
-        CustomPaint(
-          painter: _BatPainter(
-            animation: fastAnimation,
-            color: Colors.black.withValues(alpha: 0.6 * intensity),
-            intensity: intensity,
-            animationEnabled: enableAnimation,
-          ),
-          size: Size.infinite,
-        ),
-        // Floating ghosts
-        CustomPaint(
-          painter: _GhostPainter(
-            animation: slowAnimation,
-            color: Colors.white.withValues(alpha: 0.15 * intensity),
-            intensity: intensity,
-            animationEnabled: enableAnimation,
-          ),
-          size: Size.infinite,
-        ),
-        // Glowing pumpkins
-        CustomPaint(
-          painter: _PumpkinGlowPainter(
-            animation: fastAnimation,
-            primaryColor: theme.primaryColor,
-            accentColor: theme.accentColor,
-            intensity: intensity,
-            animationEnabled: enableAnimation,
-          ),
-          size: Size.infinite,
-        ),
-        // Cobweb corners
-        CustomPaint(
-          painter: _CobwebPainter(
-            color: Colors.white.withValues(alpha: 0.08 * intensity),
-            animationEnabled: enableAnimation,
-          ),
-          size: Size.infinite,
-        ),
-      ],
+        size: Size.infinite,
+        isComplex: true,
+        willChange: shouldAnimate,
+      ),
     );
   }
 }
 
-/// Paints floating fog/mist effect
-class _FogPainter extends CustomPainter {
-  final double animation;
-  final Color color;
-  final bool animationEnabled;
+class _BatSpec {
+  final double centerX;
+  final double centerY;
+  final double orbitX;
+  final double orbitY;
+  final double size;
+  final double phase;
+  final int flapCycles;
 
-  _FogPainter({
-    required this.animation,
-    required this.color,
-    this.animationEnabled = true,
+  const _BatSpec({
+    required this.centerX,
+    required this.centerY,
+    required this.orbitX,
+    required this.orbitY,
+    required this.size,
+    required this.phase,
+    required this.flapCycles,
   });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!animationEnabled) return; // Don't paint if animation is disabled
-
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = color;
-
-    final random = math.Random(123);
-
-    for (int i = 0; i < 8; i++) {
-      final baseX = random.nextDouble() * size.width;
-      final baseY = size.height * 0.2 + random.nextDouble() * size.height * 0.3;
-
-      final offset = math.sin(animation * 2 * math.pi + i * 0.5) * 30;
-      final x = baseX + offset;
-      final y = baseY;
-
-      final width = 100 + random.nextDouble() * 150;
-      final height = 40 + random.nextDouble() * 60;
-
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(x, y), width: width, height: height),
-        const Radius.circular(30),
-      );
-
-      canvas.drawRRect(rect, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-/// Paints floating ghosts
-class _GhostPainter extends CustomPainter {
-  final double animation;
-  final Color color;
+class _EmberSpec {
+  final double x;
+  final double y;
+  final double radius;
+  final double driftX;
+  final double driftY;
+  final double phase;
+  final int pulseCycles;
+  final bool isAmber;
+
+  const _EmberSpec({
+    required this.x,
+    required this.y,
+    required this.radius,
+    required this.driftX,
+    required this.driftY,
+    required this.phase,
+    required this.pulseCycles,
+    required this.isAmber,
+  });
+}
+
+class _HalloweenPainter extends CustomPainter {
+  final Animation<double> animation;
   final double intensity;
-  final bool animationEnabled;
-
-  _GhostPainter({
-    required this.animation,
-    required this.color,
-    required this.intensity,
-    this.animationEnabled = true,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = color;
-
-    final random = math.Random(789);
-
-    for (int i = 0; i < (5 * intensity).round(); i++) {
-      final baseX = random.nextDouble() * size.width;
-      final progress = (animation + i * 0.2) % 1.0;
-      final y = size.height * progress;
-
-      final floatOffset = math.sin(animation * 4 * math.pi + i) * 20;
-      final x = baseX + floatOffset;
-
-      final ghostSize = 25 + random.nextDouble() * 20;
-
-      // Draw ghost shape (rounded top with wavy bottom)
-      final path = Path();
-      path.moveTo(x, y);
-      path.lineTo(x, y - ghostSize * 0.6);
-      path.quadraticBezierTo(
-        x,
-        y - ghostSize,
-        x + ghostSize * 0.5,
-        y - ghostSize,
-      );
-      path.quadraticBezierTo(
-        x + ghostSize,
-        y - ghostSize,
-        x + ghostSize,
-        y - ghostSize * 0.6,
-      );
-      path.lineTo(x + ghostSize, y);
-
-      // Wavy bottom
-      path.quadraticBezierTo(
-        x + ghostSize * 0.75,
-        y - ghostSize * 0.15,
-        x + ghostSize * 0.5,
-        y,
-      );
-      path.quadraticBezierTo(
-        x + ghostSize * 0.25,
-        y - ghostSize * 0.15,
-        x,
-        y,
-      );
-
-      canvas.drawPath(path, paint);
-
-      // Ghost eyes
-      final eyePaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = Colors.black.withValues(alpha: 0.5);
-
-      canvas.drawCircle(
-        Offset(x + ghostSize * 0.3, y - ghostSize * 0.65),
-        ghostSize * 0.08,
-        eyePaint,
-      );
-      canvas.drawCircle(
-        Offset(x + ghostSize * 0.7, y - ghostSize * 0.65),
-        ghostSize * 0.08,
-        eyePaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _GhostPainter oldDelegate) {
-    return animationEnabled ||
-        oldDelegate.animation != animation ||
-        oldDelegate.animationEnabled != animationEnabled ||
-        oldDelegate.intensity != intensity ||
-        oldDelegate.color != color;
-  }
-}
-
-/// Paints flying bats
-class _BatPainter extends CustomPainter {
-  final double animation;
-  final Color color;
-  final double intensity;
-  final bool animationEnabled;
-
-  _BatPainter({
-    required this.animation,
-    required this.color,
-    required this.intensity,
-    this.animationEnabled = true,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = color;
-
-    final random = math.Random(456);
-
-    for (int i = 0; i < (6 * intensity).round(); i++) {
-      final progress = (animation + i * 0.15) % 1.0;
-      final x = size.width * progress;
-      final baseY = random.nextDouble() * size.height * 0.5;
-      final y = baseY + math.sin(animation * 6 * math.pi + i) * 40;
-
-      final batSize = 12 + random.nextDouble() * 8;
-      final wingFlap = math.sin(animation * 10 * math.pi + i) * 0.3 + 0.7;
-
-      // Draw bat silhouette
-      final path = Path();
-
-      // Body
-      path.addOval(Rect.fromCenter(
-        center: Offset(x, y),
-        width: batSize * 0.4,
-        height: batSize * 0.3,
-      ));
-
-      // Left wing
-      path.moveTo(x, y);
-      path.quadraticBezierTo(
-        x - batSize * 0.5 * wingFlap,
-        y - batSize * 0.3,
-        x - batSize * wingFlap,
-        y,
-      );
-      path.quadraticBezierTo(
-        x - batSize * 0.6 * wingFlap,
-        y + batSize * 0.2,
-        x,
-        y,
-      );
-
-      // Right wing
-      path.moveTo(x, y);
-      path.quadraticBezierTo(
-        x + batSize * 0.5 * wingFlap,
-        y - batSize * 0.3,
-        x + batSize * wingFlap,
-        y,
-      );
-      path.quadraticBezierTo(
-        x + batSize * 0.6 * wingFlap,
-        y + batSize * 0.2,
-        x,
-        y,
-      );
-
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BatPainter oldDelegate) {
-    return animationEnabled ||
-        oldDelegate.animation != animation ||
-        oldDelegate.animationEnabled != animationEnabled ||
-        oldDelegate.intensity != intensity ||
-        oldDelegate.color != color;
-  }
-}
-
-/// Paints glowing pumpkin effects
-class _PumpkinGlowPainter extends CustomPainter {
-  final double animation;
   final Color primaryColor;
   final Color accentColor;
-  final double intensity;
-  final bool animationEnabled;
 
-  _PumpkinGlowPainter({
+  const _HalloweenPainter({
     required this.animation,
+    required this.intensity,
     required this.primaryColor,
     required this.accentColor,
-    required this.intensity,
-    this.animationEnabled = true,
-  });
+  }) : super(repaint: animation);
+
+  static const _tau = math.pi * 2.0;
+
+  // 16 calm twilight stars in upper sky
+  static const _stars = [
+    (0.08, 0.10, 1.2, 0.4, 1),
+    (0.15, 0.18, 1.0, 1.5, 2),
+    (0.22, 0.08, 1.4, 2.6, 1),
+    (0.29, 0.23, 0.9, 3.8, 2),
+    (0.36, 0.12, 1.3, 0.9, 1),
+    (0.42, 0.28, 1.0, 2.1, 2),
+    (0.49, 0.09, 1.4, 4.3, 1),
+    (0.55, 0.20, 1.1, 5.2, 2),
+    (0.62, 0.11, 1.2, 1.1, 1),
+    (0.86, 0.09, 1.3, 2.9, 1),
+    (0.92, 0.19, 1.0, 4.7, 2),
+    (0.12, 0.32, 1.0, 3.2, 1),
+    (0.31, 0.36, 1.1, 5.6, 2),
+    (0.47, 0.34, 0.9, 0.7, 1),
+    (0.59, 0.31, 1.1, 2.4, 2),
+    (0.90, 0.34, 1.2, 4.0, 1),
+  ];
+
+  // 3 unhurried bats gliding serenely across the moonlit sky (1 orbit / 76s)
+  static const _bats = <_BatSpec>[
+    _BatSpec(centerX: 0.68, centerY: 0.24, orbitX: 0.075, orbitY: 0.028, size: 11.5, phase: 0.4, flapCycles: 8),
+    _BatSpec(centerX: 0.56, centerY: 0.18, orbitX: 0.060, orbitY: 0.022, size: 9.0, phase: 2.6, flapCycles: 10),
+    _BatSpec(centerX: 0.82, centerY: 0.32, orbitX: 0.050, orbitY: 0.018, size: 7.5, phase: 4.5, flapCycles: 9),
+  ];
+
+  // 14 calm pumpkin-amber & spectral-mint ember/firefly motes
+  static const _embers = <_EmberSpec>[
+    _EmberSpec(x: 0.11, y: 0.64, radius: 1.6, driftX: 6, driftY: 5, phase: 0.3, pulseCycles: 1, isAmber: true),
+    _EmberSpec(x: 0.18, y: 0.76, radius: 1.4, driftX: 5, driftY: 6, phase: 1.4, pulseCycles: 2, isAmber: true),
+    _EmberSpec(x: 0.26, y: 0.58, radius: 1.3, driftX: 6, driftY: 4, phase: 2.5, pulseCycles: 1, isAmber: false),
+    _EmberSpec(x: 0.34, y: 0.72, radius: 1.5, driftX: 5, driftY: 5, phase: 3.7, pulseCycles: 2, isAmber: true),
+    _EmberSpec(x: 0.42, y: 0.65, radius: 1.2, driftX: 4, driftY: 6, phase: 4.9, pulseCycles: 1, isAmber: false),
+    _EmberSpec(x: 0.51, y: 0.78, radius: 1.6, driftX: 6, driftY: 4, phase: 0.9, pulseCycles: 2, isAmber: true),
+    _EmberSpec(x: 0.58, y: 0.62, radius: 1.3, driftX: 5, driftY: 5, phase: 2.0, pulseCycles: 1, isAmber: false),
+    _EmberSpec(x: 0.66, y: 0.74, radius: 1.5, driftX: 6, driftY: 4, phase: 3.2, pulseCycles: 2, isAmber: true),
+    _EmberSpec(x: 0.75, y: 0.60, radius: 1.2, driftX: 5, driftY: 6, phase: 4.4, pulseCycles: 1, isAmber: true),
+    _EmberSpec(x: 0.84, y: 0.72, radius: 1.6, driftX: 4, driftY: 5, phase: 5.5, pulseCycles: 2, isAmber: false),
+    _EmberSpec(x: 0.90, y: 0.56, radius: 1.3, driftX: 5, driftY: 4, phase: 1.1, pulseCycles: 1, isAmber: true),
+    _EmberSpec(x: 0.23, y: 0.82, radius: 1.5, driftX: 6, driftY: 5, phase: 2.8, pulseCycles: 2, isAmber: true),
+    _EmberSpec(x: 0.46, y: 0.52, radius: 1.2, driftX: 5, driftY: 5, phase: 4.1, pulseCycles: 1, isAmber: false),
+    _EmberSpec(x: 0.79, y: 0.81, radius: 1.4, driftX: 5, driftY: 4, phase: 0.6, pulseCycles: 2, isAmber: true),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final random = math.Random(321);
+    if (size.width <= 0 || size.height <= 0) return;
 
-    for (int i = 0; i < (8 * intensity).round(); i++) {
-      final x = random.nextDouble() * size.width;
-      final y = random.nextDouble() * size.height;
+    final t = animation.value;
+    final theta = t * _tau;
+    final scale = intensity.clamp(0.0, 2.0);
+    final compact = size.shortestSide < 180;
 
-      final pulse = math.sin(animation * 3 * math.pi + i * 0.7) * 0.3 + 0.7;
-      final radius = (20 + random.nextDouble() * 40) * intensity * pulse;
+    _paintTwilightSky(canvas, size, theta, scale, compact);
+    _paintHarvestMoonAndClouds(canvas, size, theta, scale, compact);
+    _paintDistantHillsAndMist(canvas, size, theta, scale);
+    _paintHauntedManor(canvas, size, theta, scale, compact);
+    _paintForegroundRidgeTreeAndLantern(canvas, size, theta, scale, compact);
 
-      final gradient = RadialGradient(
+    if (scale > 0.05) {
+      _paintGlidingBats(canvas, size, theta, scale, compact);
+      if (!compact) {
+        _paintSpectralWisps(canvas, size, theta, scale);
+      }
+      _paintEmbers(canvas, size, theta, scale, compact);
+    }
+
+    if (!compact) {
+      _paintCornerCobwebs(canvas, size, scale);
+    }
+    _paintMidnightVignette(canvas, size);
+  }
+
+  void _paintTwilightSky(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final rect = Offset.zero & size;
+    final skyPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
         colors: [
-          primaryColor.withValues(alpha: 0.15 * intensity),
-          primaryColor.withValues(alpha: 0.05 * intensity),
+          Color(0xFF0A0612),
+          Color(0xFF150D24),
+          Color(0xFF231434),
+          Color(0xFF2E1629),
+        ],
+        stops: [0.0, 0.36, 0.72, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, skyPaint);
+
+    // Subtle twilight stars
+    final count = compact ? 8 : _stars.length;
+    for (var i = 0; i < count; i++) {
+      final (sx, sy, r, phase, cycles) = _stars[i];
+      final twinkle = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(theta * cycles + phase));
+      canvas.drawCircle(
+        Offset(size.width * sx, size.height * sy),
+        r,
+        Paint()..color = const Color(0xFFF7EFE4).withValues(alpha: (0.42 * twinkle * scale).clamp(0.0, 0.70)),
+      );
+    }
+  }
+
+  void _paintHarvestMoonAndClouds(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final moonCenter = Offset(size.width * 0.77, size.height * 0.23);
+    final moonR = (size.shortestSide * 0.095).clamp(16.0, 66.0);
+
+    // Warm candle-gold harvest moon corona (zero blur)
+    final coronaR = moonR * 3.1;
+    final coronaPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          const Color(0xFFFFD180).withValues(alpha: (0.24 * scale).clamp(0.0, 0.34)),
+          primaryColor.withValues(alpha: (0.11 * scale).clamp(0.0, 0.18)),
           Colors.transparent,
         ],
-        stops: const [0.0, 0.5, 1.0],
+        stops: const [0.0, 0.44, 1.0],
+      ).createShader(Rect.fromCircle(center: moonCenter, radius: coronaR));
+    canvas.drawCircle(moonCenter, coronaR, coronaPaint);
+
+    // Harvest full moon disc
+    final moonPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.25, -0.25),
+        radius: 0.95,
+        colors: [
+          Color(0xFFFFF3D1),
+          Color(0xFFFFD085),
+          Color(0xFFE69143),
+        ],
+        stops: [0.0, 0.62, 1.0],
+      ).createShader(Rect.fromCircle(center: moonCenter, radius: moonR));
+    canvas.drawCircle(moonCenter, moonR, moonPaint);
+
+    // Subtle organic lunar mare patches
+    if (!compact) {
+      final marePaint = Paint()..color = const Color(0xFFC97834).withValues(alpha: 0.22);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(moonCenter.dx - moonR * 0.26, moonCenter.dy - moonR * 0.16),
+          width: moonR * 0.46,
+          height: moonR * 0.34,
+        ),
+        marePaint,
       );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(moonCenter.dx + moonR * 0.24, moonCenter.dy + moonR * 0.22),
+          width: moonR * 0.38,
+          height: moonR * 0.28,
+        ),
+        marePaint,
+      );
+      canvas.drawCircle(
+        Offset(moonCenter.dx + moonR * 0.14, moonCenter.dy - moonR * 0.34),
+        moonR * 0.12,
+        marePaint,
+      );
+    }
 
-      final rect = Rect.fromCircle(center: Offset(x, y), radius: radius);
-      final paint = Paint()..shader = gradient.createShader(rect);
-
-      canvas.drawCircle(Offset(x, y), radius, paint);
-
-      // Add green accent glows occasionally
-      if (i % 3 == 0) {
-        final accentGradient = RadialGradient(
+    // 2 wispy moonlit twilight cloud bands drifting calmly (1 exact cycle)
+    const clouds = [
+      (0.70, 0.27, 0.24, 0.022, 0.0),
+      (0.32, 0.19, 0.20, 0.018, 3.1),
+    ];
+    for (final (cxFrac, cyFrac, wFrac, hFrac, phase) in clouds) {
+      final drift = math.sin(theta + phase) * size.width * 0.028;
+      final cx = size.width * cxFrac + drift;
+      final cy = size.height * cyFrac;
+      final cw = size.width * wFrac;
+      final ch = (size.height * hFrac).clamp(8.0, 24.0);
+      final cloudRect = Rect.fromCenter(center: Offset(cx, cy), width: cw, height: ch);
+      final cloudPaint = Paint()
+        ..shader = LinearGradient(
           colors: [
-            accentColor.withValues(alpha: 0.1 * intensity),
+            Colors.transparent,
+            const Color(0xFF28193B).withValues(alpha: (0.48 * scale).clamp(0.0, 0.65)),
+            const Color(0xFF1F1230).withValues(alpha: (0.40 * scale).clamp(0.0, 0.58)),
             Colors.transparent,
           ],
-          stops: const [0.0, 1.0],
-        );
-
-        final accentPaint = Paint()..shader = accentGradient.createShader(rect);
-        canvas.drawCircle(Offset(x, y), radius * 0.6, accentPaint);
-      }
+          stops: const [0.0, 0.28, 0.72, 1.0],
+        ).createShader(cloudRect);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(cloudRect, Radius.circular(ch * 0.5)),
+        cloudPaint,
+      );
     }
   }
 
-  @override
-  bool shouldRepaint(covariant _PumpkinGlowPainter oldDelegate) {
-    return animationEnabled ||
-        oldDelegate.animation != animation ||
-        oldDelegate.animationEnabled != animationEnabled ||
-        oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.accentColor != accentColor ||
-        oldDelegate.intensity != intensity;
-  }
-}
-
-/// Paints cobwebs in corners
-class _CobwebPainter extends CustomPainter {
-  final Color color;
-  final bool animationEnabled;
-
-  _CobwebPainter({required this.color, this.animationEnabled = false});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = color
-      ..strokeWidth = 1.0;
-
-    // Top-left cobweb
-    _drawCobweb(canvas, const Offset(0, 0), 100, paint);
-
-    // Top-right cobweb
-    _drawCobweb(canvas, Offset(size.width, 0), 100, paint, flipX: true);
-
-    // Bottom-left cobweb
-    _drawCobweb(canvas, Offset(0, size.height), 80, paint, flipY: true);
-
-    // Bottom-right cobweb
-    _drawCobweb(
-      canvas,
-      Offset(size.width, size.height),
-      80,
-      paint,
-      flipX: true,
-      flipY: true,
-    );
-  }
-
-  void _drawCobweb(
+  void _paintDistantHillsAndMist(
     Canvas canvas,
-    Offset corner,
-    double size,
-    Paint paint, {
-    bool flipX = false,
-    bool flipY = false,
-  }) {
-    final xDir = flipX ? -1 : 1;
-    final yDir = flipY ? -1 : 1;
+    Size size,
+    double theta,
+    double scale,
+  ) {
+    final w = size.width;
+    final h = size.height;
 
-    // Radial threads
-    for (int i = 0; i < 5; i++) {
-      final angle = (i / 4) * math.pi / 2;
-      final endX = corner.dx + math.cos(angle) * size * xDir;
-      final endY = corner.dy + math.sin(angle) * size * yDir;
-      canvas.drawLine(corner, Offset(endX, endY), paint);
+    // Distant twilight hills
+    final farHills = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.78)
+      ..quadraticBezierTo(w * 0.20, h * 0.70, w * 0.42, h * 0.76)
+      ..quadraticBezierTo(w * 0.68, h * 0.65, w * 0.88, h * 0.74)
+      ..quadraticBezierTo(w * 0.95, h * 0.76, w, h * 0.73)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(farHills, Paint()..color = const Color(0xFF160E24));
+
+    // Soft rolling valley mist band between far and foreground ridges
+    final mistShift = math.sin(theta) * h * 0.01;
+    final mistRect = Rect.fromLTWH(0, h * 0.68 + mistShift, w, h * 0.24);
+    final mistPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.transparent,
+          const Color(0xFF473064).withValues(alpha: (0.16 * scale).clamp(0.0, 0.24)),
+          accentColor.withValues(alpha: (0.04 * scale).clamp(0.0, 0.08)),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.42, 0.72, 1.0],
+      ).createShader(mistRect);
+    canvas.drawRect(mistRect, mistPaint);
+  }
+
+  void _paintHauntedManor(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final w = size.width;
+    final h = size.height;
+
+    // Right-center hilltop silhouette supporting the manor
+    final manorHill = Path()
+      ..moveTo(w * 0.42, h)
+      ..quadraticBezierTo(w * 0.62, h * 0.75, w * 0.76, h * 0.75)
+      ..quadraticBezierTo(w * 0.90, h * 0.75, w, h * 0.83)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(manorHill, Paint()..color = const Color(0xFF0F091A));
+
+    // Victorian haunted manor silhouette
+    final mx = w * 0.74;
+    final my = h * 0.755;
+    final unit = (size.shortestSide * 0.015).clamp(4.0, 12.0);
+    final manorPaint = Paint()..color = const Color(0xFF0A0612);
+
+    // Main central wing
+    final mainRect = Rect.fromLTWH(mx - unit * 3.8, my - unit * 4.4, unit * 7.6, unit * 5.0);
+    canvas.drawRect(mainRect, manorPaint);
+
+    // Steep central gable roof
+    final mainRoof = Path()
+      ..moveTo(mx - unit * 4.5, my - unit * 4.3)
+      ..lineTo(mx - unit * 0.4, my - unit * 7.6)
+      ..lineTo(mx + unit * 4.4, my - unit * 4.3)
+      ..close();
+    canvas.drawPath(mainRoof, manorPaint);
+
+    // Left witch-hat turret tower
+    final towerRect = Rect.fromLTWH(mx - unit * 6.0, my - unit * 6.4, unit * 2.5, unit * 7.0);
+    canvas.drawRect(towerRect, manorPaint);
+    final spire = Path()
+      ..moveTo(mx - unit * 6.5, my - unit * 6.3)
+      ..lineTo(mx - unit * 4.8, my - unit * 10.6)
+      ..lineTo(mx - unit * 3.0, my - unit * 6.3)
+      ..close();
+    canvas.drawPath(spire, manorPaint);
+
+    // Right crooked attic wing & chimney
+    final wingRect = Rect.fromLTWH(mx + unit * 3.4, my - unit * 3.2, unit * 2.8, unit * 3.8);
+    canvas.drawRect(wingRect, manorPaint);
+    final wingRoof = Path()
+      ..moveTo(mx + unit * 3.2, my - unit * 3.1)
+      ..lineTo(mx + unit * 4.9, my - unit * 5.5)
+      ..lineTo(mx + unit * 6.6, my - unit * 3.1)
+      ..close();
+    canvas.drawPath(wingRoof, manorPaint);
+    canvas.drawRect(
+      Rect.fromLTWH(mx + unit * 2.0, my - unit * 7.1, unit * 0.85, unit * 2.4),
+      manorPaint,
+    );
+
+    // 3 softly breathing candlelit lancet windows
+    final flicker1 = 0.78 + 0.22 * math.sin(theta * 2.0 + 0.5);
+    final flicker2 = 0.80 + 0.20 * math.cos(theta * 3.0 + 1.9);
+    final windows = [
+      (mx - unit * 5.1, my - unit * 5.0, unit * 0.7, unit * 1.4, flicker1),
+      (mx - unit * 1.6, my - unit * 3.2, unit * 0.9, unit * 1.5, flicker2),
+      (mx + unit * 1.0, my - unit * 3.2, unit * 0.9, unit * 1.5, flicker1),
+    ];
+    for (final (wx, wy, ww, wh, f) in windows) {
+      final wRect = RRect.fromRectAndCorners(
+        Rect.fromLTWH(wx, wy, ww, wh),
+        topLeft: Radius.circular(ww * 0.5),
+        topRight: Radius.circular(ww * 0.5),
+      );
+      if (!compact) {
+        final glowCenter = Offset(wx + ww * 0.5, wy + wh * 0.5);
+        canvas.drawCircle(
+          glowCenter,
+          unit * 2.2,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [
+                primaryColor.withValues(alpha: (0.22 * f * scale).clamp(0.0, 0.34)),
+                Colors.transparent,
+              ],
+            ).createShader(Rect.fromCircle(center: glowCenter, radius: unit * 2.2)),
+        );
+      }
+      canvas.drawRRect(
+        wRect,
+        Paint()..color = Color.lerp(primaryColor, const Color(0xFFFFE599), 0.55)!.withValues(alpha: (0.85 * f).clamp(0.4, 0.95)),
+      );
     }
+  }
 
-    // Concentric arcs
-    for (int i = 1; i <= 3; i++) {
-      final arcSize = size * i / 3;
-      final rect = Rect.fromCenter(
-        center: corner,
-        width: arcSize * 2,
-        height: arcSize * 2,
+  void _paintForegroundRidgeTreeAndLantern(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    const fgColor = Color(0xFF08050E);
+
+    // Foreground rolling cemetery/manor ridge
+    final ridge = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.83)
+      ..quadraticBezierTo(w * 0.24, h * 0.80, w * 0.48, h * 0.89)
+      ..quadraticBezierTo(w * 0.75, h * 0.95, w, h * 0.86)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(ridge, Paint()..color = fgColor);
+
+    // Sculpted gnarled ancient oak framing the left foreground
+    final tx = w * 0.06;
+    final ty = h * 0.86;
+    final treeH = (h * 0.34).clamp(50.0, 260.0);
+    final trunk = Path()
+      ..moveTo(tx - treeH * 0.08, h)
+      ..quadraticBezierTo(tx - treeH * 0.04, ty - treeH * 0.35, tx + treeH * 0.02, ty - treeH * 0.65)
+      ..quadraticBezierTo(tx + treeH * 0.14, ty - treeH * 0.86, tx + treeH * 0.32, ty - treeH * 0.94)
+      ..quadraticBezierTo(tx + treeH * 0.14, ty - treeH * 0.78, tx + treeH * 0.08, ty - treeH * 0.58)
+      ..quadraticBezierTo(tx + treeH * 0.22, ty - treeH * 0.62, tx + treeH * 0.36, ty - treeH * 0.55)
+      ..quadraticBezierTo(tx + treeH * 0.18, ty - treeH * 0.52, tx + treeH * 0.07, ty - treeH * 0.40)
+      ..quadraticBezierTo(tx + treeH * 0.05, ty - treeH * 0.16, tx + treeH * 0.11, h)
+      ..close();
+    canvas.drawPath(trunk, Paint()..color = fgColor);
+
+    if (!compact) {
+      // Twisting upper branches
+      final branchPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..color = fgColor;
+      final b1 = Path()
+        ..moveTo(tx + treeH * 0.06, ty - treeH * 0.64)
+        ..quadraticBezierTo(tx - treeH * 0.06, ty - treeH * 0.88, tx - treeH * 0.16, ty - treeH * 0.96);
+      canvas.drawPath(b1, branchPaint..strokeWidth = (treeH * 0.024).clamp(2.0, 5.5));
+
+      final b2 = Path()
+        ..moveTo(tx + treeH * 0.18, ty - treeH * 0.82)
+        ..quadraticBezierTo(tx + treeH * 0.24, ty - treeH * 0.98, tx + treeH * 0.36, ty - treeH * 1.04);
+      canvas.drawPath(b2, branchPaint..strokeWidth = (treeH * 0.016).clamp(1.4, 3.8));
+
+      // Subtle wrought-iron picket fence along the mid-left path
+      final fencePaint = Paint()
+        ..strokeWidth = 1.4
+        ..color = const Color(0xFF0C0714);
+      final fenceStartX = w * 0.24;
+      final fenceEndX = w * 0.46;
+      const pickets = 9;
+      for (var i = 0; i <= pickets; i++) {
+        final frac = i / pickets;
+        final px = fenceStartX + (fenceEndX - fenceStartX) * frac;
+        final py = h * (0.855 + frac * 0.038);
+        canvas.drawLine(Offset(px, py + 12), Offset(px, py - 12), fencePaint);
+      }
+      canvas.drawLine(
+        Offset(fenceStartX, h * 0.852),
+        Offset(fenceEndX, h * 0.890),
+        fencePaint..strokeWidth = 1.1,
       );
 
-      final startAngle = flipX ? (flipY ? math.pi : math.pi * 1.5) : (flipY ? math.pi * 0.5 : 0);
-      canvas.drawArc(rect, startAngle.toDouble(), math.pi / 2, false, paint);
+      // Carved glowing Jack-o'-Lantern perched near the oak path
+      final jx = w * 0.19;
+      final jy = h * 0.852;
+      final jr = (size.shortestSide * 0.020).clamp(8.0, 16.0);
+      final lanternPulse = 0.82 + 0.18 * math.sin(theta * 3.0 + 1.1);
+
+      // Warm amber ground & halo spill
+      final spillR = jr * 4.2;
+      canvas.drawCircle(
+        Offset(jx, jy),
+        spillR,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              primaryColor.withValues(alpha: (0.24 * lanternPulse * scale).clamp(0.0, 0.36)),
+              primaryColor.withValues(alpha: (0.08 * lanternPulse * scale).clamp(0.0, 0.14)),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.45, 1.0],
+          ).createShader(Rect.fromCircle(center: Offset(jx, jy), radius: spillR)),
+      );
+
+      // Pumpkin stem + oval shell
+      canvas.drawLine(
+        Offset(jx, jy - jr * 0.75),
+        Offset(jx + jr * 0.18, jy - jr * 1.18),
+        Paint()
+          ..strokeWidth = 1.8
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFF284D36),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(jx, jy), width: jr * 2.1, height: jr * 1.65),
+        Paint()..color = const Color(0xFFB84A10),
+      );
+
+      // Glowing carved face
+      final faceColor = Color.lerp(primaryColor, const Color(0xFFFFF0A8), 0.65)!
+          .withValues(alpha: (0.92 * lanternPulse).clamp(0.6, 1.0));
+      final facePaint = Paint()..color = faceColor;
+      final lEye = Path()
+        ..moveTo(jx - jr * 0.52, jy - jr * 0.05)
+        ..lineTo(jx - jr * 0.30, jy - jr * 0.38)
+        ..lineTo(jx - jr * 0.12, jy - jr * 0.05)
+        ..close();
+      final rEye = Path()
+        ..moveTo(jx + jr * 0.12, jy - jr * 0.05)
+        ..lineTo(jx + jr * 0.30, jy - jr * 0.38)
+        ..lineTo(jx + jr * 0.52, jy - jr * 0.05)
+        ..close();
+      canvas.drawPath(lEye, facePaint);
+      canvas.drawPath(rEye, facePaint);
+
+      final mouth = Path()
+        ..moveTo(jx - jr * 0.52, jy + jr * 0.24)
+        ..quadraticBezierTo(jx, jy + jr * 0.62, jx + jr * 0.52, jy + jr * 0.24);
+      canvas.drawPath(
+        mouth,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeCap = StrokeCap.round
+          ..color = faceColor,
+      );
     }
   }
 
-  @override
-  bool shouldRepaint(covariant _CobwebPainter oldDelegate) {
-    return animationEnabled;
+  void _paintGlidingBats(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final batPaint = Paint()
+      ..color = const Color(0xFF0A0613).withValues(alpha: (0.85 * scale).clamp(0.0, 0.92));
+    final list = compact ? _bats.take(2) : _bats;
+
+    for (final b in list) {
+      final bx = size.width * (b.centerX + math.cos(theta + b.phase) * b.orbitX);
+      final by = size.height * (b.centerY + math.sin(theta + b.phase) * b.orbitY);
+      final flap = math.sin(theta * b.flapCycles + b.phase);
+      final wingY = flap * b.size * 0.34;
+      final s = compact ? b.size * 0.72 : b.size;
+
+      final bat = Path()
+        ..moveTo(bx, by)
+        ..quadraticBezierTo(bx - s * 0.55, by - s * 0.42 + wingY, bx - s, by + wingY * 0.8)
+        ..quadraticBezierTo(bx - s * 0.55, by + s * 0.18, bx - s * 0.14, by + s * 0.10)
+        ..lineTo(bx, by + s * 0.24)
+        ..lineTo(bx + s * 0.14, by + s * 0.10)
+        ..quadraticBezierTo(bx + s * 0.55, by + s * 0.18, bx + s, by + wingY * 0.8)
+        ..quadraticBezierTo(bx + s * 0.55, by - s * 0.42 + wingY, bx, by)
+        ..close();
+      canvas.drawPath(bat, batPaint);
+    }
   }
+
+  void _paintSpectralWisps(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+  ) {
+    const wisps = [
+      (0.37, 0.74, 0.018, 0.015, 0.6),
+      (0.56, 0.79, 0.015, 0.014, 3.7),
+    ];
+
+    for (final (wx, wy, dx, dy, phase) in wisps) {
+      final cx = size.width * (wx + math.sin(theta + phase) * dx);
+      final cy = size.height * (wy + math.cos(theta + phase) * dy);
+      final pulse = 0.68 + 0.32 * math.sin(theta * 2.0 + phase);
+      final r = (size.shortestSide * 0.036).clamp(14.0, 32.0);
+
+      canvas.drawCircle(
+        Offset(cx, cy),
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              accentColor.withValues(alpha: (0.18 * pulse * scale).clamp(0.0, 0.26)),
+              accentColor.withValues(alpha: (0.06 * pulse * scale).clamp(0.0, 0.10)),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.45, 1.0],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: r)),
+      );
+      canvas.drawCircle(
+        Offset(cx, cy),
+        2.2,
+        Paint()..color = const Color(0xFFE9FFF2).withValues(alpha: (0.65 * pulse * scale).clamp(0.0, 0.82)),
+      );
+    }
+  }
+
+  void _paintEmbers(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final list = compact ? _embers.take(6) : _embers;
+    for (final e in list) {
+      final cx = size.width * e.x + math.sin(theta + e.phase) * e.driftX;
+      final cy = size.height * e.y + math.cos(theta + e.phase) * e.driftY;
+      final pulse = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(theta * e.pulseCycles + e.phase));
+      final color = e.isAmber ? primaryColor : accentColor;
+      final alpha = (0.46 * pulse * scale).clamp(0.0, 0.75);
+
+      canvas.drawCircle(
+        Offset(cx, cy),
+        e.radius * 3.0,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha * 0.45),
+              Colors.transparent,
+            ],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: e.radius * 3.0)),
+      );
+      canvas.drawCircle(
+        Offset(cx, cy),
+        e.radius,
+        Paint()..color = color.withValues(alpha: alpha),
+      );
+    }
+  }
+
+  void _paintCornerCobwebs(Canvas canvas, Size size, double scale) {
+    final webPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.85
+      ..color = const Color(0xFFC5B3D6).withValues(alpha: (0.12 * scale).clamp(0.0, 0.16));
+
+    final webR = (size.shortestSide * 0.13).clamp(44.0, 96.0);
+    _drawCornerWeb(canvas, Offset.zero, webR, webPaint, flipX: false);
+    _drawCornerWeb(canvas, Offset(size.width, 0), webR, webPaint, flipX: true);
+  }
+
+  void _drawCornerWeb(
+    Canvas canvas,
+    Offset corner,
+    double radius,
+    Paint paint, {
+    required bool flipX,
+  }) {
+    final xDir = flipX ? -1.0 : 1.0;
+    for (var i = 0; i < 5; i++) {
+      final angle = (i / 4.0) * math.pi * 0.5;
+      canvas.drawLine(
+        corner,
+        Offset(corner.dx + math.cos(angle) * radius * xDir, corner.dy + math.sin(angle) * radius),
+        paint,
+      );
+    }
+    final startAngle = flipX ? math.pi * 0.5 : 0.0;
+    for (var ring = 1; ring <= 3; ring++) {
+      final r = radius * (ring / 3.0);
+      canvas.drawArc(
+        Rect.fromCircle(center: corner, radius: r),
+        startAngle,
+        math.pi * 0.5,
+        false,
+        paint,
+      );
+    }
+  }
+
+  void _paintMidnightVignette(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final vignette = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.0, -0.05),
+        radius: 1.06,
+        colors: [
+          Colors.transparent,
+          const Color(0xFF07040C).withValues(alpha: 0.44),
+        ],
+        stops: const [0.58, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, vignette);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HalloweenPainter oldDelegate) =>
+      oldDelegate.intensity != intensity ||
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.accentColor != accentColor;
 }

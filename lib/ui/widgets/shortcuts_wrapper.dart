@@ -26,6 +26,7 @@ class ShortcutsWrapper extends StatefulWidget {
     this.onToggleUI,
     this.onPanStart,
     this.onPanEnd,
+    this.onPanCancel,
     this.onPipetteStart,
     this.onPipetteEnd,
     this.onLayerChanged,
@@ -97,6 +98,7 @@ class ShortcutsWrapper extends StatefulWidget {
   final VoidCallback? onToggleUI;
   final VoidCallback? onPanStart;
   final VoidCallback? onPanEnd;
+  final VoidCallback? onPanCancel;
   final VoidCallback? onPipetteStart;
   final VoidCallback? onPipetteEnd;
 
@@ -173,7 +175,7 @@ class ShortcutsWrapper extends StatefulWidget {
   State<ShortcutsWrapper> createState() => _ShortcutsWrapperState();
 }
 
-class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
+class _ShortcutsWrapperState extends State<ShortcutsWrapper> with WidgetsBindingObserver {
   late FocusNode _focusNode;
   bool _isSpacePressed = false;
   bool _isAltPressed = false;
@@ -182,6 +184,8 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
   void initState() {
     super.initState();
     _focusNode = widget.focusNode ?? FocusNode();
+    _focusNode.addListener(_focusChanged);
+    WidgetsBinding.instance.addObserver(this);
 
     // Auto-focus when the widget is first built
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -196,11 +200,35 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.enabled == widget.enabled) return;
     _focusNode.canRequestFocus = widget.enabled;
-    if (!widget.enabled) _focusNode.unfocus();
+    if (!widget.enabled) {
+      _cancelPan();
+      _focusNode.unfocus();
+    }
+  }
+
+  void _cancelPan() {
+    if (widget.onPanCancel != null) {
+      widget.onPanCancel!();
+    } else if (_isSpacePressed) {
+      widget.onPanEnd?.call();
+    }
+    _isSpacePressed = false;
+  }
+
+  void _focusChanged() {
+    if (!_focusNode.hasPrimaryFocus) _cancelPan();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _cancelPan();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _focusNode.removeListener(_focusChanged);
+    _cancelPan();
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
@@ -240,6 +268,13 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
             canRequestFocus: widget.enabled,
             skipTraversal: false,
             onKeyEvent: (_, event) {
+              if (event.logicalKey == LogicalKeyboardKey.space) {
+                if (!_focusNode.hasPrimaryFocus || widget.onPanStart == null) {
+                  return KeyEventResult.ignored;
+                }
+                _handleKeyEvent(event);
+                return KeyEventResult.handled;
+              }
               _handleKeyEvent(event);
               return KeyEventResult.ignored;
             },
@@ -463,15 +498,6 @@ class _ShortcutsWrapperState extends State<ShortcutsWrapper> {
       ToggleUIIntent: _OutsideTextAction<ToggleUIIntent>(
         onInvoke: (intent) => widget.onToggleUI?.call(),
       ),
-      PanStartIntent: CallbackAction<PanStartIntent>(
-        onInvoke: (intent) {
-          if (!_isSpacePressed) {
-            _isSpacePressed = true;
-            widget.onPanStart?.call();
-          }
-          return null;
-        },
-      ),
       LayerIntent: _OutsideTextAction<LayerIntent>(
         onInvoke: (intent) {
           if (intent.layerIndex < widget.maxLayers) {
@@ -639,10 +665,6 @@ class ColorPickerIntent extends Intent {
 
 class ToggleUIIntent extends Intent {
   const ToggleUIIntent();
-}
-
-class PanStartIntent extends Intent {
-  const PanStartIntent();
 }
 
 class LayerIntent extends Intent {

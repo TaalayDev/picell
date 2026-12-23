@@ -44,7 +44,7 @@ void main() {
     });
 
     test('a border-less theme still gets a 1 px card border', () {
-      final theme = buildTheme(ThemeType.darkMode);
+      final theme = buildTheme(ThemeType.midnight);
       expect(theme.geometry.cardBorderWidth, 0);
       expect(pvMixTokens(theme)[PvMix.cardBorderWidth], 1);
     });

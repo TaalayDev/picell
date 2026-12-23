@@ -301,6 +301,15 @@ class ToolDrawingManager {
     tool.onMove(details);
   }
 
+  void continueFreehand(PixelTool tool, List<PixelDrawDetails> samples) {
+    if (tool == PixelTool.pencil) {
+      _pencilTool.moveBatch(samples);
+    } else {
+      assert(tool == PixelTool.eraser);
+      _eraserTool.moveBatch(samples);
+    }
+  }
+
   void endDrawing(PixelTool toolType, PixelDrawDetails details) {
     final tool = _getTool(toolType);
     tool.onEnd(details);

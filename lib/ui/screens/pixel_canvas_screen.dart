@@ -39,6 +39,7 @@ import '../widgets/painter/pixel_canvas_scene_host.dart';
 import '../widgets/painter/tiled_canvas_wrap.dart';
 import '../widgets/painter/pixel_viewport_gesture_layer.dart';
 import '../widgets/painter/pixel_viewport_transform.dart';
+import '../widgets/painter/pixel_rotation_controls.dart';
 import '../widgets/pixel_canvas_shortcuts.dart';
 import '../widgets/animation_timeline.dart';
 import '../../pixel/rig/rig_bake.dart';
@@ -227,24 +228,9 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     });
   }
 
-  void _setZoomFit(PixelViewportController viewportController) {
-    final screenSize = MediaQuery.of(context).size;
-    final canvasAspectRatio = project.width / project.height;
-    final screenAspectRatio = screenSize.width / screenSize.height;
+  void _setZoomFit(PixelViewportController viewport) => viewport.fit();
 
-    double newScale;
-    if (canvasAspectRatio > screenAspectRatio) {
-      newScale = (screenSize.width * 0.8) / project.width;
-    } else {
-      newScale = (screenSize.height * 0.8) / project.height;
-    }
-
-    viewportController.setViewport(newScale.clamp(0.5, 5.0), Offset.zero);
-  }
-
-  void _setZoom100(PixelViewportController viewportController) {
-    viewportController.reset();
-  }
+  void _setZoom100(PixelViewportController viewport) => viewport.actualSize();
 
   Future<ImportDialogResult?> showImportDialog(BuildContext context) {
     return ImportDialog.show(context);
@@ -399,7 +385,6 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
     }, [currentTool.value]);
 
     final viewportController = useMemoized(PixelViewportController.new);
-    useListenable(viewportController);
     useEffect(() {
       return viewportController.dispose;
     }, [viewportController]);
@@ -899,78 +884,81 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
             leftHanded: editorSettings.leftHandedMode,
             onExitFocus: _toggleUI,
             builder: (context, editorClass) => EditorSlots(
-                topBar: EditorTopBar(
-                  editorClass: editorClass,
-                  zoom: viewportController.scale,
-                  projectId: project.id,
-                  title: project.name,
-                  sizeLabel: '${project.width}×${project.height}',
-                  hasUnsavedChanges: hasUnsavedChanges,
-                  sessionOpen: sessionOpen,
-                  onUndo: state.canUndo ? notifier.undo : null,
-                  onRedo: state.canRedo ? notifier.redo : null,
-                  onShowHistory: showHistory,
-                  onExport: () => handleExport(context, notifier, state),
-                  viewToggles: [
-                    (
-                      key: const ValueKey('editor-top-grid'),
-                      icon: Icons.grid_on_rounded,
-                      label: Strings.of(context).showGrid,
-                      shortcut: null,
-                      active: editorSettings.showPixelGrid,
-                      onToggle: toggleGrid,
-                    ),
-                    (
-                      key: const ValueKey('editor-top-tile-mode'),
-                      icon: Icons.grid_view_rounded,
-                      label: Strings.of(context).tileModeTooltip,
-                      shortcut: 'Shift + T',
-                      active: tileModeEnabled.value,
-                      onToggle: () => tileModeEnabled.value = !tileModeEnabled.value,
-                    ),
-                    (
-                      key: const ValueKey('editor-top-onion-skin'),
-                      icon: Icons.animation_rounded,
-                      label: Strings.of(context).onionSkinTooltip,
-                      shortcut: 'Shift + O',
-                      active: showPrevFrames.value,
-                      onToggle: () => showPrevFrames.value = !showPrevFrames.value,
-                    ),
-                    (
-                      key: const ValueKey('editor-top-focus'),
-                      icon: Icons.fullscreen_rounded,
-                      label: Strings.of(context).editorFocusMode,
-                      shortcut: 'Tab',
-                      active: false,
-                      onToggle: _toggleUI,
-                    ),
-                  ],
-                  moreMenu: EditorMoreMenu(
-                    includeHistory: editorClass.isStacked,
-                    includeViewToggles: editorClass.isStacked,
-                    // Wide windows have a top-bar button for it.
-                    onFocusMode: editorClass.isStacked ? _toggleUI : null,
-                    onImport: importImage,
-                    onSaveProject: () => notifier.exportJson(context),
-                    onExportAsImage: () => handleExport(context, notifier, state),
-                    onShare: () => notifier.share(context),
+                topBar: ValueListenableBuilder<double>(
+                  valueListenable: viewportController.zoomReadout,
+                  builder: (context, zoom, _) => EditorTopBar(
+                    editorClass: editorClass,
+                    zoom: zoom,
+                    projectId: project.id,
+                    title: project.name,
+                    sizeLabel: '${project.width}×${project.height}',
+                    hasUnsavedChanges: hasUnsavedChanges,
+                    sessionOpen: sessionOpen,
+                    onUndo: state.canUndo ? notifier.undo : null,
+                    onRedo: state.canRedo ? notifier.redo : null,
                     onShowHistory: showHistory,
-                    tileModeEnabled: tileModeEnabled.value,
-                    onToggleTileMode: () => tileModeEnabled.value = !tileModeEnabled.value,
-                    showPrevFrames: showPrevFrames.value,
-                    onToggleOnionSkin: () => showPrevFrames.value = !showPrevFrames.value,
-                    onionSkinOpacity: onionSkinOpacity.value,
-                    onionSkinOpacityChanged: (v) => onionSkinOpacity.value = v,
-                    onZoomIn: viewportController.zoomIn,
-                    onZoomOut: viewportController.zoomOut,
-                    onZoomFit: () => _setZoomFit(viewportController),
-                    onZoom100: () => _setZoom100(viewportController),
-                    child: (context, open) => EditorIconButton(
-                      key: const ValueKey('editor-top-more'),
-                      icon: Icons.more_horiz_rounded,
-                      label: Strings.of(context).editorMore,
-                      onPressed: open,
-                      tileSize: 36,
+                    onExport: () => handleExport(context, notifier, state),
+                    viewToggles: [
+                      (
+                        key: const ValueKey('editor-top-grid'),
+                        icon: Icons.grid_on_rounded,
+                        label: Strings.of(context).showGrid,
+                        shortcut: null,
+                        active: editorSettings.showPixelGrid,
+                        onToggle: toggleGrid,
+                      ),
+                      (
+                        key: const ValueKey('editor-top-tile-mode'),
+                        icon: Icons.grid_view_rounded,
+                        label: Strings.of(context).tileModeTooltip,
+                        shortcut: 'Shift + T',
+                        active: tileModeEnabled.value,
+                        onToggle: () => tileModeEnabled.value = !tileModeEnabled.value,
+                      ),
+                      (
+                        key: const ValueKey('editor-top-onion-skin'),
+                        icon: Icons.animation_rounded,
+                        label: Strings.of(context).onionSkinTooltip,
+                        shortcut: 'Shift + O',
+                        active: showPrevFrames.value,
+                        onToggle: () => showPrevFrames.value = !showPrevFrames.value,
+                      ),
+                      (
+                        key: const ValueKey('editor-top-focus'),
+                        icon: Icons.fullscreen_rounded,
+                        label: Strings.of(context).editorFocusMode,
+                        shortcut: 'Tab',
+                        active: false,
+                        onToggle: _toggleUI,
+                      ),
+                    ],
+                    moreMenu: EditorMoreMenu(
+                      includeHistory: editorClass.isStacked,
+                      includeViewToggles: editorClass.isStacked,
+                      // Wide windows have a top-bar button for it.
+                      onFocusMode: editorClass.isStacked ? _toggleUI : null,
+                      onImport: importImage,
+                      onSaveProject: () => notifier.exportJson(context),
+                      onExportAsImage: () => handleExport(context, notifier, state),
+                      onShare: () => notifier.share(context),
+                      onShowHistory: showHistory,
+                      tileModeEnabled: tileModeEnabled.value,
+                      onToggleTileMode: () => tileModeEnabled.value = !tileModeEnabled.value,
+                      showPrevFrames: showPrevFrames.value,
+                      onToggleOnionSkin: () => showPrevFrames.value = !showPrevFrames.value,
+                      onionSkinOpacity: onionSkinOpacity.value,
+                      onionSkinOpacityChanged: (v) => onionSkinOpacity.value = v,
+                      onZoomIn: viewportController.zoomIn,
+                      onZoomOut: viewportController.zoomOut,
+                      onZoomFit: () => _setZoomFit(viewportController),
+                      onZoom100: () => _setZoom100(viewportController),
+                      child: (context, open) => EditorIconButton(
+                        key: const ValueKey('editor-top-more'),
+                        icon: Icons.more_horiz_rounded,
+                        label: Strings.of(context).editorMore,
+                        onPressed: open,
+                        tileSize: 36,
+                      ),
                     ),
                   ),
                 ),
@@ -1021,161 +1009,180 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
                   onSwapColors: () => swapPrimarySecondaryColors(ref, notifier),
                 ),
                 stage: Listener(
-                          onPointerDown: (_) => notifier.setSelectionTarget(EditorSelectionTarget.canvas),
+                          onPointerDown: (_) {
+                            if (!viewportController.handActive && widget.isActive) {
+                              _shortcutsFocusNode.requestFocus();
+                              notifier.setSelectionTarget(EditorSelectionTarget.canvas);
+                            }
+                          },
                           child: ClipRect(
                             child: CanvasDropTarget(
                               enabled: widget.isActive,
                               onImageDropped: (result) => _handleDroppedImage(result, notifier),
                               onAsepriteDropped: (result) => _handleDroppedAseprite(context, result),
-                              child: PixelViewportGestureLayer(
-                                controller: viewportController,
-                                scrollWheelMode: editorSettings.scrollWheelMode,
-                                invertScrollZoom: editorSettings.invertScrollZoom,
-                                zoomSensitivity: editorSettings.zoomSensitivity,
-                                minScale: editorSettings.minZoom,
-                                maxScale: editorSettings.maxZoom,
-                                child: Stack(
-                                  clipBehavior: Clip.hardEdge,
-                                  children: [
-                                    Positioned.fill(
-                                      child: LayoutBuilder(
-                                        builder: (context, constraints) {
-                                          final viewportWidth = constraints.maxWidth;
-                                          final viewportHeight = constraints.maxHeight;
+                              child: Stack(
+                                clipBehavior: Clip.hardEdge,
+                                children: [
+                                  Positioned.fill(
+                                    child: ValueListenableBuilder<MouseCursor?>(
+                                      valueListenable: viewportController.handCursor,
+                                      builder: (_, cursor, child) => MouseRegion(
+                                        cursor: cursor ?? MouseCursor.defer,
+                                        child: child,
+                                      ),
+                                      child: PixelViewportGestureLayer(
+                                        controller: viewportController,
+                                        onTwoFingerTap: editorSettings.twoFingerUndoEnabled ? notifier.undo : null,
+                                        scrollWheelMode: editorSettings.scrollWheelMode,
+                                        invertScrollZoom: editorSettings.invertScrollZoom,
+                                        zoomSensitivity: editorSettings.zoomSensitivity,
+                                        minScale: editorSettings.minZoom,
+                                        maxScale: editorSettings.maxZoom,
+                                        child: LayoutBuilder(
+                                          builder: (context, constraints) {
+                                            final viewportWidth = constraints.maxWidth;
+                                            final viewportHeight = constraints.maxHeight;
 
-                                          final aspect = (width * editorSettings.pixelAspectRatio.factor) / height;
-                                          double canvasWidth = viewportWidth;
-                                          double canvasHeight = canvasWidth / aspect;
+                                            final aspect = (width * editorSettings.pixelAspectRatio.factor) / height;
+                                            double canvasWidth = viewportWidth;
+                                            double canvasHeight = canvasWidth / aspect;
 
-                                          if (canvasHeight > viewportHeight) {
-                                            canvasHeight = viewportHeight;
-                                            canvasWidth = canvasHeight * aspect;
-                                          }
+                                            if (canvasHeight > viewportHeight) {
+                                              canvasHeight = viewportHeight;
+                                              canvasWidth = canvasHeight * aspect;
+                                            }
 
-                                          // The canvas is centred and scaled about its own
-                                          // top-left corner; tell the gesture layer where
-                                          // that corner is so pinch zoom anchors correctly.
-                                          viewportController.origin = Offset(
-                                            (viewportWidth - canvasWidth) / 2,
-                                            (viewportHeight - canvasHeight) / 2,
-                                          );
+                                            viewportController.layout(
+                                              stage: constraints.biggest,
+                                              canvas: Size(canvasWidth, canvasHeight),
+                                              rows: height,
+                                              devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                                              padding: 8,
+                                            );
 
-                                          return Center(
-                                            child: OverflowBox(
-                                              minWidth: 0,
-                                              minHeight: 0,
-                                              maxWidth: double.infinity,
-                                              maxHeight: double.infinity,
-                                              alignment: Alignment.center,
-                                              child: PixelViewportTransform(
-                                                controller: viewportController,
-                                                child: TiledCanvasWrap(
-                                                  enabled: tileModeEnabled.value,
-                                                  layers: state.currentFrame.layers,
-                                                  width: width,
-                                                  height: height,
-                                                  canvasWidth: canvasWidth,
-                                                  canvasHeight: canvasHeight,
-                                                  child: SizedBox(
-                                                    width: canvasWidth,
-                                                    height: canvasHeight,
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.all(8.0),
-                                                      child: PixelCanvasSceneHost(
-                                                        project: project,
-                                                        state: state,
-                                                        notifier: notifier,
-                                                        viewportController: viewportController,
-                                                        currentTool: currentTool.value,
-                                                        modifier: currentModifier.value,
-                                                        currentColor: state.currentColor,
-                                                        brushSize: brushSize.value,
-                                                        sprayIntensity: sprayIntensity.value,
-                                                        mirrorAxis: editorSettings.mirrorAxis,
-                                                        eventStream: notifier.eventStream,
-                                                        editorSettings: editorSettings,
-                                                        enableMultiTouchViewportNavigation: false,
-                                                        showPrevFrames: showPrevFrames.value,
-                                                        selectionMode: selectionMode.value,
-                                                        onionSkinOpacity: onionSkinOpacity.value,
-                                                        onToolAutoSwitch: (tool) {
-                                                          currentTool.value = tool;
-                                                        },
+                                            return Center(
+                                              child: OverflowBox(
+                                                minWidth: 0,
+                                                minHeight: 0,
+                                                maxWidth: double.infinity,
+                                                maxHeight: double.infinity,
+                                                alignment: Alignment.center,
+                                                child: PixelViewportTransform(
+                                                  controller: viewportController,
+                                                  child: TiledCanvasWrap(
+                                                    enabled: tileModeEnabled.value,
+                                                    layers: state.currentFrame.layers,
+                                                    width: width,
+                                                    height: height,
+                                                    canvasWidth: canvasWidth,
+                                                    canvasHeight: canvasHeight,
+                                                    child: SizedBox(
+                                                      width: canvasWidth,
+                                                      height: canvasHeight,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.all(8.0),
+                                                        child: PixelCanvasSceneHost(
+                                                          project: project,
+                                                          state: state,
+                                                          notifier: notifier,
+                                                          viewportController: viewportController,
+                                                          currentTool: currentTool.value,
+                                                          modifier: currentModifier.value,
+                                                          currentColor: state.currentColor,
+                                                          brushSize: brushSize.value,
+                                                          sprayIntensity: sprayIntensity.value,
+                                                          mirrorAxis: editorSettings.mirrorAxis,
+                                                          eventStream: notifier.eventStream,
+                                                          editorSettings: editorSettings,
+                                                          enableMultiTouchViewportNavigation: false,
+                                                          showPrevFrames: showPrevFrames.value,
+                                                          selectionMode: selectionMode.value,
+                                                          onionSkinOpacity: onionSkinOpacity.value,
+                                                          onToolAutoSwitch: (tool) {
+                                                            currentTool.value = tool;
+                                                          },
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                    if (editorSettings.showMiniPreview)
-                                      Positioned(
-                                        top: PvSpace.sm,
-                                        right: PvSpace.sm,
-                                        child: EditorMiniPreview(
-                                          frames: state.currentFrames,
-                                          activeFrameIndex: state.currentFrameIndex,
-                                          width: width,
-                                          height: height,
-                                          onClose: () => ref
-                                              .read(editorSettingsNotifierProvider.notifier)
-                                              .setShowMiniPreview(false),
+                                            );
+                                          },
                                         ),
                                       ),
-                                    // Bottom of the stage: the Action Pill while a session is
-                                    // open, else (stacked only) the contextual strip. A gradient
-                                    // keeps the strip under the pill for its options.
+                                    ),
+                                  ),
+                                  if (_showUI)
                                     Positioned(
-                                      left: PvSpace.md + safePadding.left,
-                                      right: PvSpace.md + safePadding.right,
-                                      bottom: editorClass.isWide ? PvSpace.lg : EditorMetrics.floatingPillGap,
-                                      child: Center(
-                                        child: AnimatedSwitcher(
-                                          // A plain cross-fade, kept under reduced motion.
-                                          duration: const Duration(milliseconds: 180),
-                                          switchInCurve: Curves.easeOut,
-                                          switchOutCurve: Curves.easeOut,
-                                          child: KeyedSubtree(
-                                            key: ValueKey('stage-bottom-${session.runtimeType}'),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (buildActionPill() case final pill?) pill,
-                                                if (_showUI &&
-                                                    editorClass.isStacked &&
-                                                    (session == null || session is GradientSession)) ...[
-                                                  if (session != null) const SizedBox(height: PvSpace.sm),
-                                                  EditorContextStrip(
-                                                    currentTool: currentTool,
-                                                    brushSize: brushSize,
-                                                    sprayIntensity: sprayIntensity,
-                                                    selectionMode: selectionMode,
-                                                    currentModifier: currentModifier,
-                                                    onSelectModifier: selectModifier,
-                                                    primaryColor: state.currentColor,
-                                                    onUndo: state.canUndo ? notifier.undo : null,
-                                                    onRedo: state.canRedo ? notifier.redo : null,
-                                                  ),
-                                                ],
+                                      top: PvSpace.sm,
+                                      left: PvSpace.sm,
+                                      child: PixelRotationControls(controller: viewportController),
+                                    ),
+                                  if (editorSettings.showMiniPreview)
+                                    Positioned(
+                                      top: PvSpace.sm,
+                                      right: PvSpace.sm,
+                                      child: EditorMiniPreview(
+                                        frames: state.currentFrames,
+                                        activeFrameIndex: state.currentFrameIndex,
+                                        width: width,
+                                        height: height,
+                                        onClose: () => ref
+                                            .read(editorSettingsNotifierProvider.notifier)
+                                            .setShowMiniPreview(false),
+                                      ),
+                                    ),
+                                  // Bottom of the stage: the Action Pill while a session is
+                                  // open, else (stacked only) the contextual strip. A gradient
+                                  // keeps the strip under the pill for its options.
+                                  Positioned(
+                                    left: PvSpace.md + safePadding.left,
+                                    right: PvSpace.md + safePadding.right,
+                                    bottom: editorClass.isWide ? PvSpace.lg : EditorMetrics.floatingPillGap,
+                                    child: Center(
+                                      child: AnimatedSwitcher(
+                                        // A plain cross-fade, kept under reduced motion.
+                                        duration: const Duration(milliseconds: 180),
+                                        switchInCurve: Curves.easeOut,
+                                        switchOutCurve: Curves.easeOut,
+                                        child: KeyedSubtree(
+                                          key: ValueKey('stage-bottom-${session.runtimeType}'),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (buildActionPill() case final pill?) pill,
+                                              if (_showUI &&
+                                                  editorClass.isStacked &&
+                                                  (session == null || session is GradientSession)) ...[
+                                                if (session != null) const SizedBox(height: PvSpace.sm),
+                                                EditorContextStrip(
+                                                  currentTool: currentTool,
+                                                  brushSize: brushSize,
+                                                  sprayIntensity: sprayIntensity,
+                                                  selectionMode: selectionMode,
+                                                  currentModifier: currentModifier,
+                                                  onSelectModifier: selectModifier,
+                                                  primaryColor: state.currentColor,
+                                                  onUndo: state.canUndo ? notifier.undo : null,
+                                                  onRedo: state.canRedo ? notifier.redo : null,
+                                                ),
                                               ],
-                                            ),
+                                            ],
                                           ),
                                         ),
                                       ),
                                     ),
-                                    // Touch has no Ctrl+V: keep a paste button when the clipboard
-                                    // has pixels and nothing is selected.
-                                    if (_showUI && editorClass.isStacked && session == null && clipboard != null)
-                                      Positioned(
-                                        right: PvSpace.md + safePadding.right,
-                                        bottom: EditorMetrics.floatingPillHeight + EditorMetrics.floatingPillGap * 2,
-                                        child: selectionMenu(floating: true),
-                                      ),
+                                  ),
+                                  // Touch has no Ctrl+V: keep a paste button when the clipboard
+                                  // has pixels and nothing is selected.
+                                  if (_showUI && editorClass.isStacked && session == null && clipboard != null)
+                                    Positioned(
+                                      right: PvSpace.md + safePadding.right,
+                                      bottom: EditorMetrics.floatingPillHeight + EditorMetrics.floatingPillGap * 2,
+                                      child: selectionMenu(floating: true),
+                                    ),
                                   ],
-                                ),
                               ),
                             ),
                           ),

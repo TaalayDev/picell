@@ -99,7 +99,7 @@ AppTheme buildSteampunkTheme() {
 }
 
 // ============================================================================
-// STEAMPUNK ANIMATED BACKGROUND
+// STEAMPUNK ANIMATED BACKGROUND — BRASSWORKS AT DUSK
 // ============================================================================
 
 class SteampunkBackground extends HookWidget {
@@ -140,13 +140,42 @@ class SteampunkBackground extends HookWidget {
       if (amount > 0)
         AnimatedBuilder(
             animation: controller,
-            child: Opacity(opacity: amount * .55, child: Atelier.sprite('brass_airship', 100)),
+            child: Opacity(opacity: amount * .8, child: Atelier.sprite('brass_airship', 120)),
             builder: (_, child) => Align(
-                alignment: Alignment(.52 + .23 * math.sin(controller.value * math.pi * 2),
-                    -.76 + .025 * math.sin(controller.value * math.pi * 12)),
+                alignment: Alignment(.12 + .2 * math.sin(controller.value * math.pi * 2),
+                    -.72 + .025 * math.sin(controller.value * math.pi * 12)),
                 child: child)),
     ]));
   }
+}
+
+/// Positions shared by the cached and the moving layer.
+class _Works {
+  final Size size;
+
+  /// Base length every fixture is scaled from.
+  final double unit;
+
+  _Works(this.size) : unit = size.shortestSide.clamp(240.0, 900.0);
+
+  double get towerX => size.width * .72;
+  double get towerWidth => unit * .15;
+  double get clockRadius => unit * .058;
+  Offset get clock => Offset(towerX, size.height * .40);
+  double get mainPipeY => size.height - unit * .045;
+  Rect get boiler => Rect.fromLTWH(unit * .045, mainPipeY - unit * .17, unit * .25, unit * .14);
+  Offset get furnace => Offset(boiler.left + boiler.width * .30, boiler.center.dy + boiler.height * .08);
+  List<Offset> get gauges => [
+        Offset(boiler.left + boiler.width * .66, boiler.center.dy),
+        Offset(boiler.left + boiler.width * .88, boiler.center.dy),
+      ];
+
+  /// Chimney mouths: x as a fraction of width, y as a fraction of height.
+  List<Offset> get chimneys => [
+        Offset(size.width * .085, size.height * .50),
+        Offset(size.width * .345, size.height * .57),
+        Offset(size.width * .90, size.height * .47),
+      ];
 }
 
 class _SteampunkPainter extends CustomPainter {
@@ -154,958 +183,533 @@ class _SteampunkPainter extends CustomPainter {
   final double intensity;
   final bool fixed, full;
   _SteampunkPainter(this.clock, this.intensity, this.fixed, this.full) : super(repaint: fixed ? null : clock);
-  double get _slowTime => fixed ? 0 : clock.value * 2;
-  double get _mediumTime => fixed ? 0 : clock.value * 6;
-  double get _fastTime => fixed ? 0 : clock.value * 15;
-  // Color constants
-  static const Color _brass = Color(0xFFD6A84B);
-  static const Color _copper = Color(0xFFB86B38);
-  static const Color _iron = Color(0xFF3D3D3D);
-  static const Color _steam = Color(0xFFE8E4D9);
-  static const Color _fireGlow = Color(0xFFFF6B35);
-  static const Color _parchment = Color(0xFFF5E6C8);
+
+  static const double _twoPi = math.pi * 2;
+  static const Color _brass = Atelier.brass;
+  static const Color _copper = Atelier.copper;
+  static const Color _paper = Atelier.paper;
+  static const Color _soot = Color(0xFF0B0807);
+  static const Color _iron = Color(0xFF221B17);
+  static const Color _steam = Color(0xFFB8A894);
+  static const Color _fire = Color(0xFFFF7A2E);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    if (fixed) {
-      _paintBackground(canvas, size);
-      if (intensity == 0) return;
-      _paintFactorySilhouettes(canvas, size);
-      _paintPipeNetwork(canvas, size);
-      _paintBoilers(canvas, size);
-      _paintChainDrives(canvas, size);
-      _paintAtmosphere(canvas, size);
-      _paintVignette(canvas, size);
-      return;
-    }
+    if (fixed) _paintSky(canvas, size);
     if (intensity == 0) return;
-    _paintBackgroundGears(canvas, size);
-    _paintClockwork(canvas, size);
-    _paintGearSystems(canvas, size);
-    _paintGauges(canvas, size);
-    if (full) {
-      _paintSteamEffects(canvas, size);
-      _paintSparks(canvas, size);
-      _paintFloatingDebris(canvas, size);
+
+    if (intensity < 1) {
+      canvas.saveLayer(Offset.zero & size, Paint()..color = Colors.black.withValues(alpha: intensity));
     }
-    // Keep the reading area clear of moving details.
+    final works = _Works(size);
+    fixed ? _paintFixed(canvas, works) : _paintMoving(canvas, works, clock.value);
+    if (intensity < 1) canvas.restore();
+  }
+
+  void _paintFixed(Canvas canvas, _Works works) {
+    _paintFarSkyline(canvas, works);
+    _paintNearWorks(canvas, works);
+    _paintClockTower(canvas, works);
+    // Without full motion the chimneys keep a still plume.
+    if (!full) _paintSmoke(canvas, works, 0);
+    _paintPipes(canvas, works);
+    _paintBoiler(canvas, works);
+    _paintVignette(canvas, works.size);
+  }
+
+  /// [t] runs 0..1. Every motion completes whole cycles so the loop is seamless.
+  void _paintMoving(Canvas canvas, _Works works, double t) {
+    if (full) _paintSmoke(canvas, works, t);
+    _paintGearTrains(canvas, works, t);
+    _paintClockHands(canvas, works, t);
+    _paintFurnace(canvas, works, t);
+    _paintGauges(canvas, works, t);
+    if (full) {
+      _paintVentSteam(canvas, works, t);
+      _paintSparks(canvas, works, t);
+    }
+    // Keep the reading area calm.
+    final size = works.size;
     canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = ui.Gradient.radial(
-              size.center(Offset.zero), size.longestSide * .54, const [Color(0xad100e0d), Color(0x00100e0d)]));
+              size.center(Offset.zero), size.longestSide * .46, const [Color(0x70100e0d), Color(0x00100e0d)]));
   }
 
-  void _paintBackground(Canvas canvas, Size size) {
-    // Rich radial gradient with warm industrial tones
-    final center = Offset(size.width * 0.3, size.height * 0.2);
+  Paint _fill(Color color) => Paint()..color = color;
 
-    final bgGradient = ui.Gradient.radial(
-      center,
-      size.longestSide,
-      [
-        const Color(0xFF1A1510), // Warm dark center
-        const Color(0xFF0F0D0A), // Rich black-brown
-        const Color(0xFF080604), // Deep shadow
-      ],
-      const [0.0, 0.5, 1.0],
-    );
+  Paint _line(Color color, double width) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..color = color;
 
+  void _glow(Canvas canvas, Offset center, double radius, Color color) {
+    canvas.drawCircle(
+        center, radius, Paint()..shader = ui.Gradient.radial(center, radius, [color, color.withValues(alpha: 0)]));
+  }
+
+  void _paintSky(Canvas canvas, Size size) {
     canvas.drawRect(
-      Offset.zero & size,
-      Paint()..shader = bgGradient,
-    );
+        Offset.zero & size,
+        Paint()
+          ..shader = ui.Gradient.linear(Offset.zero, Offset(0, size.height), const [
+            Color(0xFF0B0E10),
+            Color(0xFF17201F),
+            Color(0xFF3A271B),
+            Color(0xFF6A3A1C),
+          ], const [
+            0,
+            .34,
+            .66,
+            .88
+          ]));
+    if (intensity == 0) return;
 
-    for (final (position, tint) in [
-      (const Alignment(.65, -.8), const Color(0xff40747c)),
-      (const Alignment(-.8, .9), const Color(0xffb45020))
-    ]) {
-      canvas.drawRect(
-          Offset.zero & size,
-          Paint()
-            ..shader = ui.Gradient.radial(position.alongSize(size), size.longestSide * .66,
-                [tint.withValues(alpha: .55 * intensity), tint.withValues(alpha: 0)]));
+    // A hazy low sun behind the clock tower, plus a verdigris cast up high.
+    final sun = Offset(size.width * .66, size.height * .62);
+    _glow(canvas, sun, size.longestSide * .36, const Color(0xFFD98B3A).withValues(alpha: .34 * intensity));
+    _glow(canvas, Offset(size.width * .12, size.height * .16), size.longestSide * .42,
+        Atelier.teal.withValues(alpha: .10 * intensity));
+
+    // Faint blueprint rulings in the sky.
+    final rule = _line(_brass.withValues(alpha: .035 * intensity), 1);
+    for (var x = 0.0; x < size.width; x += 48) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height * .6), rule);
     }
-    // Quarter-sawn wood grain and faint blueprint rulings are cached with the skyline.
-    final grain = Paint()
-      ..color = Atelier.brass.withValues(alpha: .045 * intensity)
-      ..strokeWidth = .8;
-    for (double y = 4; y < size.height; y += 8) {
+    for (var y = 24.0; y < size.height * .6; y += 48) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rule);
+    }
+  }
+
+  void _paintFarSkyline(Canvas canvas, _Works works) {
+    final w = works.size.width, h = works.size.height;
+    final rng = math.Random(1888);
+    final haze = _fill(const Color(0xFF2A1D19));
+    var x = -10.0;
+    while (x < w) {
+      final bw = works.unit * (.05 + rng.nextDouble() * .07);
+      final top = h * (.60 + rng.nextDouble() * .14);
+      canvas.drawRect(Rect.fromLTRB(x, top, x + bw, h), haze);
+      switch (rng.nextInt(4)) {
+        case 0: // Dome with a finial.
+          canvas.drawArc(Rect.fromLTWH(x, top - bw * .5, bw, bw), math.pi, math.pi, true, haze);
+          canvas.drawRect(Rect.fromLTWH(x + bw / 2 - 1, top - bw * .72, 2, bw * .25), haze);
+        case 1: // Gable roof.
+          canvas.drawPath(
+              Path()..addPolygon([Offset(x, top), Offset(x + bw / 2, top - bw * .45), Offset(x + bw, top)], true),
+              haze);
+        case 2: // Thin stack.
+          canvas.drawRect(Rect.fromLTWH(x + bw * .6, top - bw * 1.1, bw * .16, bw * 1.1), haze);
+      }
+      x += bw + 2;
+    }
+  }
+
+  void _paintNearWorks(Canvas canvas, _Works works) {
+    final w = works.size.width, h = works.size.height, unit = works.unit;
+    final brick = _fill(const Color(0xFF150F0D));
+    final roof = _line(_copper.withValues(alpha: .35), 1.2);
+
+    // (left, width, top) as fractions of the canvas: sawtooth factory sheds.
+    for (final (left, width, top) in [(.0, .17, .73), (.25, .20, .76), (.47, .16, .80), (.82, .18, .71)]) {
+      final l = w * left, r = w * (left + width), y = h * top;
+      final teeth = math.max(2, (width * w / (unit * .09)).round());
+      final shed = Path()..moveTo(l, h);
+      for (var i = 0; i < teeth; i++) {
+        final a = l + (r - l) * i / teeth;
+        final b = l + (r - l) * (i + 1) / teeth;
+        shed
+          ..lineTo(a, y)
+          ..lineTo(b, y - unit * .035);
+      }
+      shed
+        ..lineTo(r, h)
+        ..close();
+      canvas.drawPath(shed, brick);
+      canvas.drawPath(shed, roof);
+
+      final pane = _fill(Atelier.amber.withValues(alpha: .50));
+      final step = unit * .032;
+      var column = 0;
+      for (var x = l + step * .6; x < r - step * .5; x += step, column++) {
+        for (var row = 0; row < 3; row++) {
+          if ((column * 7 + row * 3) % 5 < 2) continue;
+          canvas.drawRect(Rect.fromLTWH(x, y + unit * .02 + row * step * 1.3, step * .42, step * .7), pane);
+        }
+      }
+    }
+
+    // Banded brick chimneys.
+    for (final mouth in works.chimneys) {
+      final half = unit * .022;
       canvas.drawPath(
           Path()
-            ..moveTo(0, y)
-            ..relativeCubicTo(size.width * .3, math.sin(y) * 12, size.width * .6, -6, size.width, 0),
-          grain..style = PaintingStyle.stroke);
-    }
-    for (double x = 0; x < size.width; x += 32) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grain);
-    }
-    // Subtle grain texture
-    final grainRng = math.Random(123); // Deterministic seed
-    final grainPaint = Paint()..color = _parchment.withValues(alpha: 0.008 * intensity);
-    for (int i = 0; i < (300 * intensity).round(); i++) {
-      canvas.drawCircle(
-        Offset(grainRng.nextDouble() * size.width, grainRng.nextDouble() * size.height),
-        grainRng.nextDouble() * 1.5,
-        grainPaint,
-      );
-    }
-  }
-
-  void _paintFactorySilhouettes(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = const Color(0xFF0A0908).withValues(alpha: 0.6 * intensity);
-
-    // Factory 1 - left side
-    final factory1 = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.7)
-      ..lineTo(size.width * 0.05, size.height * 0.65)
-      ..lineTo(size.width * 0.05, size.height * 0.4) // Smokestack
-      ..lineTo(size.width * 0.08, size.height * 0.4)
-      ..lineTo(size.width * 0.08, size.height * 0.6)
-      ..lineTo(size.width * 0.15, size.height * 0.55)
-      ..lineTo(size.width * 0.15, size.height * 0.7)
-      ..lineTo(size.width * 0.2, size.height * 0.75)
-      ..lineTo(size.width * 0.2, size.height)
-      ..close();
-
-    canvas.drawPath(factory1, paint);
-
-    // Factory 2 - right side
-    final factory2 = Path()
-      ..moveTo(size.width, size.height)
-      ..lineTo(size.width, size.height * 0.6)
-      ..lineTo(size.width * 0.92, size.height * 0.55)
-      ..lineTo(size.width * 0.92, size.height * 0.3) // Tall smokestack
-      ..lineTo(size.width * 0.88, size.height * 0.3)
-      ..lineTo(size.width * 0.88, size.height * 0.5)
-      ..lineTo(size.width * 0.82, size.height * 0.45)
-      ..lineTo(size.width * 0.82, size.height * 0.65)
-      ..lineTo(size.width * 0.75, size.height * 0.7)
-      ..lineTo(size.width * 0.75, size.height)
-      ..close();
-
-    canvas.drawPath(factory2, paint);
-    for (final side in [0, 1]) {
-      for (int i = 0; i < 5; i++) {
-        final x = (side == 0 ? i : 5 - i) * .045 * size.width + side * .73 * size.width;
-        final y = size.height * (.58 + .025 * (i * 7 % 5));
-        canvas.drawRect(Rect.fromLTWH(x, y, size.width * .044, size.height - y), paint);
-        for (int row = 0; row < 6; row++) {
-          if ((i + row) % 3 == 0) continue;
-          canvas.drawRect(Rect.fromLTWH(x + 3, y + 8 + row * 12, 4, 6),
-              Paint()..color = Atelier.amber.withValues(alpha: .32 * intensity));
-        }
+            ..addPolygon([
+              Offset(mouth.dx - half, mouth.dy),
+              Offset(mouth.dx + half, mouth.dy),
+              Offset(mouth.dx + half * 1.6, h),
+              Offset(mouth.dx - half * 1.6, h),
+            ], true),
+          brick);
+      final band = _fill(_copper.withValues(alpha: .60));
+      for (final drop in [.0, .03, .11]) {
+        final y = mouth.dy + unit * drop;
+        canvas.drawRect(Rect.fromCenter(center: Offset(mouth.dx, y), width: half * 2.7, height: unit * .009), band);
       }
     }
   }
 
-  void _paintBackgroundGears(Canvas canvas, Size size) {
-    const gears = [
-      _GearDef(0.0, 0.3, 180, 36, 1.0),
-      _GearDef(1.0, 0.2, 150, 30, -0.7),
-      _GearDef(0.5, 0.0, 200, 40, 0.5),
-      _GearDef(0.2, 1.0, 160, 32, -0.8),
-      _GearDef(0.85, 0.9, 140, 28, 0.6),
-    ];
-
-    for (final gear in gears) {
-      final center = Offset(
-        size.width * gear.x,
-        size.height * gear.y,
-      );
-      // Continuous rotation based on _slowTime
-      final rotation = _slowTime * 2 * math.pi * gear.speed;
-      final opacity = 0.03 * intensity;
-
-      _drawMassiveGear(
-        canvas,
-        center,
-        gear.radius * intensity,
-        gear.teeth,
-        rotation,
-        _brass.withValues(alpha: opacity),
-      );
-    }
-  }
-
-  void _drawMassiveGear(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    int teeth,
-    double rotation,
-    Color color,
-  ) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4 * intensity
-      ..color = color;
-
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(rotation);
-
-    // Outer ring with teeth
-    final toothDepth = radius * 0.12;
-    final toothPath = Path();
-
-    for (int i = 0; i < teeth; i++) {
-      final angle = i * 2 * math.pi / teeth;
-      final nextAngle = (i + 1) * 2 * math.pi / teeth;
-      final midAngle = (angle + nextAngle) / 2;
-
-      final innerStart = Offset(
-        math.cos(angle) * (radius - toothDepth),
-        math.sin(angle) * (radius - toothDepth),
-      );
-      final outerStart = Offset(
-        math.cos(angle + 0.03) * radius,
-        math.sin(angle + 0.03) * radius,
-      );
-      final peak = Offset(
-        math.cos(midAngle) * (radius + toothDepth),
-        math.sin(midAngle) * (radius + toothDepth),
-      );
-      final outerEnd = Offset(
-        math.cos(nextAngle - 0.03) * radius,
-        math.sin(nextAngle - 0.03) * radius,
-      );
-      final innerEnd = Offset(
-        math.cos(nextAngle) * (radius - toothDepth),
-        math.sin(nextAngle) * (radius - toothDepth),
-      );
-
-      if (i == 0) toothPath.moveTo(innerStart.dx, innerStart.dy);
-      toothPath.lineTo(outerStart.dx, outerStart.dy);
-      toothPath.lineTo(peak.dx, peak.dy);
-      toothPath.lineTo(outerEnd.dx, outerEnd.dy);
-      toothPath.lineTo(innerEnd.dx, innerEnd.dy);
-    }
-    toothPath.close();
-    canvas.drawPath(toothPath, paint);
-
-    // Inner rings
-    canvas.drawCircle(Offset.zero, radius * 0.75, paint);
-    canvas.drawCircle(Offset.zero, radius * 0.5, paint);
-    canvas.drawCircle(Offset.zero, radius * 0.2, paint);
-
-    // Spokes with decorative cutouts
-    paint.strokeWidth = 3 * intensity;
-    for (int i = 0; i < 8; i++) {
-      final spokeAngle = i * math.pi / 4;
-      canvas.drawLine(
-        Offset(math.cos(spokeAngle) * radius * 0.25, math.sin(spokeAngle) * radius * 0.25),
-        Offset(math.cos(spokeAngle) * radius * 0.7, math.sin(spokeAngle) * radius * 0.7),
-        paint,
-      );
-
-      // Decorative holes
-      final holeAngle = spokeAngle + math.pi / 8;
-      final holeCenter = Offset(
-        math.cos(holeAngle) * radius * 0.6,
-        math.sin(holeAngle) * radius * 0.6,
-      );
-      canvas.drawCircle(holeCenter, radius * 0.08, paint);
-    }
-
-    canvas.restore();
-  }
-
-  void _paintPipeNetwork(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final pipes = [
-      // Horizontal pipes
-      [Offset(0, size.height * 0.35), Offset(size.width * 0.4, size.height * 0.35)],
-      [Offset(size.width * 0.6, size.height * 0.25), Offset(size.width, size.height * 0.25)],
-      // Vertical pipes
-      [Offset(size.width * 0.4, size.height * 0.35), Offset(size.width * 0.4, size.height * 0.8)],
-      [Offset(size.width * 0.6, size.height * 0.25), Offset(size.width * 0.6, size.height * 0.6)],
-      // Diagonal pipes
-      [Offset(size.width * 0.4, size.height * 0.8), Offset(size.width * 0.6, size.height * 0.6)],
-    ];
-
-    for (int i = 0; i < pipes.length; i++) {
-      final pipe = pipes[i];
-      // Continuous pulse
-      final pulseOpacity = 0.08 + math.sin(_mediumTime * 2 * math.pi + i) * 0.02;
-
-      // Pipe shadow
-      paint.strokeWidth = 14 * intensity;
-      paint.color = Colors.black.withValues(alpha: 0.2 * intensity);
-      canvas.drawLine(pipe[0] + const Offset(3, 3), pipe[1] + const Offset(3, 3), paint);
-
-      // Main pipe body
-      paint.strokeWidth = 12 * intensity;
-      paint.color = _iron.withValues(alpha: pulseOpacity * intensity);
-      canvas.drawLine(pipe[0], pipe[1], paint);
-
-      // Pipe highlight
-      paint.strokeWidth = 3 * intensity;
-      paint.color = _brass.withValues(alpha: pulseOpacity * 0.3 * intensity);
-      canvas.drawLine(
-        pipe[0] + const Offset(-2, -2),
-        pipe[1] + const Offset(-2, -2),
-        paint,
-      );
-
-      // Pipe joints
-      _drawPipeJoint(canvas, pipe[0], pulseOpacity);
-      _drawPipeJoint(canvas, pipe[1], pulseOpacity);
-    }
-  }
-
-  void _drawPipeJoint(Canvas canvas, Offset center, double opacity) {
-    final paint = Paint()..color = _brass.withValues(alpha: opacity * 0.6 * intensity);
-
-    // Flange
-    paint.style = PaintingStyle.stroke;
-    paint.strokeWidth = 2 * intensity;
-    canvas.drawCircle(center, 16 * intensity, paint);
-
-    // Bolts
-    paint.style = PaintingStyle.fill;
-    paint.color = _brass.withValues(alpha: opacity * 0.4 * intensity);
-    for (int i = 0; i < 8; i++) {
-      final angle = i * math.pi / 4;
-      final boltPos = center +
-          Offset(
-            math.cos(angle) * 12 * intensity,
-            math.sin(angle) * 12 * intensity,
-          );
-      canvas.drawCircle(boltPos, 2 * intensity, paint);
-    }
-  }
-
-  void _paintClockwork(Canvas canvas, Size size) {
-    final clocks = [
-      Offset(size.width * 0.25, size.height * 0.45),
-      Offset(size.width * 0.7, size.height * 0.5),
-      Offset(size.width * 0.5, size.height * 0.75),
-    ];
-
-    for (int i = 0; i < clocks.length; i++) {
-      final center = clocks[i];
-      final radius = (35 + i * 8) * intensity;
-      final rotation = _mediumTime * 2 * math.pi * (i % 2 == 0 ? 1 : -0.7);
-      final opacity = 0.08 + math.sin(_mediumTime * 3 * math.pi + i * 1.2) * 0.02;
-
-      _drawClockFace(canvas, center, radius, rotation, opacity);
-    }
-  }
-
-  void _drawClockFace(Canvas canvas, Offset center, double radius, double rotation, double opacity) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * intensity
-      ..color = _brass.withValues(alpha: opacity * intensity);
-
-    // Outer decorative ring
-    canvas.drawCircle(center, radius, paint);
-    canvas.drawCircle(center, radius * 0.92, paint);
-
-    // Ornate border pattern
-    for (int i = 0; i < 24; i++) {
-      final angle = i * math.pi / 12;
-      final isHour = i % 2 == 0;
-      final length = isHour ? radius * 0.12 : radius * 0.06;
-
-      canvas.drawLine(
-        center +
-            Offset(
-              math.cos(angle) * (radius * 0.78),
-              math.sin(angle) * (radius * 0.78),
-            ),
-        center +
-            Offset(
-              math.cos(angle) * (radius * 0.78 + length),
-              math.sin(angle) * (radius * 0.78 + length),
-            ),
-        paint,
-      );
-    }
-
-    // Roman numeral positions (simplified as decorative marks)
-    paint.strokeWidth = 3 * intensity;
-    for (int i = 0; i < 12; i++) {
-      final angle = i * math.pi / 6 - math.pi / 2;
-      final markPos = center +
-          Offset(
-            math.cos(angle) * radius * 0.65,
-            math.sin(angle) * radius * 0.65,
-          );
-
-      if (i % 3 == 0) {
-        // Major hour marks
-        canvas.drawCircle(markPos, 3 * intensity, paint);
-      }
-    }
-
-    // Clock hands
-    paint.strokeWidth = 2.5 * intensity;
-
-    // Hour hand
-    final hourAngle = rotation * 0.08 - math.pi / 2;
-    canvas.drawLine(
-      center,
-      center +
-          Offset(
-            math.cos(hourAngle) * radius * 0.35,
-            math.sin(hourAngle) * radius * 0.35,
-          ),
-      paint,
-    );
-
-    // Minute hand
-    final minuteAngle = rotation - math.pi / 2;
-    paint.strokeWidth = 1.5 * intensity;
-    canvas.drawLine(
-      center,
-      center +
-          Offset(
-            math.cos(minuteAngle) * radius * 0.55,
-            math.sin(minuteAngle) * radius * 0.55,
-          ),
-      paint,
-    );
-
-    // Second hand (fast)
-    final secondAngle = _fastTime * 2 * math.pi - math.pi / 2;
-    paint.strokeWidth = 1 * intensity;
-    paint.color = _copper.withValues(alpha: opacity * intensity);
-    canvas.drawLine(
-      center,
-      center +
-          Offset(
-            math.cos(secondAngle) * radius * 0.5,
-            math.sin(secondAngle) * radius * 0.5,
-          ),
-      paint,
-    );
-
-    // Center hub
-    final hubPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = _brass.withValues(alpha: opacity * 0.6 * intensity);
-    canvas.drawCircle(center, 5 * intensity, hubPaint);
-  }
-
-  void _paintGearSystems(Canvas canvas, Size size) {
-    // The two pitch radii share a tooth pitch. Opposite angular speeds
-    // preserve equal tangential speed at the contact point.
-    final r = math.min(48.0, size.shortestSide * .085);
-    for (final side in [-1, 1]) {
-      final center = Offset(side < 0 ? r : size.width - r, size.height * (side < 0 ? .21 : .74));
-      final angle = _mediumTime * 2 * math.pi * side;
-      _drawDetailedGear(canvas, center, r, 12, angle, _brass.withValues(alpha: .29 * intensity));
-      _drawDetailedGear(canvas, center - Offset(side * r * 1.825, 0), r * 8 / 12, 8, -angle * 12 / 8 + math.pi / 8,
-          _copper.withValues(alpha: .38 * intensity));
-    }
-  }
-
-  void _drawDetailedGear(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    int teeth,
-    double rotation,
-    Color color,
-  ) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * intensity
-      ..color = color;
-
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(rotation);
-
-    final toothHeight = radius * 0.2;
-    final innerRadius = radius * 0.6;
-    final hubRadius = radius * 0.2;
-
-    // Gear teeth
-    final teethPath = Path();
-    for (int i = 0; i < teeth; i++) {
-      final angle = i * 2 * math.pi / teeth;
-      final midAngle = angle + math.pi / teeth;
-      final nextAngle = (i + 1) * 2 * math.pi / teeth;
-
-      final base1 = Offset(math.cos(angle) * radius, math.sin(angle) * radius);
-      final peak = Offset(math.cos(midAngle) * (radius + toothHeight), math.sin(midAngle) * (radius + toothHeight));
-      final base2 = Offset(math.cos(nextAngle) * radius, math.sin(nextAngle) * radius);
-
-      if (i == 0) teethPath.moveTo(base1.dx, base1.dy);
-      teethPath.lineTo(peak.dx, peak.dy);
-      teethPath.lineTo(base2.dx, base2.dy);
-    }
-    teethPath.close();
-    canvas.drawPath(teethPath, paint);
-
-    // Inner ring
-    canvas.drawCircle(Offset.zero, innerRadius, paint);
-
-    // Hub
-    canvas.drawCircle(Offset.zero, hubRadius, paint);
-
-    // Spokes
-    final spokeCount = math.min(teeth ~/ 2, 6);
-    for (int i = 0; i < spokeCount; i++) {
-      final angle = i * 2 * math.pi / spokeCount;
-      canvas.drawLine(
-        Offset(math.cos(angle) * hubRadius, math.sin(angle) * hubRadius),
-        Offset(math.cos(angle) * innerRadius, math.sin(angle) * innerRadius),
-        paint,
-      );
-    }
-
-    // Center bolt
-    final boltPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = color.withValues(alpha: color.opacity * 0.5);
-    canvas.drawCircle(Offset.zero, hubRadius * 0.5, boltPaint);
-
-    canvas.restore();
-  }
-
-  void _paintBoilers(Canvas canvas, Size size) {
-    final boilers = [
-      Offset(size.width * 0.1, size.height * 0.6),
-      Offset(size.width * 0.9, size.height * 0.7),
-    ];
-
-    for (int i = 0; i < boilers.length; i++) {
-      final center = boilers[i];
-      final width = 50.0 * intensity;
-      final height = 70.0 * intensity;
-
-      final heatGlow = math.sin(_fastTime * 3 * math.pi + i * 2) * 0.3 + 0.7;
-      final opacity = 0.08 * intensity;
-
-      final paint = Paint()..style = PaintingStyle.stroke;
-
-      // Boiler body
-      paint.strokeWidth = 3 * intensity;
-      paint.color = _iron.withValues(alpha: opacity);
-      final boilerRect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: center, width: width, height: height),
-        Radius.circular(width * 0.3),
-      );
-      canvas.drawRRect(boilerRect, paint);
-
-      // Rivets along edges
-      paint.style = PaintingStyle.fill;
-      paint.color = _brass.withValues(alpha: opacity * 0.6);
-      for (int r = 0; r < 6; r++) {
-        final rivetY = center.dy - height * 0.4 + r * height * 0.16;
-        canvas.drawCircle(Offset(center.dx - width * 0.4, rivetY), 2 * intensity, paint);
-        canvas.drawCircle(Offset(center.dx + width * 0.4, rivetY), 2 * intensity, paint);
-      }
-
-      // Heat glow at bottom
-      final glowPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15)
-        ..color = _fireGlow.withValues(alpha: 0.05 * heatGlow * intensity);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: center + Offset(0, height * 0.4),
-          width: width * 0.8,
-          height: height * 0.3,
-        ),
-        glowPaint,
-      );
-
-      // Pressure release valve on top
-      paint.style = PaintingStyle.stroke;
-      paint.strokeWidth = 2 * intensity;
-      paint.color = _brass.withValues(alpha: opacity);
-      final valveBase = center - Offset(0, height * 0.5);
-      canvas.drawLine(valveBase, valveBase - Offset(0, 15 * intensity), paint);
-      canvas.drawCircle(valveBase - Offset(0, 20 * intensity), 6 * intensity, paint);
-    }
-  }
-
-  void _paintGauges(Canvas canvas, Size size) {
-    final gauges = [
-      Offset(size.width * 0.2, size.height * 0.1),
-      Offset(size.width * 0.5, size.height * 0.15),
-      Offset(size.width * 0.8, size.height * 0.08),
-      Offset(size.width * 0.15, size.height * 0.9),
-      Offset(size.width * 0.85, size.height * 0.85),
-    ];
-
-    for (int i = 0; i < gauges.length; i++) {
-      final center = gauges[i];
-      final radius = (15 + i * 2) * intensity;
-
-      // Pressure varies over time
-      final pressure = (math.sin(_fastTime * 4 * math.pi + i * 1.8) + 1) / 2;
-      final opacity = 0.1 + pressure * 0.05;
-
-      _drawPressureGauge(canvas, center, radius, pressure, opacity);
-    }
-  }
-
-  void _drawPressureGauge(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double pressure,
-    double opacity,
-  ) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * intensity
-      ..color = _brass.withValues(alpha: opacity * intensity);
-
-    // Gauge housing
-    canvas.drawCircle(center, radius, paint);
-    canvas.drawCircle(center, radius * 0.88, paint);
-
-    // Danger zone (red arc)
-    final dangerPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4 * intensity
-      ..color = _fireGlow.withValues(alpha: 0.15 * intensity);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius * 0.7),
-      -math.pi * 0.2,
-      math.pi * 0.4,
-      false,
-      dangerPaint,
-    );
-
-    // Tick marks
-    paint.strokeWidth = 1 * intensity;
-    for (int j = 0; j < 11; j++) {
-      final angle = -math.pi * 0.75 + j * math.pi * 1.5 / 10;
-      final inner = j % 2 == 0 ? radius * 0.7 : radius * 0.75;
-      canvas.drawLine(
-        center + Offset(math.cos(angle) * inner, math.sin(angle) * inner),
-        center + Offset(math.cos(angle) * radius * 0.85, math.sin(angle) * radius * 0.85),
-        paint,
-      );
-    }
-
-    // Needle
-    final needleAngle = -math.pi * 0.75 + pressure * math.pi * 1.5;
-    paint.strokeWidth = 2 * intensity;
-    paint.color = Color.lerp(_brass, _fireGlow, pressure)!.withValues(alpha: opacity * 1.2 * intensity);
-    canvas.drawLine(
-      center,
-      center +
-          Offset(
-            math.cos(needleAngle) * radius * 0.6,
-            math.sin(needleAngle) * radius * 0.6,
-          ),
-      paint,
-    );
-
-    // Center cap
-    final capPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = _brass.withValues(alpha: opacity * 0.5 * intensity);
-    canvas.drawCircle(center, 3 * intensity, capPaint);
-  }
-
-  void _paintChainDrives(Canvas canvas, Size size) {
-    final chains = [
-      [Offset(size.width * 0.3, size.height * 0.3), Offset(size.width * 0.5, size.height * 0.5)],
-      [Offset(size.width * 0.6, size.height * 0.7), Offset(size.width * 0.8, size.height * 0.5)],
-    ];
-
-    for (int c = 0; c < chains.length; c++) {
-      final start = chains[c][0];
-      final end = chains[c][1];
-
-      final dx = end.dx - start.dx;
-      final dy = end.dy - start.dy;
-      final length = math.sqrt(dx * dx + dy * dy);
-      final linkCount = (length / (8 * intensity)).round();
-
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5 * intensity;
-
-      final chainOffset = _fastTime * 20 * intensity;
-
-      for (int i = 0; i < linkCount; i++) {
-        final t = ((i + chainOffset / 8) % linkCount) / linkCount;
-        final x = start.dx + dx * t;
-        final y = start.dy + dy * t;
-
-        final opacity = 0.06 + math.sin(_fastTime * 6 * math.pi + i * 0.5) * 0.02;
-        paint.color = _iron.withValues(alpha: opacity * intensity);
-
-        // Draw chain link
-        final linkRect = Rect.fromCenter(
-          center: Offset(x, y),
-          width: 6 * intensity,
-          height: 4 * intensity,
-        );
+  void _paintClockTower(Canvas canvas, _Works works) {
+    final h = works.size.height, unit = works.unit;
+    final x = works.towerX, half = works.towerWidth / 2;
+    final face = works.clock;
+    final r = works.clockRadius;
+    final head = Rect.fromLTRB(x - half, face.dy - r * 1.45, x + half, face.dy + r * 1.45);
+    final stone = _fill(const Color(0xFF1B1310));
+    final trim = _line(_brass.withValues(alpha: .55), 1.3);
+
+    final shaft = Rect.fromLTRB(x - half * .82, head.bottom, x + half * .82, h);
+    canvas.drawRect(shaft, stone);
+    canvas.drawRect(shaft, trim);
+    for (var y = head.bottom + unit * .05; y < h - unit * .1; y += unit * .075) {
+      for (final dx in [-.34, .34]) {
+        final window = Rect.fromCenter(center: Offset(x + half * dx, y), width: half * .26, height: unit * .038);
         canvas.drawRRect(
-          RRect.fromRectAndRadius(linkRect, Radius.circular(2 * intensity)),
-          paint,
-        );
-      }
-
-      // Sprockets at ends
-      final sprocketPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2 * intensity
-        ..color = _brass.withValues(alpha: 0.08 * intensity);
-
-      canvas.drawCircle(start, 12 * intensity, sprocketPaint);
-      canvas.drawCircle(end, 10 * intensity, sprocketPaint);
-    }
-  }
-
-  void _paintSteamEffects(Canvas canvas, Size size) {
-    final vents = [
-      Offset(size.width * 0.05, size.height * 0.4),
-      Offset(size.width * 0.4, size.height * 0.8),
-      Offset(size.width * 0.92, size.height * 0.3),
-      Offset(size.width * 0.6, size.height * 0.6),
-    ];
-
-    for (int v = 0; v < vents.length; v++) {
-      final vent = vents[v];
-
-      for (int p = 0; p < (size.shortestSide < 600 ? 2 : 4); p++) {
-        // Continuous linear progress using _fastTime
-        final progress = (_fastTime + p * 0.15 + v * 0.1) % 1.0;
-        final rise = progress * size.height * 0.25;
-        final drift = math.sin(progress * math.pi * 3 + v) * 25 * intensity;
-        final expand = 10 + progress * 35;
-
-        final steamOpacity = math.max(0.0, (1 - progress * progress) * 0.06 * intensity);
-
-        if (steamOpacity > 0.005) {
-          final pos = vent + Offset(drift, -rise);
-
-          final steamPaint = Paint()
-            ..style = PaintingStyle.fill
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-
-          // Main puff
-          steamPaint.color = _steam.withValues(alpha: steamOpacity);
-          canvas.drawCircle(pos, expand * intensity, steamPaint);
-
-          // Secondary wisps
-          steamPaint.color = _steam.withValues(alpha: steamOpacity * 0.5);
-          canvas.drawCircle(pos + Offset(-expand * 0.5, expand * 0.3), expand * 0.6 * intensity, steamPaint);
-          canvas.drawCircle(pos + Offset(expand * 0.4, -expand * 0.2), expand * 0.5 * intensity, steamPaint);
-        }
+            RRect.fromRectAndCorners(window, topLeft: const Radius.circular(9), topRight: const Radius.circular(9)),
+            _fill(Atelier.amber.withValues(alpha: .62)));
       }
     }
-  }
 
-  void _paintSparks(Canvas canvas, Size size) {
-    final sparkSources = [
-      Offset(size.width * 0.1, size.height * 0.65),
-      Offset(size.width * 0.9, size.height * 0.75),
-      Offset(size.width * 0.5, size.height * 0.9),
-    ];
+    canvas.drawRect(head, stone);
+    canvas.drawRect(head, trim);
 
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
-
-    for (int s = 0; s < sparkSources.length; s++) {
-      final source = sparkSources[s];
-
-      for (int i = 0; i < 8; i++) {
-        final progress = (_fastTime * 2 + i * 0.1 + s * 0.15) % 1.0;
-
-        // Sparks fly up and out
-        // Use deterministic random based on index
-        final r = ((i * 37) % 100) / 100.0;
-        final angle = -math.pi / 2 + (r - 0.5) * math.pi * 0.8;
-        final distance = progress * 80 * intensity;
-        final gravity = progress * progress * 40 * intensity;
-
-        final x = source.dx + math.cos(angle) * distance;
-        final y = source.dy + math.sin(angle) * distance + gravity;
-
-        final sparkOpacity = math.max(0.0, (1 - progress) * 0.5 * intensity);
-
-        if (sparkOpacity > 0.05 && y < size.height) {
-          // Core spark
-          paint.color = _fireGlow.withValues(alpha: sparkOpacity);
-          canvas.drawCircle(Offset(x, y), 2 * intensity, paint);
-
-          // Hot core
-          paint.color = Colors.white.withValues(alpha: sparkOpacity * 0.5);
-          canvas.drawCircle(Offset(x, y), 1 * intensity, paint);
-        }
-      }
-    }
-  }
-
-  void _paintFloatingDebris(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    final debrisCount = (40 * intensity).round();
-
-    // Deterministic loop for stable debris positions
-    for (int i = 0; i < debrisCount; i++) {
-      final r1 = ((i * 13.0) % 100) / 100.0;
-      final r2 = ((i * 29.0) % 100) / 100.0;
-      final r3 = ((i * 7.0) % 100) / 100.0;
-
-      final baseX = r1 * size.width;
-      final baseY = r2 * size.height;
-
-      final floatX = baseX + math.sin(_fastTime * 2 * math.pi + i * 0.5) * 15 * intensity;
-      final floatY = baseY + math.cos(_fastTime * 1.5 * math.pi + i * 0.7) * 12 * intensity;
-
-      final twinkle = math.sin(_fastTime * 5 * math.pi + i * 0.9) * 0.5 + 0.5;
-
-      if (twinkle > 0.25) {
-        final particleOpacity = twinkle * 0.2 * intensity;
-        paint.color = Color.lerp(_brass, _copper, r3)!.withValues(alpha: particleOpacity);
-
-        switch (i % 6) {
-          case 0: // Spark
-            paint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-            canvas.drawCircle(Offset(floatX, floatY), 2.5 * intensity * twinkle, paint);
-            paint.maskFilter = null;
-            break;
-
-          case 1: // Hex nut
-            _drawHexagon(canvas, paint, Offset(floatX, floatY), 3 * intensity * twinkle);
-            break;
-
-          case 2: // Gear fragment
-            final path = Path()
-              ..moveTo(floatX - 3 * intensity, floatY)
-              ..lineTo(floatX, floatY - 4 * intensity)
-              ..lineTo(floatX + 3 * intensity, floatY)
-              ..lineTo(floatX, floatY + 3 * intensity)
-              ..close();
-            canvas.drawPath(path, paint);
-            break;
-
-          case 3: // Rivet head
-            canvas.drawCircle(Offset(floatX, floatY), 2 * intensity * twinkle, paint);
-            paint.color = paint.color.withValues(alpha: particleOpacity * 0.4);
-            canvas.drawCircle(Offset(floatX, floatY), 1 * intensity * twinkle, paint);
-            break;
-
-          case 4: // Screw
-            canvas.drawCircle(Offset(floatX, floatY), 2 * intensity * twinkle, paint);
-            paint.style = PaintingStyle.stroke;
-            paint.strokeWidth = 0.5 * intensity;
-            canvas.drawLine(
-              Offset(floatX - 1.5 * intensity, floatY),
-              Offset(floatX + 1.5 * intensity, floatY),
-              paint,
-            );
-            paint.style = PaintingStyle.fill;
-            break;
-
-          case 5: // Metal shard
-            final shardPath = Path()
-              ..moveTo(floatX, floatY - 4 * intensity)
-              ..lineTo(floatX + 2 * intensity, floatY + 3 * intensity)
-              ..lineTo(floatX - 1.5 * intensity, floatY + 1.5 * intensity)
-              ..close();
-            canvas.drawPath(shardPath, paint);
-            break;
-        }
-      }
-    }
-  }
-
-  void _drawHexagon(Canvas canvas, Paint paint, Offset center, double radius) {
-    final path = Path();
-    for (int i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3 - math.pi / 6;
-      final point = Offset(
-        center.dx + math.cos(angle) * radius,
-        center.dy + math.sin(angle) * radius,
-      );
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    path.close();
-    canvas.drawPath(path, paint);
-  }
-
-  void _paintAtmosphere(Canvas canvas, Size size) {
-    // Warm light from upper left (like gas lamps)
-    final warmLight = ui.Gradient.radial(
-      Offset(size.width * 0.15, size.height * 0.1),
-      size.longestSide * 0.7,
-      [
-        _brass.withValues(alpha: 0.04 * intensity),
-        Colors.transparent,
-      ],
-    );
-
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..shader = warmLight,
-    );
-
-    // Fire glow from bottom (furnace/boiler light)
-    final fireGlow = ui.Gradient.linear(
-      Offset(size.width * 0.5, size.height),
-      Offset(size.width * 0.5, size.height * 0.6),
-      [
-        _fireGlow.withValues(alpha: 0.03 * intensity),
-        Colors.transparent,
-      ],
-    );
-
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..shader = fireGlow,
-    );
-
-    // Subtle dust in light beams
-    final dustPaint = Paint()
-      ..color = _parchment.withValues(alpha: 0.015 * intensity)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30);
-
-    final beamPath = Path()
-      ..moveTo(size.width * 0.1, 0)
-      ..lineTo(size.width * 0.3, 0)
-      ..lineTo(size.width * 0.5, size.height * 0.6)
-      ..lineTo(size.width * 0.2, size.height * 0.6)
+    // Copper roof and spire.
+    final roof = Path()
+      ..moveTo(head.left - half * .18, head.top)
+      ..quadraticBezierTo(x - half * .25, head.top - unit * .045, x, head.top - unit * .15)
+      ..quadraticBezierTo(x + half * .25, head.top - unit * .045, head.right + half * .18, head.top)
       ..close();
+    canvas.drawPath(roof, _fill(const Color(0xFF1F3A36)));
+    canvas.drawPath(roof, trim);
+    canvas.drawLine(Offset(x, head.top - unit * .15), Offset(x, head.top - unit * .19), trim);
+    canvas.drawCircle(Offset(x, head.top - unit * .192), 3, _fill(_brass));
 
-    canvas.drawPath(beamPath, dustPaint);
+    // Lit dial. The hands belong to the moving layer.
+    _glow(canvas, face, r * 2.8, Atelier.amber.withValues(alpha: .34));
+    canvas.drawCircle(face, r * 1.18, _fill(_soot));
+    canvas.drawCircle(face, r * 1.18, _line(_brass, 2));
+    canvas.drawCircle(
+        face, r, Paint()..shader = ui.Gradient.radial(face, r, [const Color(0xFFFFE9B5), const Color(0xFFD9A75A)]));
+    for (var i = 0; i < 12; i++) {
+      final a = i * _twoPi / 12;
+      final dir = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(
+          face + dir * r * (i % 3 == 0 ? .68 : .80), face + dir * r * .90, _line(_soot, i % 3 == 0 ? 2 : 1));
+    }
+  }
+
+  void _paintClockHands(Canvas canvas, _Works works, double t) {
+    final face = works.clock;
+    final r = works.clockRadius;
+    void hand(double turns, double length, double width) {
+      final a = turns * _twoPi - math.pi / 2;
+      canvas.drawLine(face, face + Offset(math.cos(a), math.sin(a)) * r * length, _line(_soot, width));
+    }
+
+    hand(10 / 12 + t, .48, 3);
+    hand(10 / 60 + t * 12, .76, 2);
+    canvas.drawCircle(face, r * .09, _fill(_copper));
+  }
+
+  void _paintSmoke(Canvas canvas, _Works works, double t) {
+    final unit = works.unit;
+    final mouths = works.chimneys;
+    for (var c = 0; c < mouths.length; c++) {
+      for (var i = 0; i < 9; i++) {
+        final rise = (i / 9 + c * .13 + t * 8) % 1.0;
+        final fade = (math.sin(rise * math.pi) * 1.4).clamp(0.0, 1.0);
+        final center =
+            mouths[c] + Offset(rise * rise * unit * .24 + math.sin(i * 2.4) * rise * unit * .03, -rise * unit * .36);
+        final radius = unit * (.022 + .07 * rise);
+        final warm = Color.lerp(_copper, _steam, rise)!;
+        canvas.drawCircle(
+            center,
+            radius,
+            Paint()
+              ..shader = ui.Gradient.radial(center + Offset(-radius * .2, radius * .3), radius * 1.2, [
+                warm.withValues(alpha: .34 * fade),
+                warm.withValues(alpha: .20 * fade),
+                warm.withValues(alpha: 0),
+              ], const [
+                0,
+                .55,
+                .82
+              ]));
+      }
+    }
+  }
+
+  void _paintPipes(Canvas canvas, _Works works) {
+    final w = works.size.width, h = works.size.height, unit = works.unit;
+    final girth = unit * .03;
+
+    // A pipe is three strokes of the same path: shell, body and highlight.
+    void pipe(Path path, Color metal, double width) {
+      canvas.drawPath(path, _line(_soot, width + 3)..strokeCap = StrokeCap.butt);
+      canvas.drawPath(path, _line(Color.lerp(metal, _soot, .55)!, width)..strokeCap = StrokeCap.butt);
+      canvas.drawPath(path.shift(Offset(-width * .16, -width * .16)), _line(metal.withValues(alpha: .65), width * .18));
+    }
+
+    void flange(Offset at, bool upright) {
+      final collar = Rect.fromCenter(
+          center: at, width: upright ? girth * 1.6 : girth * .5, height: upright ? girth * .5 : girth * 1.6);
+      canvas.drawRect(collar, _fill(Color.lerp(_brass, _soot, .42)!));
+      canvas.drawRect(collar, _line(_soot, 1.2));
+      for (final s in [-.55, .55]) {
+        canvas.drawCircle(
+            at + (upright ? Offset(girth * s, 0) : Offset(0, girth * s)), 1.6, _fill(_paper.withValues(alpha: .6)));
+      }
+    }
+
+    final mainY = works.mainPipeY;
+    pipe(
+        Path()
+          ..moveTo(-20, mainY)
+          ..lineTo(w + 20, mainY),
+        _copper,
+        girth);
+    for (var x = unit * .12; x < w; x += unit * .28) {
+      flange(Offset(x, mainY), false);
+    }
+
+    // Riser up the right edge with an elbow leading off screen.
+    final riserX = w - unit * .05;
+    final bend = unit * .06;
+    pipe(
+        Path()
+          ..moveTo(riserX, mainY)
+          ..lineTo(riserX, h * .46 + bend)
+          ..quadraticBezierTo(riserX, h * .46, riserX + bend, h * .46)
+          ..lineTo(w + 20, h * .46),
+        _brass,
+        girth * .8);
+    for (var y = h * .56; y < mainY - girth; y += unit * .16) {
+      flange(Offset(riserX, y), true);
+    }
+
+    // Valve wheel on the main line.
+    final wheel = Offset(w * .56, mainY - girth * 1.5);
+    canvas.drawLine(wheel, Offset(wheel.dx, mainY), _line(_iron, 4));
+    canvas.drawCircle(wheel, girth * .9, _line(const Color(0xFF9A3B26), 3));
+    for (var i = 0; i < 3; i++) {
+      final a = i * math.pi / 3;
+      final d = Offset(math.cos(a), math.sin(a)) * girth * .9;
+      canvas.drawLine(wheel - d, wheel + d, _line(const Color(0xFF9A3B26), 2));
+    }
+  }
+
+  void _paintBoiler(Canvas canvas, _Works works) {
+    final unit = works.unit, boiler = works.boiler;
+    final shell = RRect.fromRectAndRadius(boiler, Radius.circular(boiler.height * .42));
+
+    // Legs down to the main line, and a flue rising off the drum.
+    for (final x in [.18, .82]) {
+      final leg = boiler.left + boiler.width * x;
+      canvas.drawLine(Offset(leg, boiler.bottom - 4), Offset(leg, works.mainPipeY), _line(_iron, unit * .016));
+    }
+    final flue = Rect.fromLTWH(boiler.left + boiler.width * .55, boiler.top - unit * .07, unit * .026, unit * .08);
+    canvas.drawRect(flue, _fill(_iron));
+    canvas.drawRect(flue.inflate(2).topLeft & Size(flue.width + 4, unit * .012), _fill(_brass));
+
+    canvas.drawRRect(
+        shell,
+        Paint()
+          ..shader = ui.Gradient.linear(boiler.topCenter, boiler.bottomCenter,
+              const [Color(0xFF8A5A30), Color(0xFF3A2417), Color(0xFF160E0A)], const [0, .45, 1]));
+    canvas.drawRRect(shell, _line(_brass.withValues(alpha: .75), 1.6));
+    for (final band in [.52, .77]) {
+      final x = boiler.left + boiler.width * band;
+      canvas.drawLine(Offset(x, boiler.top + 1), Offset(x, boiler.bottom - 1), _line(_brass.withValues(alpha: .55), 3));
+      for (var i = 1; i < 6; i++) {
+        canvas.drawCircle(Offset(x, boiler.top + boiler.height * i / 6), 1.5, _fill(_paper.withValues(alpha: .7)));
+      }
+    }
+
+    // Furnace door frame; its fire belongs to the moving layer.
+    canvas.drawCircle(works.furnace, boiler.height * .30, _fill(_soot));
+    canvas.drawCircle(works.furnace, boiler.height * .30, _line(_brass, 3));
+
+    for (final gauge in works.gauges) {
+      final r = boiler.height * .17;
+      canvas.drawCircle(gauge, r, _fill(_paper.withValues(alpha: .88)));
+      canvas.drawCircle(gauge, r, _line(_brass, 2.5));
+      for (var i = 0; i <= 8; i++) {
+        final a = -math.pi * 1.25 + i * math.pi * 1.5 / 8;
+        final d = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(gauge + d * r * .66, gauge + d * r * .84, _line(i > 6 ? const Color(0xFFB5321E) : _soot, 1.2));
+      }
+    }
+  }
+
+  void _paintFurnace(Canvas canvas, _Works works, double t) {
+    final at = works.furnace;
+    final r = works.boiler.height * .24;
+    final flicker = .82 + .18 * math.sin(_twoPi * 97 * t) * math.sin(_twoPi * 41 * t);
+    _glow(canvas, at, r * 4.5, _fire.withValues(alpha: .34 * flicker));
+    canvas.drawCircle(
+        at,
+        r,
+        Paint()
+          ..shader = ui.Gradient.radial(at + Offset(0, r * .4), r * 1.4,
+              [const Color(0xFFFFE08A), _fire.withValues(alpha: flicker), const Color(0xFF5A1A0A)], const [0, .5, 1]));
+    for (var i = -1; i <= 1; i++) {
+      final x = at.dx + i * r * .46;
+      canvas.drawLine(Offset(x, at.dy - r * .92), Offset(x, at.dy + r * .92), _line(_soot, 2.5));
+    }
+  }
+
+  void _paintGauges(Canvas canvas, _Works works, double t) {
+    final r = works.boiler.height * .17;
+    final gauges = works.gauges;
+    for (var i = 0; i < gauges.length; i++) {
+      final pressure = .55 + .22 * math.sin(_twoPi * (23 * t + i * .3)) + .08 * math.sin(_twoPi * (71 * t + i * .6));
+      final a = -math.pi * 1.25 + pressure * math.pi * 1.5;
+      canvas.drawLine(gauges[i], gauges[i] + Offset(math.cos(a), math.sin(a)) * r * .70, _line(_soot, 1.8));
+      canvas.drawCircle(gauges[i], r * .14, _fill(_copper));
+    }
+  }
+
+  void _paintGearTrains(Canvas canvas, _Works works, double t) {
+    final w = works.size.width, h = works.size.height;
+    final tooth = works.unit * .0085; // Half the pitch radius gained per tooth.
+
+    // Each train: centre of the driver, its teeth and turns, then the driven
+    // gears as (teeth, direction from the previous gear).
+    void train(Offset center, int teeth, double turns, Color metal, List<(int, double)> driven) {
+      var at = center;
+      var count = teeth;
+      var angle = t * turns * _twoPi;
+      _drawGear(canvas, at, count * tooth, count, angle, metal);
+      for (final (next, direction) in driven) {
+        final nextAt = at + Offset(math.cos(direction), math.sin(direction)) * ((count + next) * tooth);
+        // Opposite spin, matched tooth speed, a tooth of one in a gap of the other.
+        angle = -(angle - direction) * count / next + direction + math.pi + math.pi / next;
+        at = nextAt;
+        count = next;
+        _drawGear(canvas, at, count * tooth, count, angle, metal == _brass ? _copper : _brass);
+        metal = metal == _brass ? _copper : _brass;
+      }
+    }
+
+    train(Offset(0, h * .09), 24, 2, _brass, const [(12, .42), (16, 1.45)]);
+    train(Offset(w, h * .90), 20, -3, _copper, const [(10, -2.45), (15, -1.62)]);
+  }
+
+  void _drawGear(Canvas canvas, Offset center, double radius, int teeth, double angle, Color metal) {
+    final addendum = radius / teeth * 1.9;
+    final step = _twoPi / teeth;
+    final rim = Path();
+    for (var i = 0; i < teeth; i++) {
+      // Tooth centred on i * step: root, two tip corners, root.
+      for (final (offset, reach) in [(-.32, -addendum), (-.17, addendum), (.17, addendum), (.32, -addendum)]) {
+        final a = (i + offset) * step;
+        final p = Offset(math.cos(a), math.sin(a)) * (radius + reach * .5);
+        i == 0 && offset == -.32 ? rim.moveTo(p.dx, p.dy) : rim.lineTo(p.dx, p.dy);
+      }
+    }
+    rim.close();
+
+    // Cut the windows between five spokes out of the disc.
+    final body = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addPath(rim, Offset.zero);
+    for (var i = 0; i < 5; i++) {
+      final start = i * _twoPi / 5 + .16;
+      const sweep = _twoPi / 5 - .32;
+      body.addPath(
+          Path()
+            ..arcTo(Rect.fromCircle(center: Offset.zero, radius: radius * .72), start, sweep, true)
+            ..arcTo(Rect.fromCircle(center: Offset.zero, radius: radius * .30), start + sweep, -sweep, false)
+            ..close(),
+          Offset.zero);
+    }
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    // Drop shadow stays put while the gear turns above it.
+    canvas.save();
+    canvas.translate(4, 6);
+    canvas.rotate(angle);
+    canvas.drawPath(body, _fill(Colors.black.withValues(alpha: .35)));
+    canvas.restore();
+
+    // Light stays fixed in screen space, so undo the rotation for the shader.
+    canvas.rotate(angle);
+    final light = Offset(math.cos(-angle - 2.2), math.sin(-angle - 2.2)) * radius;
+    canvas.drawPath(
+        body,
+        Paint()
+          ..shader = ui.Gradient.linear(light, -light, [
+            Color.lerp(metal, _paper, .12)!,
+            Color.lerp(metal, _soot, .48)!,
+            Color.lerp(metal, _soot, .74)!,
+          ], const [
+            0,
+            .5,
+            1
+          ]));
+    canvas.drawPath(body, _line(Color.lerp(metal, _paper, .25)!.withValues(alpha: .55), 1.1));
+    canvas.drawCircle(Offset.zero, radius * .80, _line(_soot.withValues(alpha: .55), 1.4));
+    canvas.drawCircle(Offset.zero, radius * .20, _fill(Color.lerp(metal, _soot, .30)!));
+    canvas.drawCircle(Offset.zero, radius * .09, _fill(_soot));
+    for (var i = 0; i < 5; i++) {
+      final a = i * _twoPi / 5;
+      canvas.drawCircle(
+          Offset(math.cos(a), math.sin(a)) * radius * .145, radius * .022, _fill(_paper.withValues(alpha: .6)));
+    }
+    canvas.restore();
+  }
+
+  void _paintVentSteam(Canvas canvas, _Works works, double t) {
+    final unit = works.unit;
+    final vents = [
+      Offset(works.boiler.left + works.boiler.width * .55 + unit * .013, works.boiler.top - unit * .07),
+      Offset(works.size.width * .56, works.mainPipeY - unit * .07),
+    ];
+    for (var v = 0; v < vents.length; v++) {
+      for (var i = 0; i < 6; i++) {
+        final rise = (i / 6 + v * .4 + t * 30) % 1.0;
+        final center = vents[v] + Offset(math.sin(rise * 4 + v) * unit * .018 * rise, -rise * unit * .15);
+        _glow(canvas, center, unit * (.012 + .045 * rise), _paper.withValues(alpha: .26 * (1 - rise)));
+      }
+    }
+  }
+
+  void _paintSparks(Canvas canvas, _Works works, double t) {
+    final rng = math.Random(451);
+    final size = works.size;
+    for (var i = 0; i < 26; i++) {
+      final x = rng.nextDouble(), phase = rng.nextDouble(), grain = rng.nextDouble();
+      final rise = (phase + t * (6 + i % 5)) % 1.0;
+      final at = Offset(x * size.width + math.sin(_twoPi * (rise * 2 + phase)) * 16, size.height * (1 - rise * .6));
+      final alpha = math.sin(rise * math.pi);
+      canvas.drawCircle(at, 2.5 + 2 * grain, _fill(_fire.withValues(alpha: .16 * alpha)));
+      canvas.drawCircle(at, .8 + grain, _fill(Atelier.amber.withValues(alpha: .80 * alpha)));
+    }
   }
 
   void _paintVignette(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.longestSide * 0.85;
-
-    final vignette = ui.Gradient.radial(
-      center,
-      radius,
-      [
-        Colors.transparent,
-        Colors.black.withValues(alpha: 0.25 * intensity),
-        Colors.black.withValues(alpha: 0.5 * intensity),
-      ],
-      const [0.4, 0.75, 1.0],
-    );
-
     canvas.drawRect(
-      Offset.zero & size,
-      Paint()..shader = vignette,
-    );
+        Offset.zero & size,
+        Paint()
+          ..shader = ui.Gradient.radial(
+              size.center(Offset.zero),
+              size.longestSide * .78,
+              [Colors.transparent, Colors.black.withValues(alpha: .22), Colors.black.withValues(alpha: .52)],
+              const [.45, .76, 1]));
   }
 
   @override
@@ -1115,14 +719,4 @@ class _SteampunkPainter extends CustomPainter {
         oldDelegate.intensity != intensity ||
         oldDelegate.clock != clock;
   }
-}
-
-class _GearDef {
-  final double x;
-  final double y;
-  final double radius;
-  final int teeth;
-  final double speed;
-
-  const _GearDef(this.x, this.y, this.radius, this.teeth, this.speed);
 }

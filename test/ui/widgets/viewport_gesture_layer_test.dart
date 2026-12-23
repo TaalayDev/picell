@@ -37,6 +37,26 @@ void main() {
 
   Offset canvasTopLeft(WidgetTester tester) => tester.getTopLeft(find.byKey(const ValueKey('canvas')));
 
+  testWidgets('touch cannot shift a live pen stroke and resumes after pen up', (tester) async {
+    final viewport = await pump(tester);
+    final pen = await tester.startGesture(const Offset(420, 380), kind: PointerDeviceKind.stylus);
+    Future<void> pinch() async {
+      final a = await tester.startGesture(const Offset(400, 300));
+      final b = await tester.startGesture(const Offset(500, 300));
+      await b.moveBy(const Offset(100, 0));
+      await b.up();
+      await a.up();
+      await tester.pump();
+    }
+
+    await pinch();
+    expect(viewport.scale, 1);
+    expect(viewport.offset, Offset.zero);
+    await pen.up();
+    await pinch();
+    expect(viewport.scale, greaterThan(1));
+  });
+
   testWidgets('trackpad pan moves the canvas by exactly the pan delta', (tester) async {
     await pump(tester, scale: 2.0, offset: const Offset(37, -12));
     final before = canvasTopLeft(tester);

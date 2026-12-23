@@ -45,23 +45,13 @@ enum ThemeType {
 
   // Flagship themes (retroWave, candyCarnival, cherryBlossom, steampunk,
   // origami, crystalline, cosmic, studioDark, forest, artDeco, copperSteampunk,
-  // prismatic, pointillism, artNouveau, coralReef, stainedGlass) are intentionally excluded — they are always free.
+  // prismatic, pointillism, artNouveau, coralReef, stainedGlass, winterWonderland,
+  // darkMode, lightMode, enchantedForest, lofiNight, gothic, autumnHarvest,
+  // toxicWaste, dreamscape, cyberpunk, volcanic, monochrome, neon, purpleRain,
+  // goldenHour, deepSea, halloween) are intentionally excluded — they are always free.
   static List<ThemeType> lockedThemeTypes = [
     ThemeType.ocean,
-    ThemeType.monochrome,
-    ThemeType.neon,
-    ThemeType.purpleRain,
-    ThemeType.goldenHour,
-    ThemeType.cyberpunk,
-    ThemeType.volcanic,
     ThemeType.arcticAurora,
-    ThemeType.toxicWaste,
-    ThemeType.dreamscape,
-    ThemeType.deepSea,
-    ThemeType.autumnHarvest,
-    ThemeType.gothic,
-    ThemeType.enchantedForest,
-    ThemeType.lofiNight,
   ];
 
   bool get isDark => [
@@ -85,6 +75,7 @@ enum ThemeType {
         ThemeType.crystalline,
         ThemeType.enchantedForest,
         ThemeType.stainedGlass,
+        ThemeType.lofiNight,
         ThemeType.bioluminescentBrutalism,
         ThemeType.studioDark,
       ].contains(this);
@@ -189,7 +180,7 @@ enum ThemeType {
       case ThemeType.cosmic:
         return const Duration(seconds: 52);
       case ThemeType.neon:
-        return const Duration(seconds: 8);
+        return const Duration(seconds: 68);
       case ThemeType.midnight:
         return const Duration(seconds: 12);
       case ThemeType.ocean:
@@ -201,11 +192,11 @@ enum ThemeType {
       case ThemeType.pastel:
         return const Duration(seconds: 20);
       case ThemeType.purpleRain:
-        return const Duration(seconds: 4);
+        return const Duration(seconds: 64);
       case ThemeType.goldenHour:
-        return const Duration(seconds: 14);
+        return const Duration(seconds: 72);
       case ThemeType.cyberpunk:
-        return const Duration(seconds: 15);
+        return const Duration(seconds: 72);
       case ThemeType.cherryBlossom:
         return const Duration(seconds: 25);
       case ThemeType.retroWave:
@@ -213,15 +204,17 @@ enum ThemeType {
       case ThemeType.iceCrystal:
         return const Duration(seconds: 18);
       case ThemeType.volcanic:
-        return const Duration(seconds: 10);
+        return const Duration(seconds: 68);
       case ThemeType.arcticAurora:
         return const Duration(seconds: 16);
       case ThemeType.toxicWaste:
-        return const Duration(seconds: 8);
+        return const Duration(seconds: 52);
       case ThemeType.dreamscape:
-        return const Duration(seconds: 22);
+        return const Duration(seconds: 80);
       case ThemeType.deepSea:
-        return const Duration(seconds: 18);
+        return const Duration(seconds: 76);
+      case ThemeType.halloween:
+        return const Duration(seconds: 76);
       case ThemeType.copperSteampunk:
         return const Duration(seconds: 56);
       case ThemeType.prismatic:
@@ -229,15 +222,15 @@ enum ThemeType {
       case ThemeType.emeraldForest:
         return const Duration(seconds: 16);
       case ThemeType.winterWonderland:
-        return const Duration(seconds: 18);
+        return const Duration(seconds: 52);
       case ThemeType.autumnHarvest:
-        return const Duration(seconds: 20);
+        return const Duration(seconds: 52);
       case ThemeType.artDeco:
         return const Duration(seconds: 52);
       case ThemeType.crystalline:
         return const Duration(seconds: 48);
       case ThemeType.enchantedForest:
-        return const Duration(seconds: 25);
+        return const Duration(seconds: 56);
       case ThemeType.coralReef:
         return const Duration(seconds: 52);
       case ThemeType.stainedGlass:
@@ -250,6 +243,16 @@ enum ThemeType {
         return const Duration(seconds: 52);
       case ThemeType.artNouveau:
         return const Duration(seconds: 56);
+      case ThemeType.darkMode:
+        return const Duration(seconds: 48);
+      case ThemeType.lightMode:
+        return const Duration(seconds: 48);
+      case ThemeType.lofiNight:
+        return const Duration(seconds: 56);
+      case ThemeType.gothic:
+        return const Duration(seconds: 56);
+      case ThemeType.monochrome:
+        return const Duration(seconds: 76);
       case ThemeType.studioDark:
         return const Duration(seconds: 40);
       default:

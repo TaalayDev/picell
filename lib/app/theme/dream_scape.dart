@@ -3,73 +3,110 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/dreamscape_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// DREAMSCAPE THEME BUILDER
+// DREAMSCAPE THEME BUILDER — CELESTIAL CLOUD-MIST, IRIS VIOLET & DREAM ROSE
 // ============================================================================
 
 AppTheme buildDreamscapeTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.quicksandTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.plusJakartaSansTextTheme);
+
+  // Deep Iris Violet (~7.35:1 on surface, ~6.21:1 on surfaceVariant)
+  // + Deep Dream Rose (~6.20:1 on surface, ~5.25:1 on surfaceVariant).
+  const primary = Color(0xFF6E3BA8);
+  const primaryVariant = Color(0xFF552A87);
+  const accent = Color(0xFFB4275E);
+  const background = Color(0xFFFAF6FF);
+  const surface = Color(0xFFFFFFFF);
+  const surfaceVariant = Color(0xFFF2E8FF);
+  const textPrimary = Color(0xFF2B1F3D);
+  const textSecondary = Color(0xFF58466E);
 
   return AppTheme(
     type: ThemeType.dreamscape,
     isDark: false,
-    // Primary colors - dreamy lavender
-    primaryColor: const Color(0xFF9B59B6), // Rich lavender
-    primaryVariant: const Color(0xFF8E44AD), // Deeper purple
-    onPrimary: Colors.white,
-    // Secondary colors - soft rose
-    accentColor: const Color(0xFFE91E63), // Soft rose pink
-    onAccent: Colors.white,
-    // Background colors - cloud white with hints
-    background: const Color(0xFFFAF8FF), // Very light lavender white
-    surface: const Color(0xFFFFFFFF), // Pure white clouds
-    surfaceVariant: const Color(0xFFF5F0FF), // Light lavender
-    // Text colors - deep dream purple
-    textPrimary: const Color(0xFF4A4458), // Deep dreamy purple
-    textSecondary: const Color(0xFF6A5D7B), // Medium dream purple
-    textDisabled: const Color(0xFFB8A9C9), // Light dreamy purple
+
+    // Primary: deep iris violet
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: surface,
+
+    // Accent: deep dream rose
+    accentColor: accent,
+    onAccent: surface,
+
+    // Backgrounds: pearl cloud & lavender mist ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: deep twilight plum & dusk lavender
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF9B8AAD),
+
     // UI colors
-    divider: const Color(0xFFE8E0F0), // Very light purple
-    toolbarColor: const Color(0xFFF5F0FF),
-    error: const Color(0xFFE74C3C), // Bright red for contrast
-    success: const Color(0xFF27AE60), // Fresh green
-    warning: const Color(0xFFF39C12), // Warm orange
+    divider: const Color(0xFFDFCEF2),
+    toolbarColor: surfaceVariant,
+    error: const Color(0xFFC62828),
+    success: const Color(0xFF217A4B),
+    warning: const Color(0xFFB55D08),
+
     // Grid colors
-    gridLine: const Color(0xFFE8E0F0),
-    gridBackground: const Color(0xFFFFFFFF),
+    gridLine: const Color(0xFFE7DAF6),
+    gridBackground: surface,
+
     // Canvas colors
-    canvasBackground: const Color(0xFFFFFFFF),
-    selectionOutline: const Color(0xFF9B59B6), // Match primary
-    selectionFill: const Color(0x309B59B6),
+    canvasBackground: surface,
+    selectionOutline: primary,
+    selectionFill: const Color(0x2B6E3BA8),
+
     // Icon colors
-    activeIcon: const Color(0xFF9B59B6), // Dreamy purple for active
-    inactiveIcon: const Color(0xFF6A5D7B), // Medium purple for inactive
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF4A4458),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Quicksand airy celestial headings + Plus Jakarta Sans body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+      ),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.35,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFF4A4458),
-        fontWeight: FontWeight.w500,
-      ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF4A4458),
-      ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF6A5D7B),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: displayTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
       ),
     ),
-    primaryFontWeight: FontWeight.w400, // Light weight for dreamy feel
+    primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.dreamscape,
+    flagship: buildDreamscapeFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// DREAMSCAPE ANIMATED BACKGROUND
+// DREAMSCAPE BACKGROUND — STATELESS ZERO-BLUR CELESTIAL CLOUD-MIST
 // ============================================================================
 
 class DreamscapeBackground extends HookWidget {
@@ -80,38 +117,39 @@ class DreamscapeBackground extends HookWidget {
   const DreamscapeBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Ticker controller
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = enableAnimation && !disableAnimations;
+
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: ThemeType.dreamscape.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (shouldAnimate) {
         controller.repeat();
       } else {
         controller.stop();
+        controller.value = 0.25;
       }
       return null;
-    }, [enableAnimation]);
+    }, [shouldAnimate]);
 
-    // 2. State for infinite animation
-    final dreamState = useMemoized(() => _DreamState());
+    final scene = useMemoized(_DreamSceneData.generate);
 
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _EnhancedDreamscapePainter(
-          repaint: controller,
-          state: dreamState,
+        painter: _DreamscapePainter(
+          progress: controller,
+          scene: scene,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
         ),
         size: Size.infinite,
       ),
@@ -119,329 +157,385 @@ class DreamscapeBackground extends HookWidget {
   }
 }
 
-// State class for physics and objects
-class _DreamState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_DreamCloud>? clouds;
-  List<_DreamBubble>? bubbles;
-  List<_DreamStar>? stars;
-}
+class _MistOrbSpec {
+  final double xFrac;
+  final double yFrac;
+  final double radiusFrac;
+  final int driftCycles;
+  final double phase;
+  final bool isRose;
 
-class _DreamCloud {
-  double x;
-  double y;
-  double speed;
-  double size;
-  double opacity;
-
-  _DreamCloud({
-    required this.x,
-    required this.y,
-    required this.speed,
-    required this.size,
-    required this.opacity,
+  const _MistOrbSpec({
+    required this.xFrac,
+    required this.yFrac,
+    required this.radiusFrac,
+    required this.driftCycles,
+    required this.phase,
+    required this.isRose,
   });
 }
 
-class _DreamBubble {
-  double x;
-  double y;
-  double speedY;
-  double size;
-  double wobblePhase;
-  double wobbleSpeed;
-  Color color;
+class _CloudClusterSpec {
+  final double x0;
+  final double yFrac;
+  final double sizeFrac;
+  final int driftCycles;
+  final double alpha;
 
-  _DreamBubble({
-    required this.x,
-    required this.y,
-    required this.speedY,
-    required this.size,
-    required this.wobblePhase,
-    required this.wobbleSpeed,
-    required this.color,
+  const _CloudClusterSpec({
+    required this.x0,
+    required this.yFrac,
+    required this.sizeFrac,
+    required this.driftCycles,
+    required this.alpha,
   });
 }
 
-class _DreamStar {
-  double x;
-  double y;
-  double size;
-  double twinklePhase;
-  double twinkleSpeed;
+class _SparkleSpec {
+  final double xFrac;
+  final double yFrac;
+  final double size;
+  final int twinkleCycles;
+  final double phase;
+  final bool isRose;
 
-  _DreamStar({
-    required this.x,
-    required this.y,
+  const _SparkleSpec({
+    required this.xFrac,
+    required this.yFrac,
     required this.size,
-    required this.twinklePhase,
-    required this.twinkleSpeed,
+    required this.twinkleCycles,
+    required this.phase,
+    required this.isRose,
   });
 }
 
-class _EnhancedDreamscapePainter extends CustomPainter {
-  final _DreamState state;
+class _DreamBubbleSpec {
+  final double x0;
+  final double y0;
+  final int riseCycles;
+  final int wobbleCycles;
+  final double wobbleAmp;
+  final double radius;
+  final double phase;
+  final bool isRose;
+
+  const _DreamBubbleSpec({
+    required this.x0,
+    required this.y0,
+    required this.riseCycles,
+    required this.wobbleCycles,
+    required this.wobbleAmp,
+    required this.radius,
+    required this.phase,
+    required this.isRose,
+  });
+}
+
+class _DreamSceneData {
+  final List<_MistOrbSpec> mistOrbs;
+  final List<_CloudClusterSpec> clouds;
+  final List<_SparkleSpec> sparkles;
+  final List<_DreamBubbleSpec> bubbles;
+
+  const _DreamSceneData({
+    required this.mistOrbs,
+    required this.clouds,
+    required this.sparkles,
+    required this.bubbles,
+  });
+
+  factory _DreamSceneData.generate() {
+    final rng = math.Random(77412);
+
+    const mistOrbs = <_MistOrbSpec>[
+      _MistOrbSpec(xFrac: 0.24, yFrac: 0.28, radiusFrac: 0.36, driftCycles: 1, phase: 0.3, isRose: false),
+      _MistOrbSpec(xFrac: 0.74, yFrac: 0.64, radiusFrac: 0.38, driftCycles: 1, phase: 2.8, isRose: true),
+    ];
+
+    const clouds = <_CloudClusterSpec>[
+      _CloudClusterSpec(x0: 0.08, yFrac: 0.16, sizeFrac: 0.056, driftCycles: 1, alpha: 0.34),
+      _CloudClusterSpec(x0: 0.36, yFrac: 0.28, sizeFrac: 0.048, driftCycles: 1, alpha: 0.28),
+      _CloudClusterSpec(x0: 0.64, yFrac: 0.19, sizeFrac: 0.060, driftCycles: 1, alpha: 0.32),
+      _CloudClusterSpec(x0: 0.85, yFrac: 0.42, sizeFrac: 0.044, driftCycles: 1, alpha: 0.24),
+      _CloudClusterSpec(x0: 0.22, yFrac: 0.54, sizeFrac: 0.042, driftCycles: 1, alpha: 0.22),
+    ];
+
+    final sparkles = List<_SparkleSpec>.generate(14, (i) {
+      return _SparkleSpec(
+        xFrac: 0.06 + rng.nextDouble() * 0.88,
+        yFrac: 0.06 + rng.nextDouble() * 0.74,
+        size: 1.2 + rng.nextDouble() * 1.6,
+        twinkleCycles: 1 + (i % 2),
+        phase: rng.nextDouble() * math.pi * 2.0,
+        isRose: i % 3 == 0,
+      );
+    });
+
+    final bubbles = List<_DreamBubbleSpec>.generate(7, (i) {
+      return _DreamBubbleSpec(
+        x0: 0.10 + (i / 7.0) * 0.80 + (rng.nextDouble() - 0.5) * 0.06,
+        y0: (i / 7.0 + rng.nextDouble() * 0.15) % 1.0,
+        riseCycles: 1,
+        wobbleCycles: 1,
+        wobbleAmp: 3.0 + rng.nextDouble() * 4.0,
+        radius: 4.5 + rng.nextDouble() * 6.0,
+        phase: rng.nextDouble() * math.pi * 2.0,
+        isRose: i.isOdd,
+      );
+    });
+
+    return _DreamSceneData(
+      mistOrbs: mistOrbs,
+      clouds: clouds,
+      sparkles: sparkles,
+      bubbles: bubbles,
+    );
+  }
+}
+
+class _DreamscapePainter extends CustomPainter {
+  final Animation<double> progress;
+  final _DreamSceneData scene;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
-  final bool animationEnabled;
 
-  final math.Random _rng = math.Random(999);
+  static const double _twoPi = math.pi * 2.0;
+  static const Color _skyTop = Color(0xFFEEE6FF);
+  static const Color _skyMid = Color(0xFFFAF8FF);
+  static const Color _skyBottom = Color(0xFFFDEAF2);
+  static const Color _irisSoft = Color(0xFF9F7AEA);
+  static const Color _roseSoft = Color(0xFFEA7BA4);
+  static const Color _periwinkle = Color(0xFF8CB4F0);
 
-  _EnhancedDreamscapePainter({
-    required Listenable repaint,
-    required this.state,
+  _DreamscapePainter({
+    required this.progress,
+    required this.scene,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(repaint: progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time accumulation
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    // Initialization
-    if (state.clouds == null) _initWorld(size);
+    final t = progress.value;
+    final alphaScale = (0.55 + 0.45 * intensity).clamp(0.0, 1.35);
 
-    _paintBackground(canvas, size);
-    _paintStars(canvas, size);
-    _paintMist(canvas, size);
-    _updateAndPaintClouds(canvas, size, dt);
-    _paintRibbons(canvas, size);
-    _updateAndPaintBubbles(canvas, size, dt);
-    _paintVignette(canvas, size);
+    _paintSkyAndMist(canvas, size, t, alphaScale);
+    _paintCrescentAndSparkles(canvas, size, t, alphaScale);
+    _paintClouds(canvas, size, t, alphaScale);
+    _paintSilkRibbons(canvas, size, t, alphaScale);
+    _paintBubbles(canvas, size, t, alphaScale);
+    _paintVignette(canvas, size, alphaScale);
   }
 
-  void _initWorld(Size size) {
-    state.clouds = [];
-    state.bubbles = [];
-    state.stars = [];
-    final rng = math.Random(1234);
-
-    // Init Clouds
-    for (int i = 0; i < 12; i++) {
-      state.clouds!.add(_DreamCloud(
-        x: rng.nextDouble() * size.width,
-        y: size.height * (0.1 + rng.nextDouble() * 0.5),
-        speed: 10 + rng.nextDouble() * 15,
-        size: 40 + rng.nextDouble() * 60,
-        opacity: 0.1 + rng.nextDouble() * 0.2,
-      ));
-    }
-
-    // Init Stars
-    for (int i = 0; i < 40; i++) {
-      state.stars!.add(_DreamStar(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height,
-        size: 1 + rng.nextDouble() * 3,
-        twinklePhase: rng.nextDouble() * math.pi * 2,
-        twinkleSpeed: 1 + rng.nextDouble() * 3,
-      ));
-    }
-
-    // Init Bubbles
-    for (int i = 0; i < 20; i++) {
-      state.bubbles!.add(_DreamBubble(
-        x: rng.nextDouble() * size.width,
-        y: size.height + rng.nextDouble() * 100,
-        speedY: 15 + rng.nextDouble() * 25,
-        size: 5 + rng.nextDouble() * 15,
-        wobblePhase: rng.nextDouble() * math.pi * 2,
-        wobbleSpeed: 1 + rng.nextDouble() * 2,
-        color: i % 2 == 0 ? primaryColor : accentColor,
-      ));
-    }
-  }
-
-  void _paintBackground(Canvas canvas, Size size) {
+  void _paintSkyAndMist(Canvas canvas, Size size, double t, double alphaScale) {
     final rect = Offset.zero & size;
-    final gradient = ui.Gradient.linear(
-      Offset(0, 0),
-      Offset(0, size.height),
-      [
-        const Color(0xFFE6E6FA).withValues(alpha: 0.5), // Lavender Mist
-        const Color(0xFFF8F8FF), // Ghost White
-        const Color(0xFFFFE4E1).withValues(alpha: 0.5), // Misty Rose
-      ],
-      [0.0, 0.5, 1.0],
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height),
+          const [_skyTop, _skyMid, _skyBottom],
+          const [0.0, 0.52, 1.0],
+        ),
     );
-    canvas.drawRect(rect, Paint()..shader = gradient);
-  }
 
-  void _paintStars(Canvas canvas, Size size) {
-    if (state.stars == null) return;
+    // Zero-blur radial ethereal mist orbs (ultra-slow breathing drift)
+    for (final orb in scene.mistOrbs) {
+      final dx = math.sin(_twoPi * orb.driftCycles * t + orb.phase) * size.width * 0.03;
+      final dy = math.cos(_twoPi * orb.driftCycles * t + orb.phase) * size.height * 0.025;
+      final center = Offset(orb.xFrac * size.width + dx, orb.yFrac * size.height + dy);
+      final radius = (size.shortestSide * orb.radiusFrac).clamp(48.0, 320.0);
+      final tint = orb.isRose ? _roseSoft : _irisSoft;
 
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (var star in state.stars!) {
-      final twinkle = math.sin(state.time * star.twinkleSpeed + star.twinklePhase) * 0.5 + 0.5;
-
-      paint.color = primaryColor.withValues(alpha: 0.3 * twinkle * intensity);
-      canvas.drawCircle(Offset(star.x, star.y), star.size * intensity, paint);
-
-      // Star cross shimmer
-      if (twinkle > 0.7) {
-        paint.style = PaintingStyle.stroke;
-        paint.strokeWidth = 0.5 * intensity;
-        paint.color = accentColor.withValues(alpha: 0.4 * twinkle * intensity);
-
-        final len = star.size * 2 * intensity;
-        canvas.drawLine(Offset(star.x - len, star.y), Offset(star.x + len, star.y), paint);
-        canvas.drawLine(Offset(star.x, star.y - len), Offset(star.x, star.y + len), paint);
-
-        paint.style = PaintingStyle.fill;
-      }
-    }
-  }
-
-  void _paintMist(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = primaryColor.withValues(alpha: 0.05 * intensity)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 40);
-
-    for (int i = 0; i < 3; i++) {
-      final t = state.time * 0.2 + i;
-      final x = size.width * 0.5 + math.sin(t) * size.width * 0.3;
-      final y = size.height * (0.3 + i * 0.2) + math.cos(t * 0.7) * 50;
-
-      canvas.drawCircle(Offset(x, y), 100 * intensity, paint);
-    }
-  }
-
-  void _updateAndPaintClouds(Canvas canvas, Size size, double dt) {
-    if (state.clouds == null) return;
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (var cloud in state.clouds!) {
-      // Update
-      cloud.x += cloud.speed * dt * intensity;
-
-      // Wrap
-      if (cloud.x > size.width + cloud.size * 2) {
-        cloud.x = -cloud.size * 2;
-        cloud.y = size.height * (0.1 + _rng.nextDouble() * 0.5);
-      }
-
-      // Draw
-      paint.color = Colors.white.withValues(alpha: cloud.opacity);
-
-      // Cloud Shape (Cluster of circles)
-      canvas.drawCircle(Offset(cloud.x, cloud.y), cloud.size * intensity, paint);
       canvas.drawCircle(
-          Offset(cloud.x - cloud.size * 0.5, cloud.y + cloud.size * 0.2), cloud.size * 0.7 * intensity, paint);
-      canvas.drawCircle(
-          Offset(cloud.x + cloud.size * 0.5, cloud.y + cloud.size * 0.1), cloud.size * 0.8 * intensity, paint);
+        center,
+        radius,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            center,
+            radius,
+            [
+              tint.withValues(alpha: (0.11 * alphaScale).clamp(0.0, 0.20)),
+              tint.withValues(alpha: (0.04 * alphaScale).clamp(0.0, 0.08)),
+              tint.withValues(alpha: 0.0),
+            ],
+            const [0.0, 0.50, 1.0],
+          ),
+      );
     }
   }
 
-  void _paintRibbons(Canvas canvas, Size size) {
-    final paint = Paint()
+  void _paintCrescentAndSparkles(Canvas canvas, Size size, double t, double alphaScale) {
+    // Subtle translucent crescent dream moon in upper right
+    final moonCenter = Offset(size.width * 0.82, size.height * 0.16);
+    final moonR = (size.shortestSide * 0.048).clamp(12.0, 34.0);
+    final breathe = 0.97 + 0.03 * math.sin(_twoPi * t);
+
+    canvas.drawCircle(
+      moonCenter,
+      moonR * 2.8 * breathe,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          moonCenter,
+          moonR * 2.8 * breathe,
+          [
+            Colors.white.withValues(alpha: (0.48 * alphaScale).clamp(0.0, 0.68)),
+            _irisSoft.withValues(alpha: (0.12 * alphaScale).clamp(0.0, 0.22)),
+            _irisSoft.withValues(alpha: 0.0),
+          ],
+          const [0.0, 0.45, 1.0],
+        ),
+    );
+
+    final outer = Path()..addOval(Rect.fromCircle(center: moonCenter, radius: moonR * breathe));
+    final cutout = Path()
+      ..addOval(Rect.fromCircle(
+        center: moonCenter + Offset(moonR * 0.42, -moonR * 0.22),
+        radius: moonR * 0.84 * breathe,
+      ));
+    final crescent = Path.combine(PathOperation.difference, outer, cutout);
+    canvas.drawPath(
+      crescent,
+      Paint()..color = Colors.white.withValues(alpha: (0.76 * alphaScale).clamp(0.0, 0.92)),
+    );
+
+    // 14 soft distant starlight sparkles
+    final dotPaint = Paint()..style = PaintingStyle.fill;
+    final crossPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * intensity
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < 3; i++) {
-      final path = Path();
-      final startY = size.height * (0.4 + i * 0.15);
+    for (final s in scene.sparkles) {
+      final twinkle = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(_twoPi * s.twinkleCycles * t + s.phase));
+      final pos = Offset(s.xFrac * size.width, s.yFrac * size.height);
+      final col = s.isRose ? accentColor : primaryColor;
 
-      path.moveTo(0, startY);
+      dotPaint.color = col.withValues(alpha: (0.18 * twinkle * alphaScale).clamp(0.0, 0.30));
+      canvas.drawCircle(pos, s.size * 0.68, dotPaint);
 
-      for (double x = 0; x <= size.width; x += 20) {
-        final y = startY +
-            math.sin(x * 0.01 + state.time * 0.5 + i) * 30 * intensity +
-            math.cos(x * 0.02 - state.time * 0.3) * 15 * intensity;
-        path.lineTo(x, y);
+      if (twinkle > 0.78) {
+        final len = s.size * 1.7;
+        crossPaint.color = col.withValues(alpha: (0.20 * twinkle * alphaScale).clamp(0.0, 0.32));
+        canvas.drawLine(pos + Offset(-len, 0), pos + Offset(len, 0), crossPaint);
+        canvas.drawLine(pos + Offset(0, -len), pos + Offset(0, len), crossPaint);
       }
-
-      final alpha = 0.3 + 0.2 * math.sin(state.time + i);
-
-      paint.shader = ui.Gradient.linear(Offset(0, 0), Offset(size.width, 0), [
-        primaryColor.withValues(alpha: 0.0),
-        primaryColor.withValues(alpha: 0.1 * alpha * intensity),
-        accentColor.withValues(alpha: 0.1 * alpha * intensity),
-        accentColor.withValues(alpha: 0.0),
-      ], [
-        0.0,
-        0.4,
-        0.6,
-        1.0
-      ]);
-
-      canvas.drawPath(path, paint);
     }
-    paint.shader = null;
   }
 
-  void _updateAndPaintBubbles(Canvas canvas, Size size, double dt) {
-    if (state.bubbles == null) return;
-
+  void _paintClouds(Canvas canvas, Size size, double t, double alphaScale) {
     final paint = Paint()..style = PaintingStyle.fill;
 
-    for (var bubble in state.bubbles!) {
-      // Update
-      bubble.y -= bubble.speedY * dt * intensity;
-      bubble.wobblePhase += bubble.wobbleSpeed * dt;
-      final wobbleX = math.sin(bubble.wobblePhase) * 10 * intensity;
+    for (final c in scene.clouds) {
+      final r = (size.shortestSide * c.sizeFrac).clamp(16.0, 56.0);
+      final span = size.width + r * 4.4;
+      final x = ((c.x0 + t * c.driftCycles) % 1.0) * span - r * 2.2;
+      final y = c.yFrac * size.height;
 
-      // Wrap
-      if (bubble.y < -bubble.size * 2) {
-        bubble.y = size.height + bubble.size + _rng.nextDouble() * 50;
-        bubble.x = _rng.nextDouble() * size.width;
-      }
-
-      // Draw
-      final bx = bubble.x + wobbleX;
-      final by = bubble.y;
-
-      final alpha = 0.4 + 0.2 * math.sin(state.time * 2 + bubble.x);
-
-      // Main Bubble
-      paint.color = bubble.color.withValues(alpha: 0.2 * alpha * intensity);
-      canvas.drawCircle(Offset(bx, by), bubble.size * intensity, paint);
-
-      // Rim
-      paint.style = PaintingStyle.stroke;
-      paint.strokeWidth = 1 * intensity;
-      paint.color = bubble.color.withValues(alpha: 0.4 * alpha * intensity);
-      canvas.drawCircle(Offset(bx, by), bubble.size * intensity, paint);
-
-      // Highlight
-      paint.style = PaintingStyle.fill;
-      paint.color = Colors.white.withValues(alpha: 0.3 * alpha * intensity);
-      canvas.drawCircle(Offset(bx - bubble.size * 0.3, by - bubble.size * 0.3), bubble.size * 0.25 * intensity, paint);
+      paint.color = Colors.white.withValues(alpha: (c.alpha * alphaScale).clamp(0.0, 0.58));
+      canvas.drawCircle(Offset(x, y), r, paint);
+      canvas.drawCircle(Offset(x - r * 0.62, y + r * 0.22), r * 0.72, paint);
+      canvas.drawCircle(Offset(x + r * 0.64, y + r * 0.16), r * 0.80, paint);
     }
   }
 
-  void _paintVignette(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final gradient = ui.Gradient.radial(
-      Offset(size.width / 2, size.height / 2),
-      size.longestSide * 0.8,
-      [
-        Colors.transparent,
-        Colors.white.withValues(alpha: 0.3 * intensity),
-        primaryColor.withValues(alpha: 0.1 * intensity),
-      ],
-      [0.6, 0.9, 1.0],
-    );
+  void _paintSilkRibbons(Canvas canvas, Size size, double t, double alphaScale) {
+    final steps = (size.width / 24).ceil().clamp(12, 64);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
 
+    // Single serene horizon silk veil drifting lazily on 1 exact cycle
+    final baseY = size.height * 0.66;
+    final amp = (size.height * 0.016).clamp(5.0, 14.0);
+    final path = Path();
+
+    for (var s = 0; s <= steps; s++) {
+      final frac = s / steps;
+      final x = frac * size.width;
+      final y = baseY + math.sin(frac * _twoPi + _twoPi * t) * amp;
+      if (s == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+
+    final shimmer = 0.75 + 0.25 * math.sin(_twoPi * t);
+    paint.shader = ui.Gradient.linear(
+      Offset.zero,
+      Offset(size.width, 0),
+      [
+        primaryColor.withValues(alpha: 0.0),
+        primaryColor.withValues(alpha: (0.10 * shimmer * alphaScale).clamp(0.0, 0.18)),
+        accentColor.withValues(alpha: (0.09 * shimmer * alphaScale).clamp(0.0, 0.16)),
+        _periwinkle.withValues(alpha: (0.09 * shimmer * alphaScale).clamp(0.0, 0.16)),
+        accentColor.withValues(alpha: 0.0),
+      ],
+      const [0.0, 0.28, 0.52, 0.76, 1.0],
+    );
+    canvas.drawPath(path, paint);
+  }
+
+  void _paintBubbles(Canvas canvas, Size size, double t, double alphaScale) {
+    final fillPaint = Paint()..style = PaintingStyle.fill;
+    final rimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.95;
+    final specPaint = Paint()..style = PaintingStyle.fill;
+
+    for (final b in scene.bubbles) {
+      final prog = (b.y0 + t * b.riseCycles) % 1.0;
+      final y = size.height * (1.05 - prog * 1.10);
+      final wobble = math.sin(_twoPi * b.wobbleCycles * t + b.phase) * b.wobbleAmp;
+      final x = b.x0 * size.width + wobble;
+
+      final edgeFade = math.sin(prog * math.pi).clamp(0.0, 1.0);
+      final alpha = (edgeFade * alphaScale).clamp(0.0, 1.2);
+      if (alpha < 0.04) continue;
+
+      final r = b.radius * (0.85 + 0.15 * intensity);
+      final center = Offset(x, y);
+      final col = b.isRose ? _roseSoft : _irisSoft;
+
+      fillPaint.color = col.withValues(alpha: (0.11 * alpha).clamp(0.0, 0.22));
+      canvas.drawCircle(center, r, fillPaint);
+
+      rimPaint.color = col.withValues(alpha: (0.28 * alpha).clamp(0.0, 0.44));
+      canvas.drawCircle(center, r, rimPaint);
+
+      specPaint.color = Colors.white.withValues(alpha: (0.58 * alpha).clamp(0.0, 0.78));
+      canvas.drawCircle(center + Offset(-r * 0.30, -r * 0.30), r * 0.24, specPaint);
+    }
+  }
+
+  void _paintVignette(Canvas canvas, Size size, double alphaScale) {
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = gradient
-          ..blendMode = BlendMode.softLight);
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(size.width * 0.5, size.height * 0.48),
+          size.longestSide * 0.88,
+          [
+            Colors.transparent,
+            _irisSoft.withValues(alpha: (0.09 * alphaScale).clamp(0.0, 0.16)),
+          ],
+          const [0.64, 1.0],
+        ),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _EnhancedDreamscapePainter oldDelegate) {
-    return animationEnabled;
+  bool shouldRepaint(covariant _DreamscapePainter oldDelegate) {
+    return oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.intensity != intensity ||
+        oldDelegate.scene != scene;
   }
 }

@@ -50,14 +50,14 @@ void main() {
 
   group('HomeProjectCard across non-flagship themes', () {
     for (final type in const [
-      ThemeType.darkMode,
-      ThemeType.lightMode,
+      ThemeType.midnight,
+      ThemeType.iceCrystal,
       ThemeType.ocean,
       ThemeType.sunset,
-      ThemeType.cyberpunk,
+      ThemeType.arcticAurora,
       ThemeType.emeraldForest,
       ThemeType.pastel,
-      ThemeType.lofiNight,
+      ThemeType.roseQuartzGarden,
     ]) {
       testWidgets('${type.displayName} renders card shell, hover lift, tap-on-title, NF badge, and Duplicate menu',
           (tester) async {
@@ -243,7 +243,7 @@ void main() {
     });
   });
 
-  group('Unified Duplicate menu parity across all 16 flagship cards', () {
+  group('Unified Duplicate menu parity across all 33 flagship cards', () {
     for (final type in const [
       ThemeType.retroWave,
       ThemeType.cherryBlossom,
@@ -261,6 +261,23 @@ void main() {
       ThemeType.artNouveau,
       ThemeType.coralReef,
       ThemeType.stainedGlass,
+      ThemeType.winterWonderland,
+      ThemeType.darkMode,
+      ThemeType.lightMode,
+      ThemeType.enchantedForest,
+      ThemeType.lofiNight,
+      ThemeType.gothic,
+      ThemeType.autumnHarvest,
+      ThemeType.toxicWaste,
+      ThemeType.dreamscape,
+      ThemeType.cyberpunk,
+      ThemeType.volcanic,
+      ThemeType.monochrome,
+      ThemeType.neon,
+      ThemeType.purpleRain,
+      ThemeType.goldenHour,
+      ThemeType.deepSea,
+      ThemeType.halloween,
     ]) {
       testWidgets('${type.displayName} flagship card exposes Duplicate via ProjectMenuButton', (tester) async {
         final theme = _buildThemeOffline(type);

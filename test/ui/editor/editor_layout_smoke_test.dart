@@ -1,6 +1,11 @@
 import 'dart:typed_data';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:picell/ui/widgets/pixel_canvas_shortcuts.dart';
+import 'package:picell/ui/widgets/painter/pixel_viewport_gesture_layer.dart';
+import 'package:picell/ui/widgets/painter/pixel_canvas_scene_host.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -15,7 +20,7 @@ import 'package:picell/ui/widgets/editor/editor_tool_dock.dart';
 import 'package:picell/ui/widgets/editor/editor_tool_rail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpEditor(WidgetTester tester) async {
+Future<void> _pumpEditor(WidgetTester tester, {int ink = 0}) async {
   final project = Project(
     id: 1,
     name: 'Layout test',
@@ -29,7 +34,7 @@ Future<void> _pumpEditor(WidgetTester tester) async {
         stateId: 0,
         name: 'Frame',
         duration: 100,
-        layers: [Layer(layerId: 1, id: 'layer', name: 'Layer', order: 0, pixels: Uint32List(16 * 16))],
+        layers: [Layer(layerId: 1, id: 'layer', name: 'Layer', order: 0, pixels: Uint32List(16 * 16)..[136] = ink)],
       ),
     ],
   );
@@ -50,6 +55,39 @@ void main() {
     await LocalStorage.init();
     dotenv.testLoad();
   });
+
+  testWidgets('desktop Space pans the live editor without editing the project', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.reset);
+    await _pumpEditor(tester, ink: 0xff225588);
+    await tester.pump(const Duration(milliseconds: 100));
+    final editor = tester.widget<PixelCanvasShortcutsWrapper>(find.byType(PixelCanvasShortcutsWrapper));
+    final stage = tester.widget<PixelViewportGestureLayer>(find.byType(PixelViewportGestureLayer));
+    final tool = editor.currentTool.value;
+    final before = Uint32List.fromList(editor.state.currentLayer.pixels);
+    final history = List.of(editor.notifier.undoStackSummary);
+    final center = tester.getCenter(find.byType(PixelCanvasSceneHost));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(stage.controller.handCursor.value, SystemMouseCursors.grab);
+    final mouse = await tester.startGesture(center,kind:PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(stage.controller.handCursor.value,SystemMouseCursors.grabbing);
+    await mouse.moveBy(const Offset(54,33));
+    await tester.pump();
+    await mouse.up();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(stage.controller.offset,const Offset(54,33));
+    expect(tester.getCenter(find.byType(PixelCanvasSceneHost)),center+const Offset(54,33));
+    expect(editor.currentTool.value,tool);
+    expect(editor.notifier.undoStackSummary,history);
+    expect(tester.widget<PixelCanvasShortcutsWrapper>(find.byType(PixelCanvasShortcutsWrapper)).state.currentLayer.pixels,before);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds:5));
+  },variant:TargetPlatformVariant.only(TargetPlatform.macOS));
 
   // The real editor in each size class: wide gets the rail and side panel,
   // everything under 800 gets the color strip and the dock.

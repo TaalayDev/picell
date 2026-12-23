@@ -33,6 +33,8 @@ class PixelCanvasRenderPipeline {
     _delegate.update(controller: controller, cacheManager: cacheManager, config: config);
   }
 
+  void clearStrokeGeometry() => _delegate.clearStrokeGeometry();
+
   void paint(PaintingContext context, Offset offset, Size size) {
     final canvas = context.canvas;
     canvas.save();

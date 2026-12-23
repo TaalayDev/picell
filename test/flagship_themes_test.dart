@@ -32,6 +32,23 @@ const _allFlagships = [
   ThemeType.artNouveau,
   ThemeType.coralReef,
   ThemeType.stainedGlass,
+  ThemeType.winterWonderland,
+  ThemeType.darkMode,
+  ThemeType.lightMode,
+  ThemeType.enchantedForest,
+  ThemeType.lofiNight,
+  ThemeType.gothic,
+  ThemeType.autumnHarvest,
+  ThemeType.toxicWaste,
+  ThemeType.dreamscape,
+  ThemeType.cyberpunk,
+  ThemeType.volcanic,
+  ThemeType.monochrome,
+  ThemeType.neon,
+  ThemeType.purpleRain,
+  ThemeType.goldenHour,
+  ThemeType.deepSea,
+  ThemeType.halloween,
 ];
 
 void main() {

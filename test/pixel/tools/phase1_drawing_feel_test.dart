@@ -49,6 +49,34 @@ PixelDrawDetails _details({
 }
 
 void main() {
+  test('wide brush edges match full stamps for every direction, shape and clipped edge', () {
+    for (final shape in BrushShape.values) {
+      for (final width in [2, 5, 8]) {
+        for (final tool in [PencilTool(), EraserTool()]) {
+          final expected = <PixelPoint<int>>{};
+          List<PixelPoint<int>> actual = [];
+          const path = [(0, 0), (1, 0), (2, 1), (2, 2), (1, 3), (0, 3), (1, 2), (1, 1), (0, 0)];
+          for (final (x, y) in path) {
+            final details = _details(x: x, y: y, strokeWidth: width, brushShape: shape, onUpdated: (p) => actual = p);
+            if (expected.isEmpty) {
+              tool.onStart(details);
+            } else {
+              tool.onMove(details);
+            }
+            expected.addAll(stampPixels(
+                center: PixelPoint(x, y),
+                strokeWidth: width,
+                shape: shape,
+                width: 16,
+                height: 16,
+                color: tool.isEraser ? 0 : 0xff000000));
+            expect(actual, orderedEquals(expected));
+          }
+        }
+      }
+    }
+  });
+
   group('brushStampOffsets', () {
     test('returns single pixel for strokeWidth 1 across all shapes', () {
       for (final shape in BrushShape.values) {
@@ -140,8 +168,7 @@ void main() {
 
   group('PixelViewportGestureLayer scroll wheel', () {
     testWidgets('scroll wheel zooms anchored on cursor and pans in pan mode', (tester) async {
-      final controller = PixelViewportController(initialScale: 1.0)
-        ..origin = const Offset(300, 200);
+      final controller = PixelViewportController(initialScale: 1.0)..origin = const Offset(300, 200);
       await tester.binding.setSurfaceSize(const Size(1000, 800));
 
       Future<void> pumpMode(ScrollWheelMode mode, {bool invert = false}) async {

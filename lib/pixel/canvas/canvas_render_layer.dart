@@ -409,10 +409,12 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
 
   @override
   void detach() {
+    _releaseStageTouch();
     _validForMouseTracker = false;
     _imageResolver.removeListener(_handleSurfaceImagesChanged);
     _eventDispatcher.detach();
     _repaintBinding.detach();
+    _renderPipeline.clearStrokeGeometry();
     _surfaceDelegate.dispose();
     super.detach();
   }
@@ -423,8 +425,66 @@ class RenderPixelCanvasLayer extends RenderBox implements MouseTrackerAnnotation
   @override
   bool hitTestSelf(Offset position) => true;
 
+  int? _stageTouch;
+  PointerDownEvent? _deferredDown;
+
+  void _releaseStageTouch() {
+    final viewport = gestureHandler.viewportController;
+    if (viewport.onTouchTakeover == _cancelStageTouch) viewport.onTouchTakeover = null;
+    _stageTouch = null;
+    _deferredDown = null;
+  }
+
+  void _cancelStageTouch() {
+    final pointer = _stageTouch;
+    if (pointer != null && _deferredDown == null) {
+      _inputAdapter.handlePointerCancel(PointerCancelEvent(pointer: pointer));
+    }
+    _releaseStageTouch();
+  }
+
+  // The child receives a down before its parent. Let only the first contact
+  // reach a tool. Taps with irreversible down actions wait for a single-
+  // finger drag or release, so adding a second finger cannot fill the layer.
+  bool _routeStageTouch(PointerEvent event) {
+    final viewport = gestureHandler.viewportController;
+    if (event is PointerDownEvent) {
+      if (viewport.hasStageTouch) return false;
+      _stageTouch = event.pointer;
+      viewport.onTouchTakeover = _cancelStageTouch;
+      if (gestureHandler.inputMode == GestureInputMode.standard &&
+          (config.currentTool == PixelTool.fill || config.currentTool == PixelTool.eyedropper ||
+           config.currentTool == PixelTool.drag || config.currentTool == PixelTool.pen ||
+           config.currentTool == PixelTool.curve || config.currentTool == PixelTool.smartSelect)) {
+        _deferredDown = event;
+        return false;
+      }
+    } else if (event.pointer != _stageTouch) {
+      return false;
+    }
+    final down = _deferredDown;
+    if (down != null) {
+      if (event is PointerCancelEvent || (event is PointerUpEvent && config.currentTool == PixelTool.drag)) {
+        _releaseStageTouch();
+        return false;
+      }
+      if (event is! PointerUpEvent &&
+          (config.currentTool == PixelTool.fill || (event.position - down.position).distance < 4)) {
+        return false;
+      }
+      _deferredDown = null;
+      _inputAdapter.handlePointerDown(down);
+    }
+    if (event is PointerUpEvent || event is PointerCancelEvent) _releaseStageTouch();
+    return true;
+  }
+
   @override
   void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
+    if (!gestureHandler.enableMultiTouchViewportNavigation &&
+        event.kind == PointerDeviceKind.touch && !_routeStageTouch(event)) {
+      return;
+    }
     if (event is PointerHoverEvent) {
       _inputAdapter.handlePointerHover(event);
       return;

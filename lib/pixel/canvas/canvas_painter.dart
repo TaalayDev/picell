@@ -13,6 +13,7 @@ import 'canvas_quad_vertices_buffer.dart';
 import 'canvas_runtime_config.dart';
 import 'layer_cache_manager.dart';
 import 'selection_handle_geometry.dart';
+import 'stroke_cell_order.dart';
 
 /// Paint delegate for rendering the pixel canvas scene.
 class PixelCanvasPaintDelegate {
@@ -26,6 +27,25 @@ class PixelCanvasPaintDelegate {
   LayerCacheManager _cacheManager;
   PixelCanvasRuntimeConfig _config;
   PixelCanvasQuadVerticesBuffer _quadVerticesBuffer;
+  // Limit retained vertices by actual geometry, so compact wide strokes
+  // can span many more cells without increasing the memory budget.
+  static const _chunkSize = 4096;
+  static const _maxQuads = 131072;
+  int _cachedQuads = 0;
+  late final _cellOrder = StrokeCellOrder(_chunkSize);
+  final _strokeChunks = <ui.Vertices?>[];
+  Object? _geometry;
+  Size? _cellSize;
+
+  void clearStrokeGeometry() {
+    for (final chunk in _strokeChunks) {
+      chunk?.dispose();
+    }
+    _strokeChunks.clear();
+    _cachedQuads = 0;
+    _geometry = null;
+  }
+
   final Paint _layerSavePaint = Paint();
   final Paint _imagePaint = Paint();
   final Paint _hoverBorderPaint = Paint()..style = PaintingStyle.stroke;
@@ -126,7 +146,12 @@ class PixelCanvasPaintDelegate {
     final pixelWidth = size.width / width;
     final pixelHeight = size.height / height;
 
-    // _drawGrid(canvas, size, pixelWidth, pixelHeight);
+    final cellSize = Size(pixelWidth, pixelHeight);
+    if (!identical(_geometry, controller.strokeGeometry) || _cellSize != cellSize) {
+      clearStrokeGeometry();
+      _geometry = controller.strokeGeometry;
+      _cellSize = cellSize;
+    }
 
     _drawLayers(canvas, size, pixelWidth, pixelHeight);
     _drawTileGrid(canvas, size, pixelWidth, pixelHeight);
@@ -183,8 +208,7 @@ class PixelCanvasPaintDelegate {
       }
 
       if (isCurrentLayer &&
-          !controller.hasLivePreviewImage &&
-          !controller.hasEffectPreview) {
+          controller.pendingPreviewStart < controller.previewPixels.length) {
         _drawPreviewPixels(canvas, size, pixelWidth, pixelHeight);
       }
 
@@ -294,31 +318,71 @@ class PixelCanvasPaintDelegate {
     final isErasing = controller.currentTool == PixelTool.eraser;
     quadVerticesBuffer.reset();
 
-    for (final point in pixels) {
-      final colorValue = point.color;
-      if (!isErasing && (colorValue & 0xFF000000) == 0) {
-        continue;
+    final mode = isErasing ? BlendMode.clear : BlendMode.srcOver;
+    final paint = isErasing ? _clearVerticesPaint : _srcOverVerticesPaint;
+    var start = controller.pendingPreviewStart;
+    if (_geometry != null) {
+      // Only complete chunks are immutable. Rebuild the partial tip on
+      // each paint and invalidate the cache on corner pruning or resize.
+      while (_cachedQuads + _chunkSize <= _maxQuads &&
+          (_strokeChunks.length + 1) * _chunkSize <= pixels.length) {
+        final first = _strokeChunks.length * _chunkSize;
+        _cacheRuns(pixels, first, pixelWidth, pixelHeight, isErasing);
+        _strokeChunks.add(quadVerticesBuffer.buildVertices());
+        quadVerticesBuffer.reset();
       }
+      for (final chunk in _strokeChunks) {
+        if (chunk != null) canvas.drawVertices(chunk, mode, paint);
+      }
+      start = _strokeChunks.length * _chunkSize;
+    }
+    _bufferCells(canvas, pixels, start, pixels.length, pixelWidth, pixelHeight, mode);
+    _drawBufferedVertices(canvas, mode);
+  }
 
+  // Only completed freehand chunks have unique, immutable cells.
+  // Keep the moving tip in input order to avoid sorting it on every frame.
+  void _cacheRuns(List<PixelPoint<int>> pixels, int first,
+      double pixelWidth, double pixelHeight, bool erasing) {
+    final order = _cellOrder.rowMajor(pixels, first, width, height);
+    var i = 0;
+    while (i < order.length) {
+      final start = pixels[first + order[i++]];
+      var endX = start.x + 1;
+      while (i < order.length) {
+        final next = pixels[first + order[i]];
+        if (next.y != start.y || next.x != endX || next.color != start.color) {
+          break;
+        }
+        endX++;
+        i++;
+      }
+      if (!erasing && (start.color & 0xFF000000) == 0) continue;
+      quadVerticesBuffer.addQuad(
+          left: start.x * pixelWidth,
+          top: start.y * pixelHeight,
+          right: endX * pixelWidth,
+          bottom: (start.y + 1) * pixelHeight,
+          colorValue: start.color);
+      _cachedQuads++;
+    }
+  }
+
+  void _bufferCells(Canvas canvas, List<PixelPoint<int>> pixels, int start,
+      int end, double pixelWidth, double pixelHeight, BlendMode mode) {
+    for (var i = start; i < end; i++) {
+      final point = pixels[i];
+      if (mode != BlendMode.clear && (point.color & 0xFF000000) == 0) continue;
       final left = point.x * pixelWidth;
       final top = point.y * pixelHeight;
-      final right = left + pixelWidth;
-      final bottom = top + pixelHeight;
-
-      if (quadVerticesBuffer.isFull) {
-        _drawBufferedVertices(
-            canvas, isErasing ? BlendMode.clear : BlendMode.srcOver);
-      }
+      if (quadVerticesBuffer.isFull) _drawBufferedVertices(canvas, mode);
       quadVerticesBuffer.addQuad(
           left: left,
           top: top,
-          right: right,
-          bottom: bottom,
-          colorValue: colorValue);
+          right: left + pixelWidth,
+          bottom: top + pixelHeight,
+          colorValue: point.color);
     }
-
-    _drawBufferedVertices(
-        canvas, isErasing ? BlendMode.clear : BlendMode.srcOver);
   }
 
   void _drawHoverPreview(

@@ -5,100 +5,107 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/enchanted_forest_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// ENCHANTED FOREST THEME BUILDER
+// ENCHANTED FOREST THEME BUILDER — MOONLIT FAIRY GROVE & FIREFLY GLADE
 // ============================================================================
 
 AppTheme buildEnchantedForestTheme() {
-  final baseTextTheme = GoogleFonts.cormorantGaramondTextTheme();
-  final bodyTextTheme = GoogleFonts.latoTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.cormorantGaramondTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.latoTextTheme);
+
+  // Firefly Gold (~9.2:1 with forest ink, ~8.8:1 on surface) + Bioluminescent Fairy Mint (~10.8:1).
+  const primary = Color(0xFFE2B95F);
+  const primaryVariant = Color(0xFFB8923D);
+  const accent = Color(0xFF6BD9A6);
+  const background = Color(0xFF0B170E);
+  const surface = Color(0xFF132218);
+  const surfaceVariant = Color(0xFF1C3022);
+  const textPrimary = Color(0xFFF3EEDB);
+  const textSecondary = Color(0xFFBCC9B0);
 
   return AppTheme(
     type: ThemeType.enchantedForest,
     isDark: true,
 
-    // Primary colors - magical gold
-    primaryColor: const Color(0xFFD4A855),
-    primaryVariant: const Color(0xFFB8923D),
-    onPrimary: const Color(0xFF1A2615),
+    // Primary: firefly gold
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: const Color(0xFF101D13),
 
-    // Secondary colors - forest green
-    accentColor: const Color(0xFF4A7C59),
-    onAccent: const Color(0xFFF0EBD8),
+    // Accent: bioluminescent fairy mint
+    accentColor: accent,
+    onAccent: const Color(0xFF0A1710),
 
-    // Background colors - deep forest
-    background: const Color(0xFF0C1A0F),
-    surface: const Color(0xFF142318),
-    surfaceVariant: const Color(0xFF1C2E20),
+    // Backgrounds: deep moonlit mossy woodland ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
 
-    // Text colors
-    textPrimary: const Color(0xFFF0EBD8),
-    textSecondary: const Color(0xFFB8C4A8),
-    textDisabled: const Color(0xFF5A6B52),
+    // Text: moonlit parchment & misty fern sage
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF64755E),
 
     // UI colors
-    divider: const Color(0xFF2A3D2E),
-    toolbarColor: const Color(0xFF142318),
-    error: const Color(0xFFD4726A),
-    success: const Color(0xFF7AB87A),
-    warning: const Color(0xFFD4A855),
+    divider: const Color(0xFF2D4534),
+    toolbarColor: surface,
+    error: const Color(0xFFE87A72),
+    success: accent,
+    warning: primary,
 
     // Grid colors
-    gridLine: const Color(0xFF2A3D2E),
-    gridBackground: const Color(0xFF142318),
+    gridLine: const Color(0xFF283E2F),
+    gridBackground: surface,
 
     // Canvas colors
-    canvasBackground: const Color(0xFF0C1A0F),
-    selectionOutline: const Color(0xFFD4A855),
-    selectionFill: const Color(0x30D4A855),
+    canvasBackground: background,
+    selectionOutline: primary,
+    selectionFill: const Color(0x30E2B95F),
 
     // Icon colors
-    activeIcon: const Color(0xFFD4A855),
-    inactiveIcon: const Color(0xFFB8C4A8),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
 
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      displayLarge: baseTextTheme.displayLarge!.copyWith(
-        color: const Color(0xFFF0EBD8),
-        fontWeight: FontWeight.w400,
-        letterSpacing: 1.5,
+    // Typography — Cormorant Garamond storybook headings + Lato clean body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.2,
       ),
-      displayMedium: baseTextTheme.displayMedium!.copyWith(
-        color: const Color(0xFFF0EBD8),
-        fontWeight: FontWeight.w400,
-        letterSpacing: 1,
-      ),
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFFF0EBD8),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w500,
+        letterSpacing: 0.8,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
         letterSpacing: 0.5,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFFF0EBD8),
-        fontWeight: FontWeight.w500,
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
       ),
-      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFFF0EBD8),
-        fontWeight: FontWeight.w300,
-      ),
-      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFFB8C4A8),
-        fontWeight: FontWeight.w300,
-      ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
       labelLarge: bodyTextTheme.labelLarge!.copyWith(
-        color: const Color(0xFFD4A855),
-        fontWeight: FontWeight.w500,
-        letterSpacing: 1,
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
       ),
     ),
-    primaryFontWeight: FontWeight.w400,
+    primaryFontWeight: FontWeight.w600,
+    geometry: AppThemeGeometry.enchantedForest,
+    flagship: buildEnchantedForestFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// ENCHANTED FOREST ANIMATED BACKGROUND
+// ENCHANTED FOREST BACKGROUND — STATELESS ZERO-BLUR MOONLIT FAIRY GLADE
 // ============================================================================
 
 class EnchantedForestBackground extends HookWidget {
@@ -115,30 +122,28 @@ class EnchantedForestBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final animate = enableAnimation && !MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(seconds: 16),
+      duration: theme.type.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (animate) {
         controller.repeat();
       } else {
         controller.stop();
-        controller.value = 0;
       }
       return null;
-    }, [enableAnimation]);
-
-    final t = useAnimation(controller);
+    }, [animate]);
 
     return RepaintBoundary(
       child: CustomPaint(
         painter: _EnchantedForestPainter(
-          t: t,
+          animation: controller,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
           intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
+          animationEnabled: animate,
         ),
         size: Size.infinite,
       ),
@@ -146,563 +151,585 @@ class EnchantedForestBackground extends HookWidget {
   }
 }
 
-// Pre-computed data structures
-class _FireflyData {
-  final double x;
-  final double y;
+class _FireflySpec {
+  final double nx;
+  final double ny;
   final double size;
   final double phaseOffset;
-  final double speed;
+  final int wanderCyclesX;
+  final int wanderCyclesY;
+  final int pulseCycles;
   final double wanderRadius;
 
-  const _FireflyData(this.x, this.y, this.size, this.phaseOffset, this.speed, this.wanderRadius);
+  const _FireflySpec({
+    required this.nx,
+    required this.ny,
+    required this.size,
+    required this.phaseOffset,
+    required this.wanderCyclesX,
+    required this.wanderCyclesY,
+    required this.pulseCycles,
+    required this.wanderRadius,
+  });
 }
 
-class _TreeData {
-  final double x;
+class _TreeSpec {
+  final double nx;
   final double scale;
   final double darkness;
-  final int variant;
 
-  const _TreeData(this.x, this.scale, this.darkness, this.variant);
+  const _TreeSpec(this.nx, this.scale, this.darkness);
 }
 
-class _LeafData {
-  final double x;
-  final double y;
+class _LeafSpec {
+  final double nx;
+  final double phase;
   final double size;
-  final double phaseOffset;
-  final double rotSpeed;
+  final int fallCycles;
+  final int rotCycles;
   final int colorIndex;
 
-  const _LeafData(this.x, this.y, this.size, this.phaseOffset, this.rotSpeed, this.colorIndex);
+  const _LeafSpec({
+    required this.nx,
+    required this.phase,
+    required this.size,
+    required this.fallCycles,
+    required this.rotCycles,
+    required this.colorIndex,
+  });
 }
 
-class _MushroomData {
-  final double x;
-  final double y;
+class _MushroomSpec {
+  final double nx;
+  final double ny;
   final double size;
   final double glowPhase;
   final int colorIndex;
 
-  const _MushroomData(this.x, this.y, this.size, this.glowPhase, this.colorIndex);
+  const _MushroomSpec(this.nx, this.ny, this.size, this.glowPhase, this.colorIndex);
+}
+
+class _GrassTuftSpec {
+  final double nx;
+  final double ny;
+  final double height;
+  final double phase;
+  final int colorIndex;
+
+  const _GrassTuftSpec(this.nx, this.ny, this.height, this.phase, this.colorIndex);
+}
+
+class _FairySparkSpec {
+  final double nx;
+  final double phase;
+  final double radius;
+  final double swayAmp;
+
+  const _FairySparkSpec(this.nx, this.phase, this.radius, this.swayAmp);
 }
 
 class _EnchantedForestPainter extends CustomPainter {
-  final double t;
+  final Animation<double> animation;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
   final bool animationEnabled;
 
-  // Color palette
-  static const Color _gold = Color(0xFFD4A855);
-  static const Color _goldBright = Color(0xFFFFE4A0);
-  static const Color _forestDeep = Color(0xFF0C1A0F);
-  static const Color _forestMid = Color(0xFF1A3020);
-  static const Color _forestLight = Color(0xFF2A4830);
-  static const Color _moss = Color(0xFF4A7050);
-  static const Color _mist = Color(0xFF8AA888);
-  static const Color _moonlight = Color(0xFFE8F0E0);
-  static const Color _mushroom1 = Color(0xFF88DDAA);
-  static const Color _mushroom2 = Color(0xFFAADD88);
-  static const Color _mushroom3 = Color(0xFF66CCAA);
-  static const Color _bark = Color(0xFF2A1F18);
-  static const Color _leaf1 = Color(0xFF3A5A30);
-  static const Color _leaf2 = Color(0xFF4A6A35);
-  static const Color _leaf3 = Color(0xFF5A7A40);
+  static const double _tau = math.pi * 2.0;
 
-  static const List<Color> _leafColors = [_leaf1, _leaf2, _leaf3, _moss];
-  static const List<Color> _mushroomColors = [_mushroom1, _mushroom2, _mushroom3];
+  static const Color _gold = Color(0xFFE2B95F);
+  static const Color _goldBright = Color(0xFFFFE6A3);
+  static const Color _forestDeep = Color(0xFF0B170E);
+  static const Color _forestLight = Color(0xFF28462F);
+  static const Color _mist = Color(0xFF8AA88E);
+  static const Color _moonlight = Color(0xFFEAF2E4);
+  static const Color _bark = Color(0xFF261D16);
+  static const Color _stemCream = Color(0xFFE8E0D0);
 
-  // Pre-computed fireflies
-  static final List<_FireflyData> _fireflies = List.generate(25, (i) {
-    final rng = math.Random(i * 123);
-    return _FireflyData(
-      rng.nextDouble(),
-      0.2 + rng.nextDouble() * 0.6,
-      1.5 + rng.nextDouble() * 2.5,
-      rng.nextDouble() * 6.28,
-      0.3 + rng.nextDouble() * 0.7,
-      15 + rng.nextDouble() * 25,
-    );
-  });
-
-  // Pre-computed background trees (far)
-  static const List<_TreeData> _farTrees = [
-    _TreeData(0.05, 0.6, 0.85, 0),
-    _TreeData(0.15, 0.75, 0.8, 1),
-    _TreeData(0.25, 0.55, 0.9, 2),
-    _TreeData(0.35, 0.7, 0.82, 0),
-    _TreeData(0.45, 0.5, 0.88, 1),
-    _TreeData(0.55, 0.65, 0.84, 2),
-    _TreeData(0.65, 0.72, 0.86, 0),
-    _TreeData(0.75, 0.58, 0.9, 1),
-    _TreeData(0.85, 0.68, 0.83, 2),
-    _TreeData(0.95, 0.62, 0.87, 0),
+  static const List<Color> _leafColors = [
+    Color(0xFF3A5A32),
+    Color(0xFF4A6C38),
+    Color(0xFF5A7C42),
+    Color(0xFF4A7354),
   ];
 
-  // Mid-ground trees
-  static const List<_TreeData> _midTrees = [
-    _TreeData(0.0, 0.9, 0.6, 1),
-    _TreeData(0.12, 1.1, 0.55, 2),
-    _TreeData(0.3, 0.85, 0.65, 0),
-    _TreeData(0.5, 1.0, 0.58, 1),
-    _TreeData(0.7, 0.95, 0.62, 2),
-    _TreeData(0.88, 1.05, 0.57, 0),
-    _TreeData(1.0, 0.9, 0.63, 1),
+  static const List<Color> _mushroomColors = [
+    Color(0xFF6BD9A6),
+    Color(0xFFA2DF88),
+    Color(0xFF56C9B0),
   ];
 
-  // Foreground trees (sides only)
-  static const List<_TreeData> _nearTrees = [
-    _TreeData(-0.05, 1.4, 0.3, 0),
-    _TreeData(0.08, 1.25, 0.35, 1),
-    _TreeData(0.92, 1.3, 0.32, 2),
-    _TreeData(1.05, 1.35, 0.28, 0),
+  static const List<_TreeSpec> _farTrees = [
+    _TreeSpec(0.05, 0.60, 0.85),
+    _TreeSpec(0.15, 0.74, 0.80),
+    _TreeSpec(0.25, 0.56, 0.88),
+    _TreeSpec(0.35, 0.70, 0.82),
+    _TreeSpec(0.45, 0.52, 0.88),
+    _TreeSpec(0.55, 0.64, 0.84),
+    _TreeSpec(0.65, 0.72, 0.86),
+    _TreeSpec(0.75, 0.58, 0.90),
+    _TreeSpec(0.85, 0.68, 0.83),
+    _TreeSpec(0.95, 0.62, 0.87),
   ];
 
-  // Floating leaves
-  static final List<_LeafData> _leaves = List.generate(12, (i) {
-    final rng = math.Random(i * 456);
-    return _LeafData(
-      rng.nextDouble(),
-      rng.nextDouble(),
-      3 + rng.nextDouble() * 5,
-      rng.nextDouble() * 6.28,
-      0.5 + rng.nextDouble() * 1.0,
-      i % 4,
-    );
-  });
+  static const List<_TreeSpec> _midTrees = [
+    _TreeSpec(0.00, 0.90, 0.60),
+    _TreeSpec(0.12, 1.08, 0.55),
+    _TreeSpec(0.30, 0.85, 0.65),
+    _TreeSpec(0.50, 0.96, 0.58),
+    _TreeSpec(0.70, 0.94, 0.62),
+    _TreeSpec(0.88, 1.04, 0.57),
+    _TreeSpec(1.00, 0.90, 0.63),
+  ];
 
-  // Glowing mushrooms
-  static final List<_MushroomData> _mushrooms = List.generate(8, (i) {
-    final rng = math.Random(i * 789);
-    return _MushroomData(
-      0.1 + rng.nextDouble() * 0.8,
-      0.85 + rng.nextDouble() * 0.1,
-      8 + rng.nextDouble() * 12,
-      rng.nextDouble() * 6.28,
-      i % 3,
-    );
-  });
+  static const List<_TreeSpec> _nearTrees = [
+    _TreeSpec(-0.04, 1.38, 0.30),
+    _TreeSpec(0.08, 1.24, 0.35),
+    _TreeSpec(0.92, 1.28, 0.32),
+    _TreeSpec(1.04, 1.34, 0.28),
+  ];
 
-  // Reusable objects
+  static final List<_FireflySpec> _fireflies = List.unmodifiable(
+    List.generate(24, (i) {
+      final rng = math.Random(101 + i * 123);
+      return _FireflySpec(
+        nx: rng.nextDouble(),
+        ny: 0.18 + rng.nextDouble() * 0.66,
+        size: 1.6 + rng.nextDouble() * 2.2,
+        phaseOffset: rng.nextDouble() * _tau,
+        wanderCyclesX: 1 + (i % 2),
+        wanderCyclesY: 1 + ((i + 1) % 2),
+        pulseCycles: 2 + (i % 3),
+        wanderRadius: 14.0 + rng.nextDouble() * 22.0,
+      );
+    }),
+  );
+
+  static final List<_LeafSpec> _leaves = List.unmodifiable(
+    List.generate(12, (i) {
+      final rng = math.Random(202 + i * 456);
+      return _LeafSpec(
+        nx: rng.nextDouble(),
+        phase: rng.nextDouble(),
+        size: 3.2 + rng.nextDouble() * 4.4,
+        fallCycles: 1,
+        rotCycles: (i.isEven ? 1 : -1) * (1 + (i % 2)),
+        colorIndex: i % _leafColors.length,
+      );
+    }),
+  );
+
+  static final List<_MushroomSpec> _mushrooms = List.unmodifiable(
+    List.generate(8, (i) {
+      final rng = math.Random(303 + i * 789);
+      return _MushroomSpec(
+        0.08 + rng.nextDouble() * 0.84,
+        0.87 + rng.nextDouble() * 0.09,
+        8.0 + rng.nextDouble() * 10.0,
+        rng.nextDouble() * _tau,
+        i % _mushroomColors.length,
+      );
+    }),
+  );
+
+  static final List<_GrassTuftSpec> _grassTufts = List.unmodifiable(
+    List.generate(28, (i) {
+      final rng = math.Random(42 + i * 31);
+      return _GrassTuftSpec(
+        rng.nextDouble(),
+        0.89 + rng.nextDouble() * 0.09,
+        8.0 + rng.nextDouble() * 14.0,
+        rng.nextDouble() * _tau,
+        i % _leafColors.length,
+      );
+    }),
+  );
+
+  static final List<_FairySparkSpec> _sparks = List.unmodifiable(
+    List.generate(16, (i) {
+      final rng = math.Random(999 + i * 53);
+      return _FairySparkSpec(
+        rng.nextDouble(),
+        rng.nextDouble(),
+        1.2 + rng.nextDouble() * 1.6,
+        8.0 + rng.nextDouble() * 12.0,
+      );
+    }),
+  );
+
   final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
-  final Paint _strokePaint = Paint()..style = PaintingStyle.stroke;
+  final Paint _strokePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
   final Path _path = Path();
 
   _EnchantedForestPainter({
-    required this.t,
+    required this.animation,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  });
-
-  double get _phase => 2 * math.pi * t;
-  double _wave(double speed, [double offset = 0]) => math.sin(_phase * speed + offset);
-  double _norm(double speed, [double offset = 0]) => 0.5 * (1 + _wave(speed, offset));
+    required this.animationEnabled,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    _paintSky(canvas, size);
-    _paintMoonGlow(canvas, size);
-    _paintMist(canvas, size, 0.3, 0.08); // Far mist
-    _paintTreeLayer(canvas, size, _farTrees, 0.4);
-    _paintMist(canvas, size, 0.5, 0.06); // Mid mist
-    _paintTreeLayer(canvas, size, _midTrees, 0.65);
-    _paintMushrooms(canvas, size);
-    _paintGroundFoliage(canvas, size);
-    _paintTreeLayer(canvas, size, _nearTrees, 1.0);
-    _paintMist(canvas, size, 0.75, 0.04); // Near mist
-    _paintFireflies(canvas, size);
-    _paintFloatingLeaves(canvas, size);
-    _paintMagicParticles(canvas, size);
+    if (size.isEmpty) return;
+
+    final t = animationEnabled ? animation.value : 0.25;
+    final phase = _tau * t;
+
+    _paintSkyAndMoon(canvas, size, phase);
+    _paintMistBand(canvas, size, 0.34, 0.065, phase, 0.0);
+    _paintTreeLayer(canvas, size, _farTrees, 0.42, phase);
+    _paintMistBand(canvas, size, 0.56, 0.055, phase, 1.8);
+    _paintTreeLayer(canvas, size, _midTrees, 0.65, phase);
+    _paintMushrooms(canvas, size, phase);
+    _paintGroundFoliage(canvas, size, phase);
+    _paintTreeLayer(canvas, size, _nearTrees, 1.0, phase);
+    _paintMistBand(canvas, size, 0.78, 0.045, phase, 3.6);
+    _paintFireflies(canvas, size, phase);
+    _paintFloatingLeaves(canvas, size, t, phase);
+    _paintFairySparks(canvas, size, t, phase);
     _paintVignette(canvas, size);
   }
 
-  void _paintSky(Canvas canvas, Size size) {
-    final gradient = ui.Gradient.linear(
-      Offset(0, 0),
+  void _paintSkyAndMoon(Canvas canvas, Size size, double phase) {
+    _fillPaint.shader = ui.Gradient.linear(
+      Offset.zero,
       Offset(0, size.height),
       const [
-        Color(0xFF0A1510), // Deep forest sky
-        Color(0xFF0C1A0F), // Forest canopy
-        Color(0xFF0E1E12), // Mid
-        Color(0xFF101F14), // Ground level
+        Color(0xFF09140E),
+        Color(0xFF0C1A10),
+        Color(0xFF0F2014),
+        Color(0xFF112216),
       ],
-      const [0.0, 0.3, 0.7, 1.0],
+      const [0.0, 0.32, 0.70, 1.0],
     );
-
-    _fillPaint.shader = gradient;
     canvas.drawRect(Offset.zero & size, _fillPaint);
+
+    if (intensity <= 0.04) {
+      _fillPaint.shader = null;
+      return;
+    }
+
+    // Zero-blur multi-stop radial moonlight glow + soft moon disc
+    final scale = intensity.clamp(0.3, 1.3);
+    final pulse = 0.85 + 0.15 * (0.5 + 0.5 * math.sin(phase));
+    final moonCenter = Offset(size.width * 0.76, size.height * 0.13);
+    final haloR = (size.shortestSide * 0.32).clamp(90.0, 220.0) * scale;
+
+    _fillPaint.shader = ui.Gradient.radial(
+      moonCenter,
+      haloR,
+      [
+        _moonlight.withValues(alpha: (0.16 * pulse * scale).clamp(0.0, 0.24)),
+        _moonlight.withValues(alpha: (0.06 * pulse * scale).clamp(0.0, 0.10)),
+        Colors.transparent,
+      ],
+      const [0.0, 0.35, 1.0],
+    );
+    canvas.drawCircle(moonCenter, haloR, _fillPaint);
+    _fillPaint.shader = null;
+
+    _fillPaint.color = _moonlight.withValues(alpha: (0.18 * pulse * scale).clamp(0.0, 0.26));
+    canvas.drawCircle(moonCenter, 17.0 * scale, _fillPaint);
+  }
+
+  /// Zero-blur radial mist ribbons drifting gently on integer harmonics.
+  void _paintMistBand(
+    Canvas canvas,
+    Size size,
+    double yRatio,
+    double baseAlpha,
+    double phase,
+    double offset,
+  ) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    final drift = math.sin(phase + offset) * 24.0 * scale;
+    final pulse = 0.78 + 0.22 * (0.5 + 0.5 * math.sin(phase + offset * 0.7));
+    final alpha = (baseAlpha * pulse * scale).clamp(0.0, 0.11);
+    final y = size.height * yRatio;
+
+    void mistCloud(double cx, double cy, double r) {
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(cx, cy),
+        r,
+        [_mist.withValues(alpha: alpha), Colors.transparent],
+      );
+      canvas.drawCircle(Offset(cx, cy), r, _fillPaint);
+    }
+
+    mistCloud(size.width * 0.28 + drift, y, size.width * 0.36);
+    mistCloud(size.width * 0.72 - drift * 0.7, y + 18.0, size.width * 0.34);
     _fillPaint.shader = null;
   }
 
-  void _paintMoonGlow(Canvas canvas, Size size) {
-    final pulse = _norm(0.3) * 0.2 + 0.8;
-    final moonCenter = Offset(size.width * 0.75, size.height * 0.12);
-
-    // Outer glow
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 60 * intensity);
-    _fillPaint.color = _moonlight.withOpacity(0.06 * pulse * intensity);
-    canvas.drawCircle(moonCenter, 80 * intensity, _fillPaint);
-
-    // Inner glow
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 30 * intensity);
-    _fillPaint.color = _moonlight.withOpacity(0.1 * pulse * intensity);
-    canvas.drawCircle(moonCenter, 40 * intensity, _fillPaint);
-
-    // Moon disc (partially obscured)
-    _fillPaint.maskFilter = null;
-    _fillPaint.color = _moonlight.withValues(alpha: 0.15 * pulse * intensity);
-    canvas.drawCircle(moonCenter, 18 * intensity, _fillPaint);
-
-    _fillPaint.maskFilter = null;
-  }
-
-  void _paintMist(Canvas canvas, Size size, double yPos, double baseOpacity) {
-    final drift = _wave(0.2) * 20 * intensity;
-    final pulse = _norm(0.15) * 0.3 + 0.7;
-
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 40 * intensity);
-
-    // Multiple mist layers
-    for (int i = 0; i < 3; i++) {
-      final y = size.height * (yPos + i * 0.05);
-      final xOffset = drift + i * 30;
-      final opacity = baseOpacity * pulse * intensity * (1 - i * 0.2);
-
-      _fillPaint.color = _mist.withOpacity(opacity);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(size.width * 0.3 + xOffset, y),
-          width: size.width * 0.8,
-          height: size.height * 0.15,
-        ),
-        _fillPaint,
-      );
-
-      _fillPaint.color = _mist.withOpacity(opacity * 0.7);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(size.width * 0.7 - xOffset * 0.5, y + 20),
-          width: size.width * 0.6,
-          height: size.height * 0.12,
-        ),
-        _fillPaint,
-      );
-    }
-
-    _fillPaint.maskFilter = null;
-  }
-
-  void _paintTreeLayer(Canvas canvas, Size size, List<_TreeData> trees, double layerScale) {
+  void _paintTreeLayer(
+    Canvas canvas,
+    Size size,
+    List<_TreeSpec> trees,
+    double layerScale,
+    double phase,
+  ) {
+    final scale = intensity.clamp(0.35, 1.3);
     for (final tree in trees) {
-      final sway = _wave(0.25, tree.x * 10) * 3 * intensity * (1 - tree.darkness);
+      final sway = math.sin(phase + tree.nx * 10.0) * 2.5 * scale * (1.0 - tree.darkness);
       _drawTree(
         canvas,
-        Offset(tree.x * size.width + sway, size.height),
-        size.height * 0.5 * tree.scale * layerScale,
+        Offset(tree.nx * size.width + sway, size.height),
+        size.height * 0.48 * tree.scale * layerScale,
         tree.darkness,
-        tree.variant,
       );
     }
   }
 
-  void _drawTree(Canvas canvas, Offset base, double height, double darkness, int variant) {
-    final trunkWidth = height * 0.08;
-    final trunkHeight = height * 0.4;
-
-    // Trunk color based on depth
+  void _drawTree(Canvas canvas, Offset base, double height, double darkness) {
+    final trunkW = height * 0.08;
+    final trunkH = height * 0.40;
     final trunkColor = Color.lerp(_bark, _forestDeep, darkness)!;
 
-    // Draw trunk
-    _path.reset();
-    _path.moveTo(base.dx - trunkWidth, base.dy);
-    _path.lineTo(base.dx - trunkWidth * 0.6, base.dy - trunkHeight);
-    _path.lineTo(base.dx + trunkWidth * 0.6, base.dy - trunkHeight);
-    _path.lineTo(base.dx + trunkWidth, base.dy);
-    _path.close();
-
-    _fillPaint.color = trunkColor.withOpacity(0.9 - darkness * 0.3);
+    _path
+      ..reset()
+      ..moveTo(base.dx - trunkW, base.dy)
+      ..lineTo(base.dx - trunkW * 0.6, base.dy - trunkH)
+      ..lineTo(base.dx + trunkW * 0.6, base.dy - trunkH)
+      ..lineTo(base.dx + trunkW, base.dy)
+      ..close();
+    _fillPaint.color = trunkColor.withValues(alpha: (0.90 - darkness * 0.30).clamp(0.0, 1.0));
     canvas.drawPath(_path, _fillPaint);
 
-    // Draw canopy layers
-    final canopyBase = base.dy - trunkHeight * 0.8;
-    final canopyHeight = height * 0.7;
+    final canopyBase = base.dy - trunkH * 0.80;
+    final canopyH = height * 0.70;
 
-    for (int layer = 0; layer < 3; layer++) {
-      final layerY = canopyBase - layer * canopyHeight * 0.25;
-      final layerWidth = height * (0.4 - layer * 0.08);
-      final layerH = canopyHeight * (0.4 - layer * 0.05);
+    for (var layer = 0; layer < 3; layer++) {
+      final layerY = canopyBase - layer * canopyH * 0.25;
+      final layerW = height * (0.40 - layer * 0.08);
+      final layerH = canopyH * (0.40 - layer * 0.05);
+      final canopyCol = Color.lerp(_forestLight, _forestDeep, (darkness + layer * 0.1).clamp(0.0, 1.0))!;
 
-      final canopyColor = Color.lerp(
-        _forestLight,
-        _forestDeep,
-        darkness + layer * 0.1,
-      )!;
-
-      _path.reset();
-      _path.moveTo(base.dx, layerY - layerH);
-      _path.quadraticBezierTo(
-        base.dx - layerWidth * 1.2,
-        layerY - layerH * 0.3,
-        base.dx - layerWidth,
-        layerY,
-      );
-      _path.quadraticBezierTo(
-        base.dx - layerWidth * 0.5,
-        layerY + layerH * 0.1,
-        base.dx,
-        layerY,
-      );
-      _path.quadraticBezierTo(
-        base.dx + layerWidth * 0.5,
-        layerY + layerH * 0.1,
-        base.dx + layerWidth,
-        layerY,
-      );
-      _path.quadraticBezierTo(
-        base.dx + layerWidth * 1.2,
-        layerY - layerH * 0.3,
-        base.dx,
-        layerY - layerH,
-      );
-      _path.close();
-
-      _fillPaint.color = canopyColor.withOpacity(0.95 - darkness * 0.4);
+      _path
+        ..reset()
+        ..moveTo(base.dx, layerY - layerH)
+        ..quadraticBezierTo(base.dx - layerW * 1.2, layerY - layerH * 0.3, base.dx - layerW, layerY)
+        ..quadraticBezierTo(base.dx - layerW * 0.5, layerY + layerH * 0.1, base.dx, layerY)
+        ..quadraticBezierTo(base.dx + layerW * 0.5, layerY + layerH * 0.1, base.dx + layerW, layerY)
+        ..quadraticBezierTo(base.dx + layerW * 1.2, layerY - layerH * 0.3, base.dx, layerY - layerH)
+        ..close();
+      _fillPaint.color = canopyCol.withValues(alpha: (0.94 - darkness * 0.38).clamp(0.0, 1.0));
       canvas.drawPath(_path, _fillPaint);
     }
   }
 
-  void _paintMushrooms(Canvas canvas, Size size) {
-    for (final m in _mushrooms) {
-      final glow = _norm(0.6, m.glowPhase) * 0.5 + 0.5;
-      final x = m.x * size.width;
-      final y = m.y * size.height;
-      final mushroomSize = m.size * intensity;
+  /// Bioluminescent spotted mushrooms with zero-blur radial ground halos.
+  void _paintMushrooms(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.35, 1.3);
 
-      // Glow
-      _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 12 * intensity);
-      _fillPaint.color = _mushroomColors[m.colorIndex].withOpacity(0.15 * glow * intensity);
-      canvas.drawCircle(Offset(x, y - mushroomSize * 0.5), mushroomSize * 1.5, _fillPaint);
-      _fillPaint.maskFilter = null;
+    for (final m in _mushrooms) {
+      final glow = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(phase * 2 + m.glowPhase));
+      final x = m.nx * size.width;
+      final y = m.ny * size.height;
+      final ms = m.size * scale;
+      final col = _mushroomColors[m.colorIndex];
+
+      // Zero-blur bioluminescent radial halo
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(x, y - ms * 0.55),
+        ms * 2.4,
+        [
+          col.withValues(alpha: (0.24 * glow * scale).clamp(0.0, 0.36)),
+          Colors.transparent,
+        ],
+      );
+      canvas.drawCircle(Offset(x, y - ms * 0.55), ms * 2.4, _fillPaint);
+      _fillPaint.shader = null;
 
       // Stem
-      _fillPaint.color = const Color(0xFFE8E0D0).withOpacity(0.6);
+      _fillPaint.color = _stemCream.withValues(alpha: 0.58);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(x, y - mushroomSize * 0.3),
-            width: mushroomSize * 0.3,
-            height: mushroomSize * 0.6,
-          ),
-          Radius.circular(mushroomSize * 0.1),
+          Rect.fromCenter(center: Offset(x, y - ms * 0.3), width: ms * 0.3, height: ms * 0.6),
+          Radius.circular(ms * 0.1),
         ),
         _fillPaint,
       );
 
-      // Cap
-      _path.reset();
-      _path.moveTo(x - mushroomSize * 0.6, y - mushroomSize * 0.5);
-      _path.quadraticBezierTo(
-        x - mushroomSize * 0.7,
-        y - mushroomSize * 1.1,
-        x,
-        y - mushroomSize * 1.2,
-      );
-      _path.quadraticBezierTo(
-        x + mushroomSize * 0.7,
-        y - mushroomSize * 1.1,
-        x + mushroomSize * 0.6,
-        y - mushroomSize * 0.5,
-      );
-      _path.close();
-
-      _fillPaint.color = _mushroomColors[m.colorIndex].withOpacity(0.7 + glow * 0.2);
+      // Glowing cap
+      _path
+        ..reset()
+        ..moveTo(x - ms * 0.6, y - ms * 0.5)
+        ..quadraticBezierTo(x - ms * 0.7, y - ms * 1.1, x, y - ms * 1.2)
+        ..quadraticBezierTo(x + ms * 0.7, y - ms * 1.1, x + ms * 0.6, y - ms * 0.5)
+        ..close();
+      _fillPaint.color = col.withValues(alpha: (0.65 + glow * 0.25).clamp(0.0, 0.92));
       canvas.drawPath(_path, _fillPaint);
 
       // Cap spots
-      _fillPaint.color = Colors.white.withOpacity(0.4 * glow);
-      canvas.drawCircle(Offset(x - mushroomSize * 0.2, y - mushroomSize * 0.9), mushroomSize * 0.1, _fillPaint);
-      canvas.drawCircle(Offset(x + mushroomSize * 0.15, y - mushroomSize * 0.85), mushroomSize * 0.08, _fillPaint);
+      _fillPaint.color = Colors.white.withValues(alpha: (0.45 * glow).clamp(0.0, 0.65));
+      canvas.drawCircle(Offset(x - ms * 0.2, y - ms * 0.9), ms * 0.1, _fillPaint);
+      canvas.drawCircle(Offset(x + ms * 0.15, y - ms * 0.85), ms * 0.08, _fillPaint);
     }
   }
 
-  void _paintGroundFoliage(Canvas canvas, Size size) {
-    // Ground gradient
-    final groundGradient = ui.Gradient.linear(
+  void _paintGroundFoliage(Canvas canvas, Size size, double phase) {
+    final scale = intensity.clamp(0.35, 1.3);
+    _fillPaint.shader = ui.Gradient.linear(
       Offset(0, size.height * 0.85),
       Offset(0, size.height),
       [
         Colors.transparent,
-        _forestDeep.withOpacity(0.5),
-        _forestDeep.withOpacity(0.8),
+        _forestDeep.withValues(alpha: 0.55),
+        _forestDeep.withValues(alpha: 0.85),
       ],
       const [0.0, 0.5, 1.0],
     );
-
-    _fillPaint.shader = groundGradient;
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height * 0.85, size.width, size.height * 0.15),
-      _fillPaint,
-    );
+    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.85, size.width, size.height * 0.15), _fillPaint);
     _fillPaint.shader = null;
 
-    // Grass tufts
-    final rng = math.Random(42);
-    for (int i = 0; i < 30; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = size.height * (0.88 + rng.nextDouble() * 0.1);
-      final grassHeight = (8 + rng.nextDouble() * 15) * intensity;
-      final sway = _wave(0.4, i * 0.3) * 2 * intensity;
+    _strokePaint.strokeWidth = 1.4 * scale;
+    for (final g in _grassTufts) {
+      final x = g.nx * size.width;
+      final y = g.ny * size.height;
+      final h = g.height * scale;
+      final sway = math.sin(phase * 2 + g.phase) * 2.2 * scale;
+      _strokePaint.color = _leafColors[g.colorIndex].withValues(alpha: 0.48);
 
-      _strokePaint.strokeWidth = 1.5 * intensity;
-      _strokePaint.color = _leafColors[i % 4].withOpacity(0.5);
-
-      for (int blade = 0; blade < 3; blade++) {
-        final bladeX = x + (blade - 1) * 3 * intensity;
-        final bladeAngle = (blade - 1) * 0.2 + sway * 0.1;
-
-        _path.reset();
-        _path.moveTo(bladeX, y);
-        _path.quadraticBezierTo(
-          bladeX + bladeAngle * grassHeight,
-          y - grassHeight * 0.6,
-          bladeX + sway + bladeAngle * grassHeight * 1.5,
-          y - grassHeight,
-        );
-
+      for (var blade = 0; blade < 3; blade++) {
+        final bx = x + (blade - 1) * 3.0 * scale;
+        final lean = (blade - 1) * 0.22 + sway * 0.08;
+        _path
+          ..reset()
+          ..moveTo(bx, y)
+          ..quadraticBezierTo(bx + lean * h, y - h * 0.6, bx + sway + lean * h * 1.4, y - h);
         canvas.drawPath(_path, _strokePaint);
       }
     }
   }
 
-  void _paintFireflies(Canvas canvas, Size size) {
+  /// Wandering golden fireflies using zero-blur multi-stop radial halos.
+  void _paintFireflies(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+
     for (final f in _fireflies) {
-      // Complex wandering motion
-      final wanderX = math.sin(_phase * f.speed + f.phaseOffset) * f.wanderRadius;
-      final wanderY = math.cos(_phase * f.speed * 0.7 + f.phaseOffset * 1.3) * f.wanderRadius * 0.6;
+      final wx = math.sin(phase * f.wanderCyclesX + f.phaseOffset) * f.wanderRadius * scale;
+      final wy = math.cos(phase * f.wanderCyclesY + f.phaseOffset * 1.3) * f.wanderRadius * 0.6 * scale;
+      final x = f.nx * size.width + wx;
+      final y = f.ny * size.height + wy;
 
-      final x = f.x * size.width + wanderX * intensity;
-      final y = f.y * size.height + wanderY * intensity;
+      final pulse = 0.5 + 0.5 * math.sin(phase * f.pulseCycles + f.phaseOffset);
+      final glowInt = pulse * pulse;
+      if (glowInt <= 0.20) continue;
 
-      // Pulsing glow
-      final pulse = _norm(1.2, f.phaseOffset);
-      final glowIntensity = pulse * pulse; // Sharper falloff
+      final adj = (glowInt - 0.20) / 0.80;
+      final r = f.size * scale * (0.85 + adj * 0.45);
+      final center = Offset(x, y);
 
-      if (glowIntensity > 0.3) {
-        final adjustedIntensity = (glowIntensity - 0.3) / 0.7;
-        final glowSize = f.size * intensity * (0.8 + adjustedIntensity * 0.4);
-
-        // Outer glow
-        _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 8 * intensity);
-        _fillPaint.color = _gold.withOpacity(0.3 * adjustedIntensity * intensity);
-        canvas.drawCircle(Offset(x, y), glowSize * 3, _fillPaint);
-
-        // Middle glow
-        _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * intensity);
-        _fillPaint.color = _goldBright.withOpacity(0.5 * adjustedIntensity * intensity);
-        canvas.drawCircle(Offset(x, y), glowSize * 1.5, _fillPaint);
-
-        // Core
-        _fillPaint.maskFilter = null;
-        _fillPaint.color = _goldBright.withOpacity(0.9 * adjustedIntensity * intensity);
-        canvas.drawCircle(Offset(x, y), glowSize * 0.4, _fillPaint);
-      }
+      _fillPaint.shader = ui.Gradient.radial(
+        center,
+        r * 4.5,
+        [
+          _goldBright.withValues(alpha: (0.85 * adj * scale).clamp(0.0, 0.92)),
+          _gold.withValues(alpha: (0.34 * adj * scale).clamp(0.0, 0.48)),
+          Colors.transparent,
+        ],
+        const [0.0, 0.35, 1.0],
+      );
+      canvas.drawCircle(center, r * 4.5, _fillPaint);
     }
+    _fillPaint.shader = null;
   }
 
-  void _paintFloatingLeaves(Canvas canvas, Size size) {
+  void _paintFloatingLeaves(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 16.0;
+    final travelY = size.height + margin * 2.0;
+
     for (final leaf in _leaves) {
-      // Gentle falling and drifting motion
-      final fallProgress = (t * 0.3 + leaf.phaseOffset / 6.28) % 1.0;
-      final x = leaf.x * size.width + math.sin(_phase * 0.4 + leaf.phaseOffset) * 30 * intensity;
-      final y = fallProgress * size.height * 1.2 - size.height * 0.1;
-
-      if (y < 0 || y > size.height) continue;
-
-      final rotation = _phase * leaf.rotSpeed + leaf.phaseOffset;
-      final flutter = math.sin(_phase * 2 + leaf.phaseOffset) * 0.3;
+      final life = (t * leaf.fallCycles + leaf.phase) % 1.0;
+      final y = -margin + life * travelY;
+      final x = leaf.nx * size.width + math.sin(phase * 2 + leaf.phase * _tau) * 26.0 * scale;
+      final edgeFade = (life < 0.06
+              ? life / 0.06
+              : life > 0.92
+                  ? (1.0 - life) / 0.08
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final rot = phase * leaf.rotCycles + leaf.phase * _tau;
+      final flutter = math.sin(phase * 3 + leaf.phase * _tau) * 0.28;
+      final ls = leaf.size * scale;
 
       canvas.save();
       canvas.translate(x, y);
-      canvas.rotate(rotation);
-      canvas.scale(1.0, 0.6 + flutter * 0.4); // Flutter effect
+      canvas.rotate(rot);
+      canvas.scale(1.0, 0.65 + flutter * 0.35);
 
-      // Simple leaf shape
-      _path.reset();
-      final leafSize = leaf.size * intensity;
-      _path.moveTo(0, -leafSize);
-      _path.quadraticBezierTo(leafSize * 0.8, -leafSize * 0.3, 0, leafSize);
-      _path.quadraticBezierTo(-leafSize * 0.8, -leafSize * 0.3, 0, -leafSize);
-      _path.close();
+      _path
+        ..reset()
+        ..moveTo(0, -ls)
+        ..quadraticBezierTo(ls * 0.8, -ls * 0.3, 0, ls)
+        ..quadraticBezierTo(-ls * 0.8, -ls * 0.3, 0, -ls)
+        ..close();
 
-      _fillPaint.color = _leafColors[leaf.colorIndex].withOpacity(0.6);
+      final col = _leafColors[leaf.colorIndex];
+      _fillPaint.color = col.withValues(alpha: (0.58 * edgeFade * scale).clamp(0.0, 0.70));
       canvas.drawPath(_path, _fillPaint);
-
-      // Leaf vein
-      _strokePaint.strokeWidth = 0.5 * intensity;
-      _strokePaint.color = _leafColors[leaf.colorIndex].withOpacity(0.3);
-      canvas.drawLine(Offset(0, -leafSize * 0.8), Offset(0, leafSize * 0.8), _strokePaint);
-
       canvas.restore();
     }
   }
 
-  void _paintMagicParticles(Canvas canvas, Size size) {
-    final rng = math.Random(999);
+  void _paintFairySparks(Canvas canvas, Size size, double t, double phase) {
+    if (intensity <= 0.04) return;
+    final scale = intensity.clamp(0.3, 1.3);
+    const margin = 14.0;
+    final travelY = size.height + margin * 2.0;
 
-    _fillPaint.maskFilter = MaskFilter.blur(BlurStyle.normal, 2 * intensity);
+    for (final s in _sparks) {
+      final life = (t + s.phase) % 1.0;
+      final y = size.height + margin - life * travelY;
+      final x = s.nx * size.width + math.sin(phase + s.phase * _tau) * s.swayAmp;
+      final edgeFade = (life < 0.08
+              ? life / 0.08
+              : life > 0.90
+                  ? (1.0 - life) / 0.10
+                  : 1.0)
+          .clamp(0.0, 1.0);
+      final twinkle = 0.5 + 0.5 * math.sin(phase * 3 + s.phase * _tau);
+      if (twinkle < 0.45) continue;
 
-    for (int i = 0; i < 15; i++) {
-      final baseX = rng.nextDouble() * size.width;
-      final baseY = rng.nextDouble() * size.height;
-
-      // Gentle floating
-      final floatX = baseX + math.sin(_phase * 0.5 + i * 0.7) * 15 * intensity;
-      final floatY = baseY + math.cos(_phase * 0.4 + i * 0.5) * 10 * intensity;
-
-      // Rise slowly
-      final rise = (t * 0.2 + i * 0.1) % 1.0;
-      final adjustedY = floatY - rise * 50 * intensity;
-
-      final twinkle = _norm(1.0, i * 0.5);
-      if (twinkle > 0.5) {
-        final sparkOpacity = (twinkle - 0.5) * 2 * 0.4 * intensity;
-        final particleSize = (1 + twinkle * 2) * intensity;
-
-        _fillPaint.color = _goldBright.withOpacity(sparkOpacity);
-        canvas.drawCircle(Offset(floatX, adjustedY), particleSize, _fillPaint);
-      }
+      final alpha = ((twinkle - 0.45) / 0.55 * 0.45 * edgeFade * scale).clamp(0.0, 0.55);
+      _fillPaint.shader = ui.Gradient.radial(
+        Offset(x, y),
+        s.radius * 2.6,
+        [_goldBright.withValues(alpha: alpha), Colors.transparent],
+      );
+      canvas.drawCircle(Offset(x, y), s.radius * 2.6, _fillPaint);
     }
-
-    _fillPaint.maskFilter = null;
+    _fillPaint.shader = null;
   }
 
   void _paintVignette(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.longestSide * 0.8;
-
-    final vignette = ui.Gradient.radial(
-      center,
-      radius,
+    _fillPaint.shader = ui.Gradient.radial(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.longestSide * 0.80,
       [
         Colors.transparent,
-        _forestDeep.withOpacity(0.4 * intensity),
-        _forestDeep.withOpacity(0.85 * intensity),
+        _forestDeep.withValues(alpha: (0.38 * intensity).clamp(0.0, 0.52)),
+        _forestDeep.withValues(alpha: (0.82 * intensity).clamp(0.0, 0.92)),
       ],
-      const [0.4, 0.75, 1.0],
+      const [0.40, 0.75, 1.0],
     );
-
-    _fillPaint.shader = vignette;
     canvas.drawRect(Offset.zero & size, _fillPaint);
     _fillPaint.shader = null;
   }
 
   @override
   bool shouldRepaint(covariant _EnchantedForestPainter oldDelegate) {
-    return animationEnabled;
+    return oldDelegate.intensity != intensity ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.animationEnabled != animationEnabled;
   }
 }

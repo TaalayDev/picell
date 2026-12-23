@@ -3,68 +3,112 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/golden_hour_flagship.dart';
 import 'theme.dart';
 
+// ============================================================================
+// GOLDEN HOUR THEME BUILDER — SUNLIT COVE, BURNISHED AMBER & TERRACOTTA
+// ============================================================================
+
 AppTheme buildGoldenHourTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.frauncesTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.dmSansTextTheme);
+
+  // Burnished Amber-Bronze (~5.90:1 on surface, ~5.08:1 on surfaceVariant)
+  // + Sunset Rose-Terracotta (~6.23:1 on surface, ~5.36:1 on surfaceVariant).
+  const primary = Color(0xFF945308);
+  const primaryVariant = Color(0xFF754005);
+  const accent = Color(0xFFAC362B);
+  const background = Color(0xFFFFF9EE);
+  const surface = Color(0xFFFFFDFA);
+  const surfaceVariant = Color(0xFFF9EBD4);
+  const textPrimary = Color(0xFF342110);
+  const textSecondary = Color(0xFF66492F);
 
   return AppTheme(
     type: ThemeType.goldenHour,
     isDark: false,
-    // Primary colors - warm golden amber
-    primaryColor: const Color(0xFFD4A574), // Warm golden amber
-    primaryVariant: const Color(0xFFB8956A), // Deeper golden
-    onPrimary: const Color(0xFF3D2914), // Dark brown for contrast
-    // Secondary colors - coral orange
-    accentColor: const Color(0xFFED8A63), // Warm coral
-    onAccent: Colors.white,
-    // Background colors - warm cream tones
-    background: const Color(0xFFFDF6E3), // Warm cream
-    surface: const Color(0xFFFEFCF6), // Warmer white
-    surfaceVariant: const Color(0xFFF4EDD8), // Light golden beige
-    // Text colors - warm browns
-    textPrimary: const Color(0xFF3D2914), // Dark warm brown
-    textSecondary: const Color(0xFF6B4E37), // Medium brown
-    textDisabled: const Color(0xFFA08B7A), // Light brown
+
+    // Primary: burnished amber-bronze
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: surface,
+
+    // Accent: sunset rose-terracotta
+    accentColor: accent,
+    onAccent: surface,
+
+    // Backgrounds: sunlit champagne-ivory & apricot honey ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: warm espresso umber & sun-baked sienna
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFFA18872),
+
     // UI colors
-    divider: const Color(0xFFE6D3B7), // Light golden
-    toolbarColor: const Color(0xFFF4EDD8),
-    error: const Color(0xFFD2691E), // Chocolate orange
-    success: const Color(0xFF8FBC8F), // Dark sea green
-    warning: const Color(0xFFDDAA00), // Dark golden rod
+    divider: const Color(0xFFE7D0B0),
+    toolbarColor: surfaceVariant,
+    error: const Color(0xFFC62828),
+    success: const Color(0xFF2E6E3E),
+    warning: primary,
+
     // Grid colors
-    gridLine: const Color(0xFFE6D3B7),
-    gridBackground: const Color(0xFFFEFCF6),
+    gridLine: const Color(0xFFEBD9BE),
+    gridBackground: surface,
+
     // Canvas colors
-    canvasBackground: const Color(0xFFFEFCF6),
-    selectionOutline: const Color(0xFFD4A574), // Match primary
-    selectionFill: const Color(0x30D4A574),
+    canvasBackground: surface,
+    selectionOutline: primary,
+    selectionFill: const Color(0x2B945308),
+
     // Icon colors
-    activeIcon: const Color(0xFFD4A574), // Golden for active
-    inactiveIcon: const Color(0xFF6B4E37), // Brown for inactive
-    // Typography
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: const Color(0xFF3D2914),
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Fraunces sunlit editorial headings + DM Sans clean body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.3,
+      ),
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.3,
+      ),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: const Color(0xFF3D2914),
-        fontWeight: FontWeight.w500,
-      ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: const Color(0xFF3D2914),
-      ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFF6B4E37),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
       ),
     ),
     primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.goldenHour,
+    flagship: buildGoldenHourFlagshipConfig(),
   );
 }
 
-// Enhanced Golden Hour theme background with cinematic sunset effects
+// ============================================================================
+// GOLDEN HOUR BACKGROUND — STATELESS ZERO-BLUR SUNLIT COASTAL COVE
+// ============================================================================
+
 class GoldenHourBackground extends HookWidget {
   final AppTheme theme;
   final double intensity;
@@ -73,481 +117,394 @@ class GoldenHourBackground extends HookWidget {
   const GoldenHourBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Ticker controller - loops forever to drive the frame update
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = enableAnimation && !disableAnimations;
+
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: ThemeType.goldenHour.animationDuration,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (shouldAnimate) {
         controller.repeat();
       } else {
         controller.stop();
+        controller.value = 0.25;
       }
       return null;
-    }, [enableAnimation]);
+    }, [shouldAnimate]);
 
-    // 2. State for infinite animation - persists across frames
-    final goldenState = useMemoized(() => _GoldenState());
+    final scene = useMemoized(_GoldenSceneData.generate);
 
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _EnhancedGoldenHourPainter(
-          repaint: controller,
-          state: goldenState,
+        painter: _GoldenHourPainter(
+          progress: controller,
+          scene: scene,
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
-          intensity: intensity.clamp(0.3, 2.0),
-          animationEnabled: enableAnimation,
+          intensity: intensity.clamp(0.0, 2.0),
         ),
         size: Size.infinite,
-        isComplex: true,
-        willChange: enableAnimation,
       ),
     );
   }
 }
 
-// State class for physics and objects
-class _GoldenState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_Cloud>? clouds;
-  List<_DustParticle>? dust;
-  List<_SunRay>? rays;
-}
+class _SunlitCloudSpec {
+  final double x0;
+  final double yFrac;
+  final double sizeFrac;
+  final double alpha;
 
-class _Cloud {
-  double x;
-  double y;
-  double speed;
-  double size;
-  double widthRatio;
-  int layer; // 0 is far, 2 is near
-
-  _Cloud({
-    required this.x,
-    required this.y,
-    required this.speed,
-    required this.size,
-    required this.widthRatio,
-    required this.layer,
+  const _SunlitCloudSpec({
+    required this.x0,
+    required this.yFrac,
+    required this.sizeFrac,
+    required this.alpha,
   });
 }
 
-class _DustParticle {
-  double x;
-  double y;
-  double speedX;
-  double speedY;
-  double size;
-  double shimmerOffset;
+class _GoldenMoteSpec {
+  final double x0;
+  final double y0;
+  final double radius;
+  final int driftCycles;
+  final int twinkleCycles;
+  final double phase;
 
-  _DustParticle({
-    required this.x,
-    required this.y,
-    required this.speedX,
-    required this.speedY,
-    required this.size,
-    required this.shimmerOffset,
-  });
-}
-
-class _SunRay {
-  double angle;
-  double lengthBase;
-  double speed;
-  double phase;
-  double thickness;
-
-  _SunRay({
-    required this.angle,
-    required this.lengthBase,
-    required this.speed,
+  const _GoldenMoteSpec({
+    required this.x0,
+    required this.y0,
+    required this.radius,
+    required this.driftCycles,
+    required this.twinkleCycles,
     required this.phase,
-    required this.thickness,
   });
 }
 
-class _EnhancedGoldenHourPainter extends CustomPainter {
-  final _GoldenState state;
+class _GoldenSceneData {
+  final List<_SunlitCloudSpec> clouds;
+  final List<_GoldenMoteSpec> motes;
+
+  const _GoldenSceneData({
+    required this.clouds,
+    required this.motes,
+  });
+
+  factory _GoldenSceneData.generate() {
+    final rng = math.Random(183045);
+
+    const clouds = <_SunlitCloudSpec>[
+      _SunlitCloudSpec(x0: 0.08, yFrac: 0.16, sizeFrac: 0.056, alpha: 0.42),
+      _SunlitCloudSpec(x0: 0.34, yFrac: 0.24, sizeFrac: 0.048, alpha: 0.36),
+      _SunlitCloudSpec(x0: 0.60, yFrac: 0.14, sizeFrac: 0.060, alpha: 0.46),
+      _SunlitCloudSpec(x0: 0.84, yFrac: 0.31, sizeFrac: 0.044, alpha: 0.34),
+      _SunlitCloudSpec(x0: 0.22, yFrac: 0.38, sizeFrac: 0.040, alpha: 0.28),
+    ];
+
+    final motes = List<_GoldenMoteSpec>.generate(14, (i) {
+      return _GoldenMoteSpec(
+        x0: 0.06 + rng.nextDouble() * 0.88,
+        y0: 0.08 + rng.nextDouble() * 0.72,
+        radius: 1.1 + rng.nextDouble() * 1.5,
+        driftCycles: 1,
+        twinkleCycles: 1 + (i % 2),
+        phase: rng.nextDouble() * math.pi * 2.0,
+      );
+    });
+
+    return _GoldenSceneData(clouds: clouds, motes: motes);
+  }
+}
+
+class _GoldenHourPainter extends CustomPainter {
+  final Animation<double> progress;
+  final _GoldenSceneData scene;
   final Color primaryColor;
   final Color accentColor;
   final double intensity;
-  final bool animationEnabled;
 
-  // Golden hour color palette
-  static const Color _deepGold = Color(0xFFB8860B);
-  static const Color _sunsetOrange = Color(0xFFFF8C00);
-  static const Color _warmAmber = Color(0xFFFFBF00);
-  static const Color _honeyglow = Color(0xFFFFC649);
-  static const Color _peach = Color(0xFFFFDAB9);
-  static const Color _rosyGold = Color(0xFFEEC591);
-  static const Color _burnishedGold = Color(0xFFCD7F32);
-  static const Color _creamGold = Color(0xFFFFF8DC);
+  static const double _twoPi = math.pi * 2.0;
+  static const Color _skyTop = Color(0xFFFFFDF7);
+  static const Color _skyUpper = Color(0xFFFEF1D8);
+  static const Color _skyMid = Color(0xFFFCE0B6);
+  static const Color _skyHorizon = Color(0xFFF6C696);
+  static const Color _sunCore = Color(0xFFFFFBF0);
+  static const Color _honeyGold = Color(0xFFEFB23B);
+  static const Color _sunsetApricot = Color(0xFFEA8D5B);
+  static const Color _headlandFar = Color(0xFFE4B48C);
+  static const Color _headlandNear = Color(0xFFD59970);
+  static const Color _coveTop = Color(0xFFF3C698);
+  static const Color _coveBottom = Color(0xFFE7AD7F);
 
-  final math.Random _rng = math.Random(123);
-
-  _EnhancedGoldenHourPainter({
-    required Listenable repaint,
-    required this.state,
+  _GoldenHourPainter({
+    required this.progress,
+    required this.scene,
     required this.primaryColor,
     required this.accentColor,
     required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(repaint: progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time accumulation logic
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.isEmpty) return;
 
-    // Initialization
-    if (state.clouds == null) _initWorld(size);
+    final t = progress.value;
+    final alphaScale = (0.55 + 0.45 * intensity).clamp(0.0, 1.35);
 
-    // Painting sequence
-    _paintGoldenSky(canvas, size);
-    _paintSun(canvas, size);
-    _updateAndPaintSunRays(canvas, size);
-    _updateAndPaintClouds(canvas, size, dt);
-    _paintAtmosphericHaze(canvas, size);
-    _updateAndPaintFloatingDust(canvas, size, dt);
-    _paintLensFlares(canvas, size);
-    _paintWarmGlow(canvas, size);
+    _paintSunsetSkyAndSun(canvas, size, t, alphaScale);
+    _paintClouds(canvas, size, t, alphaScale);
+    _paintCoastalHeadlands(canvas, size, alphaScale);
+    _paintCoveWaterAndShimmer(canvas, size, t, alphaScale);
+    _paintBokehAndMotes(canvas, size, t, alphaScale);
+    _paintVignette(canvas, size, alphaScale);
   }
 
-  void _initWorld(Size size) {
-    state.clouds = [];
-    state.dust = [];
-    state.rays = [];
-    final rng = math.Random(999);
-
-    // Init Clouds
-    for (int i = 0; i < 15; i++) {
-      final layer = rng.nextInt(3);
-      state.clouds!.add(_Cloud(
-        x: rng.nextDouble() * size.width,
-        y: size.height * (0.1 + rng.nextDouble() * 0.4),
-        speed: 10 + layer * 15 + rng.nextDouble() * 10,
-        size: 40 + layer * 20 + rng.nextDouble() * 30,
-        widthRatio: 1.5 + rng.nextDouble(),
-        layer: layer,
-      ));
-    }
-
-    // Init Dust
-    for (int i = 0; i < 60; i++) {
-      state.dust!.add(_DustParticle(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height,
-        speedX: 5 + rng.nextDouble() * 10,
-        speedY: (rng.nextDouble() - 0.5) * 5,
-        size: 1 + rng.nextDouble() * 3,
-        shimmerOffset: rng.nextDouble() * math.pi * 2,
-      ));
-    }
-
-    // Init Sun Rays
-    for (int i = 0; i < 36; i++) {
-      state.rays!.add(_SunRay(
-        angle: (i / 36.0) * 2 * math.pi,
-        lengthBase: 120 + rng.nextDouble() * 100,
-        speed: (rng.nextDouble() - 0.5) * 0.2, // Rotation speed
-        phase: rng.nextDouble() * math.pi * 2,
-        thickness: 2 + rng.nextDouble() * 4,
-      ));
-    }
-  }
-
-  void _paintGoldenSky(Canvas canvas, Size size) {
+  void _paintSunsetSkyAndSun(Canvas canvas, Size size, double t, double alphaScale) {
     final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height),
+          const [_skyTop, _skyUpper, _skyMid, _skyHorizon],
+          const [0.0, 0.36, 0.68, 1.0],
+        ),
+    );
 
-    final skyGradient = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(size.width * 0.5, 0),
-        Offset(size.width * 0.5, size.height),
-        [
-          _creamGold.withValues(alpha: 0.3), // High sky
-          _peach.withValues(alpha: 0.4), // Upper atmosphere
-          _honeyglow.withValues(alpha: 0.6), // Mid sky
-          primaryColor.withValues(alpha: 0.7), // Lower atmosphere
-          accentColor.withValues(alpha: 0.5), // Horizon area
-          _burnishedGold.withValues(alpha: 0.3), // Ground level
-        ],
-        [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    final sunCenter = Offset(size.width * 0.76, size.height * 0.28);
+    final sunR = (size.shortestSide * 0.068).clamp(16.0, 46.0);
+    final breathe = 0.96 + 0.04 * math.sin(_twoPi * t);
+
+    // Zero-blur multi-stop golden-hour corona
+    canvas.drawCircle(
+      sunCenter,
+      sunR * 4.4 * breathe,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          sunCenter,
+          sunR * 4.4 * breathe,
+          [
+            _sunCore.withValues(alpha: (0.72 * alphaScale).clamp(0.0, 0.88)),
+            _honeyGold.withValues(alpha: (0.30 * alphaScale).clamp(0.0, 0.45)),
+            _sunsetApricot.withValues(alpha: (0.12 * alphaScale).clamp(0.0, 0.22)),
+            Colors.transparent,
+          ],
+          const [0.0, 0.26, 0.58, 1.0],
+        ),
+    );
+
+    // Luminous sun disc
+    canvas.drawCircle(
+      sunCenter,
+      sunR * breathe,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          sunCenter,
+          sunR * breathe,
+          [
+            Colors.white.withValues(alpha: (0.94 * alphaScale).clamp(0.0, 0.98)),
+            _sunCore.withValues(alpha: (0.86 * alphaScale).clamp(0.0, 0.95)),
+            _honeyGold.withValues(alpha: (0.55 * alphaScale).clamp(0.0, 0.72)),
+          ],
+          const [0.0, 0.62, 1.0],
+        ),
+    );
+
+    // Three wide, gentle diagonal golden sunbeams (replacing spiky starburst)
+    for (var i = 0; i < 3; i++) {
+      final sway = math.sin(_twoPi * t + i * 2.0) * 0.022;
+      final a = math.pi * (0.64 + i * 0.11) + sway;
+      const spread = 0.048;
+      final len = size.longestSide * 0.72;
+
+      final p1 = sunCenter + Offset(math.cos(a - spread) * len, math.sin(a - spread) * len);
+      final p2 = sunCenter + Offset(math.cos(a + spread) * len, math.sin(a + spread) * len);
+      final beam = Path()
+        ..moveTo(sunCenter.dx, sunCenter.dy)
+        ..lineTo(p1.dx, p1.dy)
+        ..lineTo(p2.dx, p2.dy)
+        ..close();
+
+      canvas.drawPath(
+        beam,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            sunCenter,
+            Offset((p1.dx + p2.dx) * 0.5, (p1.dy + p2.dy) * 0.5),
+            [
+              _honeyGold.withValues(alpha: (0.09 * alphaScale).clamp(0.0, 0.15)),
+              _honeyGold.withValues(alpha: 0.0),
+            ],
+          ),
       );
-
-    canvas.drawRect(rect, skyGradient);
+    }
   }
 
-  void _paintSun(Canvas canvas, Size size) {
-    final sunCenter = Offset(size.width * 0.82, size.height * 0.22);
-    final sunRadius = 45 * intensity;
+  void _paintClouds(Canvas canvas, Size size, double t, double alphaScale) {
+    final sunCenter = Offset(size.width * 0.76, size.height * 0.28);
+    final paint = Paint()..style = PaintingStyle.fill;
 
-    // Slow breathing pulse based on accumulated time
-    final sunPulse = 0.95 + 0.05 * math.sin(state.time * 0.5);
+    for (final c in scene.clouds) {
+      final r = (size.shortestSide * c.sizeFrac).clamp(16.0, 56.0);
+      final span = size.width + r * 4.4;
+      final x = ((c.x0 + t) % 1.0) * span - r * 2.2;
+      final y = c.yFrac * size.height;
+      final center = Offset(x, y);
 
-    // Sun's corona/outer glow
-    final coronaPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        sunCenter,
-        sunRadius * 3,
-        [
-          _warmAmber.withValues(alpha: 0.4 * intensity),
-          _honeyglow.withValues(alpha: 0.25 * intensity),
-          _sunsetOrange.withValues(alpha: 0.1 * intensity),
-          Colors.transparent,
-        ],
-        [0.0, 0.3, 0.6, 1.0],
-      );
+      final proximity = (1.0 - (center - sunCenter).distance / (size.width * 0.7)).clamp(0.0, 1.0);
+      final col = Color.lerp(const Color(0xFFFFE5CA), const Color(0xFFFFFBF2), proximity)!;
 
-    canvas.drawCircle(sunCenter, sunRadius * 3 * sunPulse, coronaPaint);
-
-    // Sun's main glow
-    final sunGlowPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        sunCenter,
-        sunRadius * 2,
-        [
-          Colors.white.withValues(alpha: 0.9),
-          _warmAmber.withValues(alpha: 0.8),
-          _sunsetOrange.withValues(alpha: 0.6),
-          accentColor.withValues(alpha: 0.3),
-        ],
-        [0.0, 0.4, 0.7, 1.0],
-      );
-
-    canvas.drawCircle(sunCenter, sunRadius * 1.8 * sunPulse, sunGlowPaint);
-
-    // Sun's core
-    final sunCorePaint = Paint()
-      ..shader = ui.Gradient.radial(
-        sunCenter,
-        sunRadius,
-        [
-          Colors.white.withValues(alpha: 0.95),
-          _warmAmber.withValues(alpha: 0.9),
-          _deepGold.withValues(alpha: 0.7),
-        ],
-        [0.0, 0.6, 1.0],
-      );
-
-    canvas.drawCircle(sunCenter, sunRadius * sunPulse, sunCorePaint);
+      paint.color = col.withValues(alpha: (c.alpha * alphaScale).clamp(0.0, 0.60));
+      canvas.drawCircle(center, r, paint);
+      canvas.drawCircle(center + Offset(-r * 0.64, r * 0.22), r * 0.72, paint);
+      canvas.drawCircle(center + Offset(r * 0.66, r * 0.16), r * 0.78, paint);
+    }
   }
 
-  void _updateAndPaintSunRays(Canvas canvas, Size size) {
-    if (state.rays == null) return;
+  void _paintCoastalHeadlands(Canvas canvas, Size size, double alphaScale) {
+    final w = size.width;
+    final h = size.height;
+    final waterLine = h * 0.84;
 
-    final sunPosition = Offset(size.width * 0.82, size.height * 0.22);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
+    // Far soft coastal headland
+    final farLand = Path()
+      ..moveTo(0, waterLine)
+      ..lineTo(0, h * 0.70)
+      ..quadraticBezierTo(w * 0.20, h * 0.62, w * 0.42, h * 0.74)
+      ..quadraticBezierTo(w * 0.62, h * 0.81, w * 0.82, h * 0.73)
+      ..quadraticBezierTo(w * 0.92, h * 0.69, w, h * 0.76)
+      ..lineTo(w, waterLine)
+      ..close();
+    canvas.drawPath(
+      farLand,
+      Paint()..color = _headlandFar.withValues(alpha: (0.48 * alphaScale).clamp(0.0, 0.64)),
+    );
+
+    // Near terraced Mediterranean promontory on left
+    final nearLand = Path()
+      ..moveTo(0, waterLine)
+      ..lineTo(0, h * 0.76)
+      ..quadraticBezierTo(w * 0.18, h * 0.73, w * 0.36, waterLine)
+      ..close();
+    canvas.drawPath(
+      nearLand,
+      Paint()..color = _headlandNear.withValues(alpha: (0.46 * alphaScale).clamp(0.0, 0.62)),
+    );
+
+    // Warm sunlit ridge highlight catching golden hour glow
+    canvas.drawPath(
+      nearLand,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = _sunCore.withValues(alpha: (0.36 * alphaScale).clamp(0.0, 0.52)),
+    );
+  }
+
+  void _paintCoveWaterAndShimmer(Canvas canvas, Size size, double t, double alphaScale) {
+    final w = size.width;
+    final h = size.height;
+    final waterTop = h * 0.84;
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, waterTop, w, h - waterTop),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, waterTop),
+          Offset(0, h),
+          [
+            _coveTop.withValues(alpha: (0.68 * alphaScale).clamp(0.0, 0.82)),
+            _coveBottom.withValues(alpha: (0.60 * alphaScale).clamp(0.0, 0.76)),
+          ],
+        ),
+    );
+
+    // Horizon line glow
+    canvas.drawLine(
+      Offset(0, waterTop),
+      Offset(w, waterTop),
+      Paint()
+        ..strokeWidth = 1.1
+        ..color = _sunCore.withValues(alpha: (0.55 * alphaScale).clamp(0.0, 0.72)),
+    );
+
+    // Calm golden sun-path shimmer lines reflecting below x = 0.76
+    final shimmerPaint = Paint()
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
 
-    for (var ray in state.rays!) {
-      // Rotate slowly based on constant speed
-      ray.angle += ray.speed * 0.01;
+    for (var i = 0; i < 6; i++) {
+      final frac = (i + 1) / 7.0;
+      final y = waterTop + frac * (h - waterTop) * 0.88;
+      final halfW = (w * (0.04 + frac * 0.08)).clamp(10.0, 96.0);
+      final sway = math.sin(_twoPi * (1 + i % 2) * t + i * 1.3) * 8.0;
+      final cx = w * 0.76 + sway;
+      final alpha = (0.44 - frac * 0.22) * alphaScale;
 
-      // Shimmer intensity
-      final rayIntensity = 0.5 + 0.5 * math.sin(state.time * 2 + ray.phase);
-      final rayLength = (ray.lengthBase + math.sin(state.time + ray.phase) * 20) * intensity;
-      final rayOpacity = (0.15 + rayIntensity * 0.15) * intensity;
-
-      if (rayOpacity > 0.05) {
-        final endPoint = Offset(
-          sunPosition.dx + math.cos(ray.angle) * rayLength,
-          sunPosition.dy + math.sin(ray.angle) * rayLength,
-        );
-
-        paint
-          ..strokeWidth = ray.thickness * intensity
-          ..shader = ui.Gradient.linear(
-            sunPosition,
-            endPoint,
-            [
-              _warmAmber.withValues(alpha: rayOpacity),
-              _honeyglow.withValues(alpha: rayOpacity * 0.6),
-              Colors.transparent,
-            ],
-            [0.0, 0.7, 1.0],
-          );
-
-        canvas.drawLine(sunPosition, endPoint, paint);
-      }
+      shimmerPaint.color = _sunCore.withValues(alpha: alpha.clamp(0.0, 0.58));
+      canvas.drawLine(Offset(cx - halfW, y), Offset(cx + halfW, y), shimmerPaint);
     }
   }
 
-  void _updateAndPaintClouds(Canvas canvas, Size size, double dt) {
-    if (state.clouds == null) return;
+  void _paintBokehAndMotes(Canvas canvas, Size size, double t, double alphaScale) {
+    // 3 whisper-faint warm lens bokeh glints along sun-to-center diagonal
+    final sun = Offset(size.width * 0.76, size.height * 0.28);
+    final dir = Offset(size.width * 0.5, size.height * 0.5) - sun;
+    final bokehPaint = Paint()..style = PaintingStyle.fill;
 
-    final paint = Paint()..style = PaintingStyle.fill;
-    final sunPosition = Offset(size.width * 0.82, size.height * 0.22);
+    for (var i = 0; i < 3; i++) {
+      final pos = sun + dir * (0.55 + i * 0.48);
+      final r = (8.0 + i * 5.0);
+      final pulse = 0.78 + 0.22 * math.sin(_twoPi * t + i * 1.8);
+      bokehPaint.color = (i.isEven ? _honeyGold : _sunsetApricot).withValues(
+        alpha: (0.075 * pulse * alphaScale).clamp(0.0, 0.13),
+      );
+      canvas.drawCircle(pos, r, bokehPaint);
+    }
 
-    for (var cloud in state.clouds!) {
-      // Move clouds continuously
-      cloud.x += cloud.speed * dt * intensity;
+    // 14 slow sunlit dust motes
+    final motePaint = Paint()..style = PaintingStyle.fill;
+    for (final m in scene.motes) {
+      final twinkle = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(_twoPi * m.twinkleCycles * t + m.phase));
+      final dx = math.sin(_twoPi * m.driftCycles * t + m.phase) * 12.0;
+      final dy = math.cos(_twoPi * m.driftCycles * t + m.phase) * 9.0;
+      final pos = Offset(m.x0 * size.width + dx, m.y0 * size.height + dy);
 
-      // Wrap smoothly around screen
-      if (cloud.x > size.width + 200) {
-        cloud.x = -200;
-        cloud.y = size.height * (0.1 + math.Random().nextDouble() * 0.4);
-      }
-
-      // Determine lighting based on sun position
-      final cloudCenter = Offset(cloud.x, cloud.y);
-      final dist = (cloudCenter - sunPosition).distance;
-      final sunInfluence = math.max(0.0, 1.0 - (dist / (size.width * 0.6)));
-
-      // Colors shift based on proximity to sun
-      final cloudColor = Color.lerp(Color.lerp(_peach, _rosyGold, 0.5)!, _creamGold, sunInfluence)!;
-
-      final opacity = (0.1 + sunInfluence * 0.2 + cloud.layer * 0.05) * intensity;
-
-      paint.color = cloudColor.withValues(alpha: opacity);
-
-      // Draw cloud shape
-      _drawCloudShape(canvas, paint, cloudCenter, cloud.size * intensity, cloud.size * 0.6 * intensity);
+      motePaint.color = _honeyGold.withValues(alpha: (0.28 * twinkle * alphaScale).clamp(0.0, 0.44));
+      canvas.drawCircle(pos, m.radius, motePaint);
     }
   }
 
-  void _drawCloudShape(Canvas canvas, Paint paint, Offset center, double width, double height) {
-    // Main body
-    canvas.drawOval(Rect.fromCenter(center: center, width: width * 1.5, height: height), paint);
-    // Puffs
-    canvas.drawCircle(center + Offset(-width * 0.4, height * 0.1), height * 0.6, paint);
-    canvas.drawCircle(center + Offset(width * 0.3, -height * 0.2), height * 0.7, paint);
-  }
-
-  void _paintAtmosphericHaze(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (int i = 0; i < 4; i++) {
-      // Gently shifting haze
-      final hazeY = size.height * (0.5 + i * 0.12) + math.sin(state.time * 0.2 + i) * 10 * intensity;
-      final hazeWidth = size.width * (0.8 + i * 0.1);
-      final hazeHeight = (40 + i * 10) * intensity;
-
-      final hazeColors = [_peach, _honeyglow, _warmAmber, _rosyGold];
-      paint.color = hazeColors[i % hazeColors.length].withValues(alpha: 0.05 * intensity);
-
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(size.width * 0.5, hazeY),
-          width: hazeWidth,
-          height: hazeHeight,
+  void _paintVignette(Canvas canvas, Size size, double alphaScale) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(size.width * 0.5, size.height * 0.48),
+          size.longestSide * 0.88,
+          [
+            Colors.transparent,
+            _sunsetApricot.withValues(alpha: (0.11 * alphaScale).clamp(0.0, 0.19)),
+          ],
+          const [0.64, 1.0],
         ),
-        paint,
-      );
-    }
-  }
-
-  void _updateAndPaintFloatingDust(Canvas canvas, Size size, double dt) {
-    if (state.dust == null) return;
-
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (var particle in state.dust!) {
-      // Update position
-      particle.x += particle.speedX * dt * intensity;
-      particle.y += particle.speedY * dt * intensity;
-
-      // Wrap
-      if (particle.x > size.width) particle.x = 0;
-      if (particle.y > size.height) particle.y = 0;
-      if (particle.y < 0) particle.y = size.height;
-
-      // Shimmer based on time and offset
-      final shimmer = 0.5 + 0.5 * math.sin(state.time * 2 + particle.shimmerOffset);
-
-      if (shimmer > 0.4) {
-        final lightIntensity = (shimmer - 0.4) / 0.6;
-        final pSize = particle.size * intensity;
-
-        paint.color = _creamGold.withValues(alpha: 0.4 * lightIntensity * intensity);
-        canvas.drawCircle(Offset(particle.x, particle.y), pSize, paint);
-
-        if (lightIntensity > 0.8) {
-          paint.color = Colors.white.withValues(alpha: 0.6 * lightIntensity * intensity);
-          canvas.drawCircle(Offset(particle.x, particle.y), pSize * 0.5, paint);
-        }
-      }
-    }
-  }
-
-  void _paintLensFlares(Canvas canvas, Size size) {
-    final sunPosition = Offset(size.width * 0.82, size.height * 0.22);
-    final paint = Paint()..style = PaintingStyle.fill;
-    final center = Offset(size.width / 2, size.height / 2);
-
-    // Vector from sun to center
-    final dx = center.dx - sunPosition.dx;
-    final dy = center.dy - sunPosition.dy;
-
-    // Draw flares along this line extending past center
-    final count = 6;
-    for (int i = 0; i < count; i++) {
-      final dist = (i + 1) * 0.4; // Distance multiplier
-      final pos = Offset(sunPosition.dx + dx * dist, sunPosition.dy + dy * dist);
-
-      final size = (5 + i * 4) * intensity;
-      final opacity = 0.1 + 0.05 * math.sin(state.time + i); // Slight shimmer
-
-      if (i % 2 == 0) {
-        paint.color = _honeyglow.withValues(alpha: opacity);
-        canvas.drawCircle(pos, size, paint);
-      } else {
-        paint.color = _peach.withValues(alpha: opacity);
-        // Hexagon shape
-        _drawHexagon(canvas, paint, pos, size);
-      }
-    }
-  }
-
-  void _drawHexagon(Canvas canvas, Paint paint, Offset center, double radius) {
-    final path = Path();
-    for (int i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3;
-      final x = center.dx + math.cos(angle) * radius;
-      final y = center.dy + math.sin(angle) * radius;
-      if (i == 0)
-        path.moveTo(x, y);
-      else
-        path.lineTo(x, y);
-    }
-    path.close();
-    canvas.drawPath(path, paint);
-  }
-
-  void _paintWarmGlow(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-
-    // Overall warm atmospheric glow
-    final warmGlowPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(size.width * 0.75, size.height * 0.3),
-        size.width * 0.9,
-        [
-          _warmAmber.withValues(alpha: 0.06 * intensity),
-          _honeyglow.withValues(alpha: 0.04 * intensity),
-          _peach.withValues(alpha: 0.02 * intensity),
-          Colors.transparent,
-        ],
-        [0.0, 0.4, 0.7, 1.0],
-      );
-
-    canvas.drawRect(rect, warmGlowPaint);
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _EnhancedGoldenHourPainter oldDelegate) {
-    return animationEnabled;
+  bool shouldRepaint(covariant _GoldenHourPainter oldDelegate) {
+    return oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.intensity != intensity ||
+        oldDelegate.scene != scene;
   }
 }

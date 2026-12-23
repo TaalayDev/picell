@@ -804,6 +804,7 @@ class PixelCanvasInputAdapter {
       brushShape: _config.brushShape,
       pixelPerfect: _config.pixelPerfect,
       modifier: _config.modifier,
+      onStrokeUpdated: controller.setStrokePreview,
       onPixelsUpdated: (pixels) {
         if (_config.currentTool != PixelTool.select &&
             _config.currentTool != PixelTool.ellipseSelect &&
@@ -877,7 +878,7 @@ class PixelCanvasInputAdapter {
           }
         }
       }
-      previewPixels = stamped;
+      previewPixels = controller.filterPixelsInSelection(stamped);
     } else {
       previewPixels = toolManager.generateBrushStroke(
         position,

@@ -148,20 +148,14 @@ class ForestBackground extends HookWidget {
   }
 }
 
-class _ConiferSpec {
-  final double nx;
-  final double heightRatio;
-  final double widthRatio;
-  final double phase;
-  final int tiers;
+/// One leaf of a framing oak crown, in units of the crown radius.
+class _CanopyLeaf {
+  final Offset at;
+  final double size;
+  final double angle;
+  final int shade;
 
-  const _ConiferSpec(
-    this.nx,
-    this.heightRatio,
-    this.widthRatio,
-    this.phase,
-    this.tiers,
-  );
+  const _CanopyLeaf(this.at, this.size, this.angle, this.shade);
 }
 
 class _BirchSpec {
@@ -258,13 +252,15 @@ class _ForestPainter extends CustomPainter {
   static const double _tau = math.pi * 2.0;
 
   // Airy sunlit botanical storybook palette (keeps >9:1 legibility for dark pine UI ink).
-  static const Color _skyTop = Color(0xFFFAFDF5);
-  static const Color _skyMid = Color(0xFFEEF5E8);
+  static const Color _skyTop = Color(0xFFE3F1F0);
+  static const Color _skyMid = Color(0xFFF4F8E9);
   static const Color _skyBottom = Color(0xFFDFECDA);
   static const Color _sunbeamGold = Color(0xFFFFF2BE);
-  static const Color _distantMountain = Color(0xFFA7C1AC);
-  static const Color _farPine = Color(0xFF8CAE90);
-  static const Color _farPineLit = Color(0xFFA9C7A6);
+  static const Color _farRange = Color(0xFFBCD3CF);
+  static const Color _nearRange = Color(0xFFA6C4B6);
+  static const Color _deepLeaf = Color(0xFF2F5E3C);
+  static const Color _barkShade = Color(0xFF574839);
+  static const Color _deerCoat = Color(0xFF6E5540);
   static const Color _midPine = Color(0xFF5D8864);
   static const Color _midPineLit = Color(0xFF83AB80);
   static const Color _birchBark = Color(0xFFEAEDE4);
@@ -282,27 +278,6 @@ class _ForestPainter extends CustomPainter {
   static const Color _mushroomStem = Color(0xFFF3EFE2);
   static const Color _mistIvory = Color(0xFFFCFDF9);
   static const Color _birdSlate = Color(0xFF4F6F57);
-
-  // Far misty conifer silhouettes across the valley
-  static const List<_ConiferSpec> _farTrees = [
-    _ConiferSpec(0.05, 0.27, 0.09, 0.2, 4),
-    _ConiferSpec(0.14, 0.34, 0.11, 1.1, 4),
-    _ConiferSpec(0.24, 0.25, 0.09, 2.0, 3),
-    _ConiferSpec(0.35, 0.29, 0.10, 2.8, 4),
-    _ConiferSpec(0.47, 0.23, 0.08, 3.5, 3),
-    _ConiferSpec(0.58, 0.26, 0.09, 4.1, 4),
-    _ConiferSpec(0.69, 0.31, 0.10, 4.8, 4),
-    _ConiferSpec(0.81, 0.28, 0.09, 5.4, 4),
-    _ConiferSpec(0.91, 0.35, 0.11, 0.6, 4),
-  ];
-
-  // Midground framing woodland pines
-  static const List<_ConiferSpec> _midTrees = [
-    _ConiferSpec(0.04, 0.44, 0.14, 0.5, 5),
-    _ConiferSpec(0.14, 0.35, 0.12, 1.8, 4),
-    _ConiferSpec(0.86, 0.37, 0.12, 4.0, 4),
-    _ConiferSpec(0.96, 0.45, 0.14, 5.2, 5),
-  ];
 
   // Slender illustrated silver birch trees nestled in left & right midground
   static const List<_BirchSpec> _birches = [
@@ -335,6 +310,35 @@ class _ForestPainter extends CustomPainter {
 
   static final List<_LeafSpec> _leaves = _buildLeaves();
   static final List<_MoteSpec> _motes = _buildMotes();
+  static final List<_CanopyLeaf> _canopy = _buildCanopy();
+
+  /// Leaves bunched into a few overlapping clumps, biased to the corner.
+  static List<_CanopyLeaf> _buildCanopy() {
+    final rng = math.Random(5150);
+    const clumps = [
+      (0.10, 0.08, 0.42),
+      (0.48, 0.04, 0.34),
+      (0.82, 0.06, 0.24),
+      (0.16, 0.42, 0.30),
+      (0.40, 0.28, 0.24),
+      (0.04, 0.68, 0.20),
+    ];
+    return List<_CanopyLeaf>.unmodifiable([
+      for (final (x, y, r) in clumps)
+        for (var i = 0; i < (r * 130).round(); i++)
+          () {
+            final a = rng.nextDouble() * _tau;
+            final d = math.sqrt(rng.nextDouble()) * r;
+            return _CanopyLeaf(
+              Offset(x + math.cos(a) * d, y + math.sin(a) * d * 0.8),
+              0.045 + rng.nextDouble() * 0.035,
+              rng.nextDouble() * _tau,
+              // Upper leaves catch more light.
+              math.sin(a) < -0.3 ? 2 : rng.nextInt(2),
+            );
+          }(),
+    ]);
+  }
 
   static List<_LeafSpec> _buildLeaves() {
     final rng = math.Random(4277);
@@ -395,14 +399,18 @@ class _ForestPainter extends CustomPainter {
 
     _paintSkyAndClouds(canvas, size, t, phase);
     _paintSunbeams(canvas, size, phase);
-    _paintWoodlandGrove(canvas, size, phase);
-    _paintValleyMist(canvas, size, t);
+    _paintForestRidges(canvas, size, t);
     _paintMeadowIllustrations(canvas, size, phase);
+    _paintDeer(canvas, size, phase);
+    _paintGroveTrees(canvas, size, phase);
     _paintGlidingBirds(canvas, size, t, phase);
     _paintCanopyBoughs(canvas, size, phase);
+    _paintButterflies(canvas, size, phase);
     _paintDriftingLeaves(canvas, size, t, phase);
     _paintSunlitMotes(canvas, size, phase);
   }
+
+  Color _fade(Color color, double alpha) => color.withValues(alpha: alpha.clamp(0.0, 1.0));
 
   void _paintSkyAndClouds(Canvas canvas, Size size, double t, double phase) {
     final rect = Offset.zero & size;
@@ -433,6 +441,12 @@ class _ForestPainter extends CustomPainter {
     if (intensity <= 0.05) return;
     final scale = intensity.clamp(0.3, 1.3);
 
+    final sunR = size.shortestSide * 0.055;
+    _fillPaint.color = _fade(_sunbeamGold, 0.85 * scale);
+    canvas.drawCircle(sunCenter, sunR * 1.5, _fillPaint);
+    _fillPaint.color = _fade(const Color(0xFFFFFBE8), scale);
+    canvas.drawCircle(sunCenter, sunR, _fillPaint);
+
     // Soft illustrated watercolor cumulus clouds drifting lazily across upper sky
     final spanX = size.width + 320.0;
     for (var i = 0; i < 3; i++) {
@@ -454,17 +468,43 @@ class _ForestPainter extends CustomPainter {
       );
     }
 
-    // Distant misty blue-sage mountain ridges for valley depth
+    _paintRange(canvas, size, _fade(_farRange, 0.62 * scale), const [
+      Offset(0.00, 0.66),
+      Offset(0.14, 0.52),
+      Offset(0.27, 0.63),
+      Offset(0.43, 0.56),
+      Offset(0.57, 0.66),
+      Offset(0.74, 0.47),
+      Offset(0.88, 0.60),
+      Offset(1.00, 0.53),
+    ]);
+    _paintRange(canvas, size, _fade(_nearRange, 0.55 * scale), const [
+      Offset(0.00, 0.60),
+      Offset(0.12, 0.68),
+      Offset(0.30, 0.59),
+      Offset(0.48, 0.72),
+      Offset(0.66, 0.63),
+      Offset(0.82, 0.70),
+      Offset(1.00, 0.62),
+    ]);
+  }
+
+  /// Rounded mountain range through [peaks], given as canvas fractions.
+  void _paintRange(Canvas canvas, Size size, Color color, List<Offset> peaks) {
+    Offset at(int i) => Offset(peaks[i].dx * size.width, peaks[i].dy * size.height);
     _path
       ..reset()
       ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.71)
-      ..quadraticBezierTo(size.width * 0.18, size.height * 0.58, size.width * 0.38, size.height * 0.68)
-      ..quadraticBezierTo(size.width * 0.60, size.height * 0.76, size.width * 0.80, size.height * 0.61)
-      ..quadraticBezierTo(size.width * 0.92, size.height * 0.55, size.width, size.height * 0.65)
+      ..lineTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < peaks.length; i++) {
+      final from = at(i - 1), to = at(i);
+      final mid = (from.dx + to.dx) / 2;
+      _path.cubicTo(mid, from.dy, mid, to.dy, to.dx, to.dy);
+    }
+    _path
       ..lineTo(size.width, size.height)
       ..close();
-    _fillPaint.color = _distantMountain.withValues(alpha: (0.16 * scale).clamp(0.0, 0.24));
+    _fillPaint.color = color;
     canvas.drawPath(_path, _fillPaint);
   }
 
@@ -504,40 +544,62 @@ class _ForestPainter extends CustomPainter {
     _fillPaint.shader = null;
   }
 
-  void _paintWoodlandGrove(Canvas canvas, Size size, double phase) {
+  /// Three rolling ridges bristling with pines, with mist pooling between them.
+  void _paintForestRidges(Canvas canvas, Size size, double t) {
     if (intensity <= 0.05) return;
     final scale = intensity.clamp(0.4, 1.3);
     final unit = size.shortestSide.clamp(280.0, 820.0);
 
-    // 1. Far misty rolling woodland ridge
-    _path
-      ..reset()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.78)
-      ..quadraticBezierTo(size.width * 0.25, size.height * 0.71, size.width * 0.52, size.height * 0.78)
-      ..quadraticBezierTo(size.width * 0.78, size.height * 0.84, size.width, size.height * 0.74)
-      ..lineTo(size.width, size.height)
-      ..close();
-    _fillPaint.color = _farPine.withValues(alpha: (0.15 * scale).clamp(0.0, 0.22));
-    canvas.drawPath(_path, _fillPaint);
+    // (baseline, swell, tree height, colour, seed). Farther ridges are paler.
+    const ridges = [
+      (0.735, 0.030, 0.060, Color(0xFF9DBEA6), 11),
+      (0.800, 0.040, 0.090, Color(0xFF7FA886), 23),
+      (0.865, 0.034, 0.120, Color(0xFF66956E), 37),
+    ];
 
-    // 2. Two-tone shaded far conifers
-    for (final tree in _farTrees) {
-      final sway = math.sin(phase + tree.phase) * 3.0 * scale;
-      _drawShadedConifer(
-        canvas: canvas,
-        baseX: tree.nx * size.width,
-        baseY: size.height,
-        height: tree.heightRatio * size.height,
-        width: tree.widthRatio * unit,
-        sway: sway,
-        tiers: tree.tiers,
-        litColor: _farPineLit.withValues(alpha: (0.18 * scale).clamp(0.0, 0.26)),
-        shadowColor: _farPine.withValues(alpha: (0.20 * scale).clamp(0.0, 0.28)),
-      );
+    for (var layer = 0; layer < ridges.length; layer++) {
+      final (base, swell, tall, color, seed) = ridges[layer];
+      double ground(double x) =>
+          size.height * (base + swell * math.sin(x / size.width * math.pi * (1.6 + layer * 0.5) + layer * 2.1));
+
+      final rng = math.Random(seed);
+      _path
+        ..reset()
+        ..moveTo(0, size.height)
+        ..lineTo(0, ground(0));
+      var x = 0.0;
+      while (x < size.width) {
+        // Taller trees towards the sides leave the middle of the view open.
+        final side = ((x / size.width) - 0.5).abs() * 2;
+        final h = unit * tall * (0.45 + rng.nextDouble() * 0.55) * (0.45 + 0.75 * side);
+        final w = h * (0.42 + rng.nextDouble() * 0.12);
+        final y = ground(x + w / 2);
+        _path
+          ..lineTo(x, y)
+          ..lineTo(x + w * 0.30, y - h * 0.40)
+          ..lineTo(x + w * 0.20, y - h * 0.40)
+          ..lineTo(x + w * 0.50, y - h)
+          ..lineTo(x + w * 0.80, y - h * 0.40)
+          ..lineTo(x + w * 0.70, y - h * 0.40)
+          ..lineTo(x + w, y);
+        x += w * (0.86 + rng.nextDouble() * 0.5);
+      }
+      _path
+        ..lineTo(size.width, ground(size.width))
+        ..lineTo(size.width, size.height)
+        ..close();
+      _fillPaint.color = _fade(color, 0.88 * scale);
+      canvas.drawPath(_path, _fillPaint);
+
+      if (layer < ridges.length - 1) _paintValleyMist(canvas, size, t, layer);
     }
+  }
 
-    // 3. Illustrated silver birch trees (pale bark, horizontal lenticels, airy crowns)
+  /// Silver birches and two framing oaks standing in front of the ridges.
+  void _paintGroveTrees(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.05) return;
+    final scale = intensity.clamp(0.4, 1.3);
+
     for (final b in _birches) {
       final sway = math.sin(phase + b.phase) * 4.5 * scale;
       _drawSilverBirch(
@@ -550,84 +612,8 @@ class _ForestPainter extends CustomPainter {
       );
     }
 
-    // 4. Midground framing shaded conifers
-    for (final tree in _midTrees) {
-      final sway = math.sin(phase + tree.phase) * 5.0 * scale;
-      _drawShadedConifer(
-        canvas: canvas,
-        baseX: tree.nx * size.width,
-        baseY: size.height,
-        height: tree.heightRatio * size.height,
-        width: tree.widthRatio * unit,
-        sway: sway,
-        tiers: tree.tiers,
-        litColor: _midPineLit.withValues(alpha: (0.22 * scale).clamp(0.0, 0.30)),
-        shadowColor: _midPine.withValues(alpha: (0.24 * scale).clamp(0.0, 0.32)),
-      );
-    }
-
-    // 5. Storybook mossy oak framing trunks at the far left/right viewport edges
-    if (size.width >= 360) {
-      _drawEdgeOakTrunk(canvas, size, right: false, scale: scale);
-      _drawEdgeOakTrunk(canvas, size, right: true, scale: scale);
-    }
-  }
-
-  /// Two-tone botanical conifer with sunlit left boughs and shaded right boughs.
-  void _drawShadedConifer({
-    required Canvas canvas,
-    required double baseX,
-    required double baseY,
-    required double height,
-    required double width,
-    required double sway,
-    required int tiers,
-    required Color litColor,
-    required Color shadowColor,
-  }) {
-    if (height < 14) return;
-
-    // Slender tapered trunk
-    final trunkW = width * 0.085;
-    _fillPaint.color = shadowColor;
-    _path
-      ..reset()
-      ..moveTo(baseX - trunkW, baseY)
-      ..lineTo(baseX + sway * 0.35 - trunkW * 0.35, baseY - height * 0.70)
-      ..lineTo(baseX + sway * 0.35 + trunkW * 0.35, baseY - height * 0.70)
-      ..lineTo(baseX + trunkW, baseY)
-      ..close();
-    canvas.drawPath(_path, _fillPaint);
-
-    // Sweeping two-tone foliage tiers
-    for (var i = 0; i < tiers; i++) {
-      final frac = i / tiers;
-      final tierBotY = baseY - height * (0.14 + frac * 0.62);
-      final tierTopY = baseY - height * (0.43 + frac * 0.57).clamp(0.0, 1.0);
-      final tierHalfW = width * (0.60 - frac * 0.34);
-      final cx = baseX + sway * (0.3 + frac * 0.7);
-      final droop = (tierBotY - tierTopY) * 0.14;
-
-      // Sunlit left bough half
-      _fillPaint.color = litColor;
-      _path
-        ..reset()
-        ..moveTo(cx, tierTopY)
-        ..quadraticBezierTo(cx - tierHalfW * 0.45, (tierTopY + tierBotY) * 0.56, cx - tierHalfW, tierBotY)
-        ..quadraticBezierTo(cx - tierHalfW * 0.35, tierBotY + droop, cx, tierBotY + droop * 0.6)
-        ..close();
-      canvas.drawPath(_path, _fillPaint);
-
-      // Shaded right bough half
-      _fillPaint.color = shadowColor;
-      _path
-        ..reset()
-        ..moveTo(cx, tierTopY)
-        ..quadraticBezierTo(cx + tierHalfW * 0.45, (tierTopY + tierBotY) * 0.56, cx + tierHalfW, tierBotY)
-        ..quadraticBezierTo(cx + tierHalfW * 0.35, tierBotY + droop, cx, tierBotY + droop * 0.6)
-        ..close();
-      canvas.drawPath(_path, _fillPaint);
-    }
+    _drawFramingOak(canvas, size, right: false, scale: scale);
+    _drawFramingOak(canvas, size, right: true, scale: scale);
   }
 
   /// Slender illustrated silver birch tree with pale bark, lenticel ticks & airy foliage clusters.
@@ -647,10 +633,10 @@ class _ForestPainter extends CustomPainter {
 
     // Airy layered foliage puffs behind upper trunk
     final crownR = (height * 0.17).clamp(18.0, 48.0);
-    _fillPaint.color = _midPineLit.withValues(alpha: (0.17 * alphaScale).clamp(0.0, 0.25));
+    _fillPaint.color = _midPineLit.withValues(alpha: (0.55 * alphaScale).clamp(0.0, 0.70));
     canvas.drawCircle(Offset(topX - crownR * 0.55, topY + crownR * 0.35), crownR * 0.85, _fillPaint);
     canvas.drawCircle(Offset(topX + crownR * 0.50, topY + crownR * 0.25), crownR * 0.80, _fillPaint);
-    _fillPaint.color = _leafOlive.withValues(alpha: (0.14 * alphaScale).clamp(0.0, 0.22));
+    _fillPaint.color = _leafOlive.withValues(alpha: (0.50 * alphaScale).clamp(0.0, 0.65));
     canvas.drawCircle(Offset(topX, topY - crownR * 0.10), crownR * 0.92, _fillPaint);
 
     // Pale silver-cream trunk
@@ -662,13 +648,13 @@ class _ForestPainter extends CustomPainter {
       ..lineTo(topX + trunkW * 0.32, topY)
       ..quadraticBezierTo(ctrlX + trunkW * 0.65, ctrlY, baseX + trunkW, baseY)
       ..close();
-    _fillPaint.color = _birchBark.withValues(alpha: (0.58 * alphaScale).clamp(0.0, 0.70));
+    _fillPaint.color = _birchBark.withValues(alpha: (0.96 * alphaScale).clamp(0.0, 1.0));
     canvas.drawPath(_path, _fillPaint);
 
     // Subtle dark sage bark lenticel ticks & forked twigs
     _strokePaint
-      ..color = _birchMark.withValues(alpha: (0.26 * alphaScale).clamp(0.0, 0.34))
-      ..strokeWidth = 0.9;
+      ..color = _birchMark.withValues(alpha: (0.70 * alphaScale).clamp(0.0, 0.85))
+      ..strokeWidth = 1.2;
     for (var k = 1; k <= 6; k++) {
       final u = k / 7.2;
       final m = 1.0 - u;
@@ -688,33 +674,56 @@ class _ForestPainter extends CustomPainter {
     );
   }
 
-  /// Subtle framing mossy oak trunks tucked along the very outer viewport edges.
-  void _drawEdgeOakTrunk(Canvas canvas, Size size, {required bool right, required double scale}) {
-    final edgeX = right ? size.width : 0.0;
-    final dir = right ? -1.0 : 1.0;
-    final baseW = (size.width * 0.022).clamp(10.0, 22.0);
+  /// A mossy oak trunk hugging one edge, forking up into the corner crown.
+  void _drawFramingOak(Canvas canvas, Size size, {required bool right, required double scale}) {
+    final unit = size.shortestSide.clamp(240.0, 900.0);
+    final w = unit * 0.032;
+
+    canvas.save();
+    if (right) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
 
     _path
       ..reset()
-      ..moveTo(edgeX, size.height)
-      ..lineTo(edgeX + dir * baseW, size.height)
-      ..quadraticBezierTo(edgeX + dir * baseW * 0.55, size.height * 0.55, edgeX + dir * baseW * 0.75, 0)
-      ..lineTo(edgeX, 0)
+      ..moveTo(-4, size.height)
+      ..lineTo(w * 1.9, size.height)
+      ..quadraticBezierTo(w * 0.9, size.height * 0.94, w * 0.85, size.height * 0.80)
+      ..cubicTo(w * 0.70, size.height * 0.55, w * 1.15, size.height * 0.36, w * 0.70, size.height * 0.16)
+      ..quadraticBezierTo(w * 1.6, size.height * 0.10, w * 2.6, size.height * 0.085)
+      ..quadraticBezierTo(w * 1.0, size.height * 0.075, w * 0.4, size.height * 0.09)
+      ..lineTo(-4, 0)
       ..close();
-    _fillPaint.color = _oakBark.withValues(alpha: (0.11 * scale).clamp(0.0, 0.18));
+    _fillPaint.color = _fade(_oakBark, 0.82 * scale);
     canvas.drawPath(_path, _fillPaint);
+
+    // Bark furrows.
+    _strokePaint
+      ..color = _fade(_barkShade, 0.65 * scale)
+      ..strokeWidth = 1.4;
+    for (var i = 0; i < 9; i++) {
+      final y = size.height * (0.22 + i * 0.085);
+      final x = w * (0.18 + (i % 3) * 0.2);
+      _path
+        ..reset()
+        ..moveTo(x, y)
+        ..quadraticBezierTo(x + w * 0.2, y + unit * 0.025, x, y + unit * 0.055);
+      canvas.drawPath(_path, _strokePaint);
+    }
+    canvas.restore();
   }
 
   /// Zero-blur translucent morning mist bands gliding calmly across the valley.
-  void _paintValleyMist(Canvas canvas, Size size, double t) {
+  void _paintValleyMist(Canvas canvas, Size size, double t, int layer) {
     if (intensity <= 0.05) return;
     final scale = intensity.clamp(0.3, 1.3);
     final spanX = size.width + 420.0;
 
-    for (var i = 0; i < 4; i++) {
-      final wrapped = (t + i * 0.25) % 1.0;
+    for (var i = 0; i < 2; i++) {
+      final wrapped = (t + i * 0.5 + layer * 0.27) % 1.0;
       final cx = -210.0 + wrapped * spanX;
-      final cy = size.height * (0.74 + (i % 2) * 0.08) + math.sin(_tau * t + i * 1.4) * 9.0;
+      final cy = size.height * (0.76 + layer * 0.07) + math.sin(_tau * t + i * 1.4) * 9.0;
       final rx = (size.width * 0.32).clamp(150.0, 360.0);
       final ry = (size.height * 0.095).clamp(40.0, 92.0);
 
@@ -743,61 +752,80 @@ class _ForestPainter extends CustomPainter {
     if (intensity <= 0.05) return;
     final scale = intensity.clamp(0.4, 1.3);
 
-    // 1. Back rolling moss meadow hill
+    final w = size.width, h = size.height;
+
+    // 1. Meadow floor.
     _path
       ..reset()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.90)
-      ..quadraticBezierTo(size.width * 0.26, size.height * 0.84, size.width * 0.52, size.height * 0.90)
-      ..quadraticBezierTo(size.width * 0.78, size.height * 0.95, size.width, size.height * 0.87)
-      ..lineTo(size.width, size.height)
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.90)
+      ..quadraticBezierTo(w * 0.26, h * 0.85, w * 0.52, h * 0.895)
+      ..quadraticBezierTo(w * 0.78, h * 0.935, w, h * 0.875)
+      ..lineTo(w, h)
       ..close();
-    _fillPaint.color = _mossBack.withValues(alpha: (0.20 * scale).clamp(0.0, 0.28));
+    _fillPaint.color = _fade(_mossBack, 0.96 * scale);
     canvas.drawPath(_path, _fillPaint);
 
-    // 2. Winding sunlit woodland brook ribbon in lower-center valley
-    _path
-      ..reset()
-      ..moveTo(size.width * 0.44, size.height)
-      ..quadraticBezierTo(size.width * 0.50, size.height * 0.94, size.width * 0.55, size.height * 0.905)
-      ..quadraticBezierTo(size.width * 0.58, size.height * 0.94, size.width * 0.63, size.height)
+    // 2. Stream winding out of the trees and widening toward the viewer.
+    final stream = Path()
+      ..moveTo(w * 0.545, h * 0.876)
+      ..cubicTo(w * 0.470, h * 0.905, w * 0.610, h * 0.930, w * 0.420, h)
+      ..lineTo(w * 0.640, h)
+      ..cubicTo(w * 0.680, h * 0.935, w * 0.520, h * 0.908, w * 0.560, h * 0.876)
       ..close();
-    _fillPaint.color = _brookWater.withValues(alpha: (0.48 * scale).clamp(0.0, 0.58));
-    canvas.drawPath(_path, _fillPaint);
+    _fillPaint.shader = ui.Gradient.linear(
+      Offset(0, h * 0.876),
+      Offset(0, h),
+      [_fade(const Color(0xFFE6F3EF), scale), _fade(_brookWater, scale)],
+    );
+    canvas.drawPath(stream, _fillPaint);
+    _fillPaint.shader = null;
 
-    // Subtle sunlit water shimmer lines on the brook
-    _strokePaint
-      ..color = _mistIvory.withValues(alpha: (0.55 * scale).clamp(0.0, 0.68))
-      ..strokeWidth = 1.1;
-    for (var i = 0; i < 3; i++) {
-      final ripple = math.sin(phase * 2 + i * 1.9) * 5.0;
-      final ry = size.height * (0.935 + i * 0.022);
-      final rx = size.width * (0.525 + i * 0.008) + ripple;
-      final rLen = 10.0 + i * 5.0;
-      canvas.drawLine(Offset(rx - rLen, ry), Offset(rx + rLen, ry), _strokePaint);
+    // Glints that drift downstream.
+    _strokePaint.strokeWidth = 1.4;
+    final flow = phase / _tau;
+    for (var i = 0; i < 7; i++) {
+      final life = (flow * 14 + i / 7) % 1.0;
+      final y = h * (0.89 + 0.11 * life);
+      final x = w * (0.545 - 0.02 * life + 0.025 * math.sin(life * math.pi * 2)) + (i % 3 - 1) * w * 0.022 * life;
+      final half = 3.0 + 14.0 * life;
+      _strokePaint.color = _fade(Colors.white, math.sin(life * math.pi) * 0.95 * scale);
+      canvas.drawLine(Offset(x - half, y), Offset(x + half, y), _strokePaint);
     }
 
-    // 3. Foreground mossy banks framing left and right
+    // 3. Foreground banks framing left and right.
+    _fillPaint.color = _fade(_mossFront, 0.96 * scale);
     _path
       ..reset()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.93)
-      ..quadraticBezierTo(size.width * 0.22, size.height * 0.89, size.width * 0.45, size.height)
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.915)
+      ..quadraticBezierTo(w * 0.22, h * 0.90, w * 0.40, h)
       ..close();
-    _fillPaint.color = _mossFront.withValues(alpha: (0.22 * scale).clamp(0.0, 0.30));
+    canvas.drawPath(_path, _fillPaint);
+    _path
+      ..reset()
+      ..moveTo(w, h)
+      ..lineTo(w, h * 0.905)
+      ..quadraticBezierTo(w * 0.80, h * 0.905, w * 0.66, h)
+      ..close();
     canvas.drawPath(_path, _fillPaint);
 
-    _path
-      ..reset()
-      ..moveTo(size.width, size.height)
-      ..lineTo(size.width, size.height * 0.92)
-      ..quadraticBezierTo(size.width * 0.80, size.height * 0.89, size.width * 0.60, size.height)
-      ..close();
-    canvas.drawPath(_path, _fillPaint);
+    // Grass tufts along the banks, clear of the water.
+    _strokePaint.strokeWidth = 1.3;
+    final blades = math.Random(97);
+    for (var x = 0.0; x < w; x += 9) {
+      final u = x / w;
+      final height = 5 + blades.nextDouble() * 9;
+      final baseY = h * (0.955 + blades.nextDouble() * 0.045);
+      if (u > 0.38 && u < 0.67) continue;
+      final lean = math.sin(phase * 3 + u * 14) * 2.5 + (blades.nextDouble() - 0.5) * 6;
+      _strokePaint.color = _fade(_nearLeaf, 0.75 * scale);
+      canvas.drawLine(Offset(x, baseY), Offset(x + lean, baseY - height), _strokePaint);
+    }
 
     // 4. Delicate arching woodland fern fronds along outer bottom edges
     const frondAnchors = [0.03, 0.075, 0.135, 0.865, 0.925, 0.97];
-    final fernColor = _nearLeaf.withValues(alpha: (0.24 * scale).clamp(0.0, 0.32));
+    final fernColor = _nearLeaf.withValues(alpha: (0.85 * scale).clamp(0.0, 0.95));
     _strokePaint
       ..color = fernColor
       ..strokeWidth = 1.3;
@@ -846,9 +874,9 @@ class _ForestPainter extends CustomPainter {
           base: Offset(mx, my),
           scale: m.scale * (size.shortestSide / 620.0).clamp(0.72, 1.18),
           tilt: m.tilt,
-          capColor: (m.terracotta ? _mushroomCapRose : _mushroomCapAmber)
-              .withValues(alpha: (0.48 * scale).clamp(0.0, 0.58)),
-          stemColor: _mushroomStem.withValues(alpha: (0.72 * scale).clamp(0.0, 0.82)),
+          capColor:
+              (m.terracotta ? _mushroomCapRose : _mushroomCapAmber).withValues(alpha: (0.96 * scale).clamp(0.0, 1.0)),
+          stemColor: _mushroomStem.withValues(alpha: (scale).clamp(0.0, 1.0)),
           spotColor: _mistIvory.withValues(alpha: (0.68 * scale).clamp(0.0, 0.78)),
         );
       }
@@ -861,8 +889,8 @@ class _ForestPainter extends CustomPainter {
       final tip = Offset(bx + f.lean + sway, size.height - f.height);
 
       _strokePaint
-        ..color = _nearLeaf.withValues(alpha: (0.28 * scale).clamp(0.0, 0.36))
-        ..strokeWidth = 1.0;
+        ..color = _nearLeaf.withValues(alpha: (0.80 * scale).clamp(0.0, 0.90))
+        ..strokeWidth = 1.2;
       _path
         ..reset()
         ..moveTo(bx, size.height)
@@ -870,14 +898,13 @@ class _ForestPainter extends CustomPainter {
       canvas.drawPath(_path, _strokePaint);
 
       // Tiny 4-petal wildflower blossom
-      final petalCol = (f.golden ? _leafAmber : _mistIvory)
-          .withValues(alpha: (0.62 * scale).clamp(0.0, 0.75));
+      final petalCol = (f.golden ? _leafAmber : _mistIvory).withValues(alpha: (0.95 * scale).clamp(0.0, 1.0));
       _fillPaint.color = petalCol;
       for (var p = 0; p < 4; p++) {
         final a = p * (math.pi / 2) + f.phase;
         canvas.drawCircle(tip + Offset(math.cos(a) * 2.4, math.sin(a) * 2.4), 1.9, _fillPaint);
       }
-      _fillPaint.color = _mushroomCapAmber.withValues(alpha: (0.58 * scale).clamp(0.0, 0.70));
+      _fillPaint.color = _mushroomCapAmber.withValues(alpha: (0.95 * scale).clamp(0.0, 1.0));
       canvas.drawCircle(tip, 1.5, _fillPaint);
     }
   }
@@ -931,6 +958,56 @@ class _ForestPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// A stag drinking in the meadow, now and then lifting its head to look around.
+  void _paintDeer(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.05 || size.shortestSide < 240) return;
+    final scale = intensity.clamp(0.4, 1.3);
+    final s = size.shortestSide.clamp(240.0, 900.0) * 0.0011;
+    // Head stays up most of the loop and dips twice to graze.
+    final dip = math.pow(math.max(0.0, math.sin(phase * 2)), 3).toDouble();
+
+    canvas.save();
+    canvas.translate(size.width * 0.35, size.height * 0.925);
+    canvas.scale(s);
+    _fillPaint.color = _fade(_deerCoat, 0.92 * scale);
+    _strokePaint
+      ..color = _fade(_deerCoat, 0.92 * scale)
+      ..strokeWidth = 4.5;
+
+    for (final (hip, hoof) in const [(-22.0, -26.0), (-14.0, -12.0), (14.0, 14.0), (22.0, 26.0)]) {
+      canvas.drawLine(Offset(hip, -34), Offset(hoof, 0), _strokePaint);
+    }
+    canvas.drawOval(Rect.fromCenter(center: const Offset(0, -42), width: 62, height: 28), _fillPaint);
+    canvas.drawCircle(const Offset(-31, -47), 5, _fillPaint);
+
+    canvas.translate(22, -46);
+    canvas.rotate(dip * 1.35);
+    _path
+      ..reset()
+      ..moveTo(-8, -2)
+      ..lineTo(12, -30)
+      ..lineTo(22, -27)
+      ..lineTo(9, 8)
+      ..close();
+    canvas.drawPath(_path, _fillPaint);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(22, -31), width: 23, height: 13), _fillPaint);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(11, -39), width: 5, height: 13), _fillPaint);
+
+    _strokePaint.strokeWidth = 2.4;
+    for (final side in const [0.0, 9.0]) {
+      _path
+        ..reset()
+        ..moveTo(16 + side, -37)
+        ..quadraticBezierTo(8 + side, -54, 17 + side, -68)
+        ..moveTo(12 + side, -49)
+        ..lineTo(23 + side, -58)
+        ..moveTo(12 + side, -59)
+        ..lineTo(4 + side, -69);
+      canvas.drawPath(_path, _strokePaint);
+    }
+    canvas.restore();
+  }
+
   /// Two distant serene woodland birds gliding gently across the high morning sky.
   void _paintGlidingBirds(Canvas canvas, Size size, double t, double phase) {
     if (intensity <= 0.05 || size.shortestSide < 160) return;
@@ -939,7 +1016,7 @@ class _ForestPainter extends CustomPainter {
 
     _strokePaint
       ..strokeWidth = 1.2
-      ..color = _birdSlate.withValues(alpha: (0.26 * scale).clamp(0.0, 0.34));
+      ..color = _birdSlate.withValues(alpha: (0.60 * scale).clamp(0.0, 0.75));
 
     for (var i = 0; i < 2; i++) {
       final wrapped = (t + 0.18 + i * 0.07) % 1.0;
@@ -957,50 +1034,62 @@ class _ForestPainter extends CustomPainter {
     }
   }
 
-  /// Soft overhanging botanical leaf boughs framing the upper corners cleanly.
+  /// Leafy oak crowns framing the upper corners.
   void _paintCanopyBoughs(Canvas canvas, Size size, double phase) {
     if (intensity <= 0.05 || size.shortestSide < 120) return;
     final scale = intensity.clamp(0.4, 1.3);
-    final sway = math.sin(phase) * 4.0 * scale;
-    final boughColor = _nearLeaf.withValues(alpha: (0.16 * scale).clamp(0.0, 0.24));
-    _fillPaint.color = boughColor;
-    _strokePaint
-      ..color = boughColor
-      ..strokeWidth = 1.3;
+    final radius = math.min(size.width * 0.27, size.shortestSide * 0.32);
+    final shades = [_deepLeaf, _nearLeaf, _leafSage];
 
-    void drawCornerBough({required bool right}) {
-      final startX = right ? size.width + 6 : -6.0;
-      final dir = right ? -1.0 : 1.0;
-      final span = math.min(size.width * 0.24, 195.0);
-      final drop = math.min(size.height * 0.15, 98.0);
-      final endX = startX + dir * span + sway * dir;
-      final endY = drop + sway * 0.4;
-      final ctrlX = startX + dir * span * 0.45;
-      final ctrlY = drop * 0.22;
-
-      _path
-        ..reset()
-        ..moveTo(startX, -4)
-        ..quadraticBezierTo(ctrlX, ctrlY, endX, endY);
-      canvas.drawPath(_path, _strokePaint);
-
-      for (var k = 1; k <= 6; k++) {
-        final u = k / 6.5;
-        final m = 1.0 - u;
-        final lx = m * m * startX + 2 * m * u * ctrlX + u * u * endX;
-        final ly = m * m * -4 + 2 * m * u * ctrlY + u * u * endY;
-        final leafR = 8.0 + (6 - k) * 1.6;
-
+    for (final right in const [false, true]) {
+      canvas.save();
+      if (right) {
+        canvas.translate(size.width, 0);
+        canvas.scale(-1, 1);
+      }
+      for (final leaf in _canopy) {
+        // Each leaf flutters a little out of step with its neighbours.
+        final flutter = math.sin(phase * 4 + leaf.angle * 3);
+        final at = leaf.at * radius + Offset(flutter * radius * 0.008, math.sin(phase * 3 + leaf.at.dx * 6) * 2.0);
+        _fillPaint.color = _fade(shades[leaf.shade], 0.82 * scale);
         canvas.save();
-        canvas.translate(lx, ly);
-        canvas.rotate(dir * (0.45 + k * 0.13));
-        _drawBotanicalLeaf(canvas, leafR, drawVein: false, lobedOak: k.isEven);
+        canvas.translate(at.dx, at.dy);
+        canvas.rotate(leaf.angle + flutter * 0.12);
+        _drawBotanicalLeaf(canvas, leaf.size * radius, drawVein: false, lobedOak: leaf.shade == 1);
         canvas.restore();
       }
+      canvas.restore();
     }
+  }
 
-    drawCornerBough(right: false);
-    drawCornerBough(right: true);
+  /// Butterflies looping lazily above the flowers.
+  void _paintButterflies(Canvas canvas, Size size, double phase) {
+    if (intensity <= 0.05 || size.shortestSide < 160) return;
+    final scale = intensity.clamp(0.4, 1.3);
+    // (x, y, cycles, wing size)
+    const flights = [(0.20, 0.80, 2, 8.0), (0.73, 0.76, 3, 6.5), (0.86, 0.58, 2, 7.0)];
+
+    for (var i = 0; i < flights.length; i++) {
+      final (x, y, cycles, wing) = flights[i];
+      final a = phase * cycles + i * 2.2;
+      final at = Offset(
+        size.width * x + math.sin(a) * size.width * 0.045,
+        size.height * y + math.sin(a * 2) * size.height * 0.035,
+      );
+      final open = 0.25 + 0.75 * math.sin(phase * 90 + i * 1.7).abs();
+
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.rotate(math.cos(a) * 0.35);
+      _fillPaint.color = _fade(i.isEven ? const Color(0xFFDD8B2F) : const Color(0xFFC4635A), 0.92 * scale);
+      for (final side in const [-1.0, 1.0]) {
+        canvas.drawOval(Rect.fromLTWH(side < 0 ? -wing * open : 0, -wing * 0.8, wing * open, wing), _fillPaint);
+        canvas.drawOval(Rect.fromLTWH(side < 0 ? -wing * 0.7 * open : 0, 0, wing * 0.7 * open, wing * 0.7), _fillPaint);
+      }
+      _fillPaint.color = _fade(_barkShade, scale);
+      canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 2, height: wing * 1.3), _fillPaint);
+      canvas.restore();
+    }
   }
 
   void _paintDriftingLeaves(Canvas canvas, Size size, double t, double phase) {
@@ -1027,7 +1116,7 @@ class _ForestPainter extends CustomPainter {
       final x = leaf.nx * size.width + math.sin(phase + leaf.phase * _tau) * leaf.swayAmp;
       final rot = leaf.initialRot + phase * leaf.spinDir;
       final col = leafPalette[leaf.colorIndex % leafPalette.length];
-      final alpha = (0.48 * edgeFade * scale).clamp(0.0, 0.60);
+      final alpha = (0.70 * edgeFade * scale).clamp(0.0, 0.80);
 
       _fillPaint.color = col.withValues(alpha: alpha);
       _strokePaint
