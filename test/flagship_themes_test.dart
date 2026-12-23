@@ -49,6 +49,13 @@ const _allFlagships = [
   ThemeType.goldenHour,
   ThemeType.deepSea,
   ThemeType.halloween,
+  ThemeType.midnight,
+  ThemeType.arcticAurora,
+  ThemeType.ocean,
+  ThemeType.sunset,
+  ThemeType.roseQuartzGarden,
+  ThemeType.emeraldForest,
+  ThemeType.iceCrystal,
 ];
 
 void main() {

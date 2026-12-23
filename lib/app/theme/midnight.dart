@@ -1,66 +1,115 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'flagship/midnight_flagship.dart';
 import 'theme.dart';
 
 // ============================================================================
-// MIDNIGHT THEME BUILDER
+// MIDNIGHT THEME BUILDER — STARLIT OBSERVATORY & CRESCENT MOON ALPINE LAKE
 // ============================================================================
 
 AppTheme buildMidnightTheme() {
-  final baseTextTheme = appBaseTextTheme();
+  final displayTextTheme = appFontTextTheme(GoogleFonts.outfitTextTheme);
+  final bodyTextTheme = appFontTextTheme(GoogleFonts.interTextTheme);
+
+  // Moonlit Periwinkle-Indigo (~8.7:1 on onPrimary, ~8.0:1 on surface, ~6.9:1 on surfaceVariant)
+  // + Moonstone Aquamarine (~12.6:1 on onAccent, ~12.1:1 on surface, ~10.4:1 on surfaceVariant).
+  const primary = Color(0xFF95A8FF);
+  const primaryVariant = Color(0xFF748BFF);
+  const onPrimary = Color(0xFF070C1E);
+  const accent = Color(0xFF4CEAD6);
+  const onAccent = Color(0xFF041819);
+
+  const background = Color(0xFF060A17);
+  const surface = Color(0xFF0D152B);
+  const surfaceVariant = Color(0xFF162242);
+  const textPrimary = Color(0xFFEEF3FF);
+  const textSecondary = Color(0xFFB2C3E6);
 
   return AppTheme(
     type: ThemeType.midnight,
     isDark: true,
-    primaryColor: const Color(0xFF6A3DE8),
-    primaryVariant: const Color(0xFF8056EA),
-    onPrimary: Colors.white,
-    accentColor: const Color(0xFF03DAC6),
-    onAccent: Colors.black,
-    background: const Color(0xFF0A1021),
-    surface: const Color(0xFF162041),
-    surfaceVariant: const Color(0xFF1D2A59),
-    textPrimary: Colors.white,
-    textSecondary: const Color(0xFFB8C7E0),
-    textDisabled: const Color(0xFF6987B7),
-    divider: const Color(0xFF2B3966),
-    toolbarColor: const Color(0xFF162041),
-    error: const Color(0xFFF45E89),
-    success: const Color(0xFF4ADE80),
-    warning: const Color(0xFFF9AE59),
-    gridLine: const Color(0xFF2B3966),
-    gridBackground: const Color(0xFF1D2A59),
-    canvasBackground: const Color(0xFF0A1021),
-    selectionOutline: const Color(0xFF03DAC6),
-    selectionFill: const Color(0x3003DAC6),
-    activeIcon: const Color(0xFF6A3DE8),
-    inactiveIcon: const Color(0xFFB8C7E0),
-    textTheme: baseTextTheme.copyWith(
-      titleLarge: baseTextTheme.titleLarge!.copyWith(
-        color: Colors.white,
+
+    // Primary: moonlit periwinkle-indigo
+    primaryColor: primary,
+    primaryVariant: primaryVariant,
+    onPrimary: onPrimary,
+
+    // Accent: moonstone aquamarine
+    accentColor: accent,
+    onAccent: onAccent,
+
+    // Backgrounds: deep midnight indigo surface ladder
+    background: background,
+    surface: surface,
+    surfaceVariant: surfaceVariant,
+
+    // Text: starlight silver-white & moonbeam slate
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: const Color(0xFF5E739E),
+
+    // UI colors
+    divider: const Color(0xFF2A3D6B),
+    toolbarColor: surface,
+    error: const Color(0xFFFF7597),
+    success: accent,
+    warning: const Color(0xFFFFCC66),
+
+    // Grid colors
+    gridLine: const Color(0xFF22335C),
+    gridBackground: surface,
+
+    // Canvas colors
+    canvasBackground: const Color(0xFF080E20),
+    selectionOutline: accent,
+    selectionFill: const Color(0x334CEAD6),
+
+    // Icon colors
+    activeIcon: primary,
+    inactiveIcon: textSecondary,
+
+    // Typography — Outfit celestial headings + Inter crisp UI body
+    textTheme: bodyTextTheme.copyWith(
+      displayLarge: displayTextTheme.displayLarge!.copyWith(
+        color: textPrimary,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
       ),
-      titleMedium: baseTextTheme.titleMedium!.copyWith(
-        color: Colors.white,
-        fontWeight: FontWeight.w500,
+      displayMedium: displayTextTheme.displayMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
       ),
-      bodyLarge: baseTextTheme.bodyLarge!.copyWith(
-        color: Colors.white,
+      titleLarge: displayTextTheme.titleLarge!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.35,
       ),
-      bodyMedium: baseTextTheme.bodyMedium!.copyWith(
-        color: const Color(0xFFB8C7E0),
+      titleMedium: displayTextTheme.titleMedium!.copyWith(
+        color: textPrimary,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.25,
+      ),
+      bodyLarge: bodyTextTheme.bodyLarge!.copyWith(color: textPrimary),
+      bodyMedium: bodyTextTheme.bodyMedium!.copyWith(color: textSecondary),
+      labelLarge: bodyTextTheme.labelLarge!.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.55,
       ),
     ),
     primaryFontWeight: FontWeight.w500,
+    geometry: AppThemeGeometry.midnight,
+    flagship: buildMidnightFlagshipConfig(),
   );
 }
 
 // ============================================================================
-// MIDNIGHT ANIMATED BACKGROUND
+// MIDNIGHT BACKGROUND — STATELESS ZERO-BLUR STARLIT OBSERVATORY & ALPINE LAKE
 // ============================================================================
 
 class MidnightBackground extends HookWidget {
@@ -71,409 +120,513 @@ class MidnightBackground extends HookWidget {
   const MidnightBackground({
     super.key,
     required this.theme,
-    required this.intensity,
+    this.intensity = 1.0,
     this.enableAnimation = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Ticker controller
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = enableAnimation && !reducedMotion;
+
     final controller = useAnimationController(
-      duration: const Duration(seconds: 1),
+      duration: ThemeType.midnight.animationDuration,
+      initialValue: 0.25,
     );
 
     useEffect(() {
-      if (enableAnimation) {
+      if (shouldAnimate) {
         controller.repeat();
       } else {
         controller.stop();
+        controller.value = 0.25;
       }
       return null;
-    }, [enableAnimation]);
-
-    // 2. State for infinite animation
-    final midnightState = useMemoized(() => _MidnightState());
+    }, [shouldAnimate]);
 
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _EnhancedMidnightPainter(
-          repaint: controller,
-          state: midnightState,
+        painter: _MidnightPainter(
+          animation: controller,
+          intensity: intensity.clamp(0.0, 2.0),
           primaryColor: theme.primaryColor,
           accentColor: theme.accentColor,
-          intensity: intensity.clamp(0.0, 2.0),
-          animationEnabled: enableAnimation,
         ),
         size: Size.infinite,
+        isComplex: true,
+        willChange: shouldAnimate,
       ),
     );
   }
 }
 
-// State class for physics and objects
-class _MidnightState {
-  double time = 0;
-  double lastFrameTimestamp = 0;
-  List<_Star>? stars;
-  List<_ShootingStar> shootingStars = [];
-  List<Path>? mountainPaths;
-
-  // Persistent RNG – avoids creating a new Random() every frame
-  final math.Random rng = math.Random();
-
-  // Cached GPU shaders – rebuilt only when size changes
-  Size? lastSize;
-  ui.Shader? cachedSkyShader;
-  List<ui.Shader>? cachedAuroraShaders;
-}
-
-class _Star {
+class _StarSpec {
   final double x;
   final double y;
-  final double size;
-  final double twinklePhase;
-  final double twinkleSpeed;
-  final Color color;
+  final double radius;
+  final double phase;
+  final int cycles;
+  final int tint; // 0 = white, 1 = periwinkle, 2 = moonstone
+  final bool glare;
 
-  _Star({
+  const _StarSpec({
     required this.x,
     required this.y,
-    required this.size,
-    required this.twinklePhase,
-    required this.twinkleSpeed,
-    required this.color,
+    required this.radius,
+    required this.phase,
+    required this.cycles,
+    this.tint = 0,
+    this.glare = false,
   });
 }
 
-class _ShootingStar {
-  double x;
-  double y;
-  double speedX;
-  double speedY;
-  double length;
-  double life; // 1.0 to 0.0
-
-  _ShootingStar({
-    required this.x,
-    required this.y,
-    required this.speedX,
-    required this.speedY,
-    required this.length,
-    required this.life,
-  });
-}
-
-class _EnhancedMidnightPainter extends CustomPainter {
-  final _MidnightState state;
+class _MidnightPainter extends CustomPainter {
+  final Animation<double> animation;
+  final double intensity;
   final Color primaryColor;
   final Color accentColor;
-  final double intensity;
-  final bool animationEnabled;
 
-  // Midnight color palette
-  static const Color _deepPurple = Color(0xFF4A148C);
-  static const Color _mysticalBlue = Color(0xFF1A237E);
-  static const Color _starWhite = Color(0xFFF8F8FF);
-  static const Color _moonSilver = Color(0xFFE8E8E8);
-  static const Color _auroraGreen = Color(0xFF00E676);
-  static const Color _auroraViolet = Color(0xFF7C4DFF);
-
-  // Reusable Paint objects – avoids per-frame heap allocation and GC pressure
-  final _nebulaPaint = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30); // reduced from 60
-  final _auroraFillPaint = Paint()
-    ..style = PaintingStyle.fill
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12); // reduced from 20
-  final _starFillPaint = Paint()..style = PaintingStyle.fill;
-  final _starGlarePaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 0.5;
-  final _shootingTrailPaint = Paint()..strokeCap = StrokeCap.round;
-  final _shootingHeadPaint = Paint();
-  final _moonGlowPaint = Paint()
-    ..style = PaintingStyle.fill
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20); // reduced from 30
-  final _moonBodyPaint = Paint()..style = PaintingStyle.fill;
-  final _mountainPaint = Paint()..style = PaintingStyle.fill;
-
-  _EnhancedMidnightPainter({
-    required Listenable repaint,
-    required this.state,
+  const _MidnightPainter({
+    required this.animation,
+    required this.intensity,
     required this.primaryColor,
     required this.accentColor,
-    required this.intensity,
-    this.animationEnabled = true,
-  }) : super(repaint: repaint);
+  }) : super(repaint: animation);
+
+  static const _tau = math.pi * 2.0;
+
+  // Constellation vertices in upper-left observatory sky
+  static const _constellation = [
+    Offset(0.11, 0.19),
+    Offset(0.17, 0.13),
+    Offset(0.24, 0.17),
+    Offset(0.30, 0.11),
+    Offset(0.36, 0.16),
+    Offset(0.27, 0.24),
+  ];
+
+  // 30 normalized stars across the nocturnal vault
+  static const _stars = <_StarSpec>[
+    _StarSpec(x: 0.11, y: 0.19, radius: 1.7, phase: 0.3, cycles: 1, tint: 0, glare: true),
+    _StarSpec(x: 0.17, y: 0.13, radius: 1.4, phase: 1.2, cycles: 2, tint: 1),
+    _StarSpec(x: 0.24, y: 0.17, radius: 1.6, phase: 2.1, cycles: 1, tint: 0),
+    _StarSpec(x: 0.30, y: 0.11, radius: 1.9, phase: 3.4, cycles: 1, tint: 2, glare: true),
+    _StarSpec(x: 0.36, y: 0.16, radius: 1.3, phase: 4.5, cycles: 2, tint: 0),
+    _StarSpec(x: 0.27, y: 0.24, radius: 1.4, phase: 5.2, cycles: 1, tint: 1),
+    _StarSpec(x: 0.06, y: 0.09, radius: 1.1, phase: 0.7, cycles: 2, tint: 0),
+    _StarSpec(x: 0.08, y: 0.32, radius: 1.2, phase: 1.8, cycles: 1, tint: 1),
+    _StarSpec(x: 0.15, y: 0.29, radius: 0.9, phase: 2.9, cycles: 2, tint: 0),
+    _StarSpec(x: 0.21, y: 0.07, radius: 1.1, phase: 3.8, cycles: 1, tint: 0),
+    _StarSpec(x: 0.34, y: 0.31, radius: 1.2, phase: 4.9, cycles: 2, tint: 2),
+    _StarSpec(x: 0.41, y: 0.08, radius: 1.3, phase: 0.4, cycles: 1, tint: 0),
+    _StarSpec(x: 0.45, y: 0.22, radius: 1.7, phase: 1.6, cycles: 1, tint: 1, glare: true),
+    _StarSpec(x: 0.49, y: 0.13, radius: 1.0, phase: 2.7, cycles: 2, tint: 0),
+    _StarSpec(x: 0.53, y: 0.29, radius: 1.2, phase: 3.9, cycles: 1, tint: 0),
+    _StarSpec(x: 0.57, y: 0.07, radius: 1.4, phase: 5.0, cycles: 2, tint: 2),
+    _StarSpec(x: 0.61, y: 0.19, radius: 1.1, phase: 0.9, cycles: 1, tint: 0),
+    _StarSpec(x: 0.65, y: 0.10, radius: 1.3, phase: 2.2, cycles: 2, tint: 1),
+    _StarSpec(x: 0.68, y: 0.33, radius: 1.0, phase: 3.3, cycles: 1, tint: 0),
+    _StarSpec(x: 0.72, y: 0.08, radius: 1.2, phase: 4.4, cycles: 2, tint: 0),
+    _StarSpec(x: 0.87, y: 0.11, radius: 1.6, phase: 5.5, cycles: 1, tint: 0, glare: true),
+    _StarSpec(x: 0.92, y: 0.22, radius: 1.1, phase: 1.0, cycles: 2, tint: 1),
+    _StarSpec(x: 0.94, y: 0.35, radius: 1.2, phase: 2.5, cycles: 1, tint: 2),
+    _StarSpec(x: 0.84, y: 0.36, radius: 1.0, phase: 3.6, cycles: 2, tint: 0),
+    _StarSpec(x: 0.74, y: 0.42, radius: 1.1, phase: 4.7, cycles: 1, tint: 1),
+    _StarSpec(x: 0.60, y: 0.41, radius: 0.9, phase: 0.5, cycles: 2, tint: 0),
+    _StarSpec(x: 0.48, y: 0.39, radius: 1.2, phase: 1.9, cycles: 1, tint: 2),
+    _StarSpec(x: 0.37, y: 0.43, radius: 1.0, phase: 3.1, cycles: 2, tint: 0),
+    _StarSpec(x: 0.19, y: 0.41, radius: 1.1, phase: 4.2, cycles: 1, tint: 0),
+    _StarSpec(x: 0.07, y: 0.45, radius: 1.0, phase: 5.4, cycles: 2, tint: 1),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Time accumulation
-    final now = DateTime.now().millisecondsSinceEpoch / 1000.0;
-    final dt = (state.lastFrameTimestamp == 0) ? 0.016 : (now - state.lastFrameTimestamp);
-    state.lastFrameTimestamp = now;
-    state.time += dt;
+    if (size.width <= 0 || size.height <= 0) return;
 
-    // Invalidate size-dependent caches on resize
-    if (state.lastSize != size) {
-      state.lastSize = size;
-      state.cachedSkyShader = null;
-      state.cachedAuroraShaders = null;
-      state.mountainPaths = null;
+    final t = animation.value;
+    final theta = t * _tau;
+    final scale = intensity.clamp(0.0, 2.0);
+    final compact = size.shortestSide < 180;
+
+    _paintNightSkyAndMilkyWay(canvas, size, scale);
+    _paintConstellationAndStars(canvas, size, theta, scale, compact);
+    if (!compact && scale > 0.05) {
+      _paintDeterministicShootingStars(canvas, size, t, scale);
     }
-
-    // Initialization
-    if (state.stars == null) _initWorld(size);
-
-    // 1. Night Sky Background
-    _paintNightSky(canvas, size);
-
-    // 2. Aurora Borealis
-    _paintAurora(canvas, size);
-
-    // 3. Stars (Twinkling)
-    _paintStarField(canvas, size);
-
-    // 4. Shooting Stars (Dynamic)
-    _updateAndPaintShootingStars(canvas, size, dt);
-
-    // 5. Moon
-    _paintMoon(canvas, size);
-
-    // 6. Mountains (Static Landscape)
-    _paintDistantMountains(canvas, size);
+    _paintCrescentMoon(canvas, size, scale);
+    _paintAlpineRidgesAndObservatory(canvas, size, theta, scale, compact);
+    _paintMirrorLakeAndShore(canvas, size, theta, scale, compact);
+    _paintNocturnalVignette(canvas, size);
   }
 
-  void _initWorld(Size size) {
-    state.stars = [];
-    final rng = math.Random(1234);
-
-    // Generate Stars
-    int starCount = (100 * intensity).round().clamp(50, 200);
-    for (int i = 0; i < starCount; i++) {
-      Color starColor;
-      final type = rng.nextDouble();
-      if (type < 0.7) {
-        starColor = _starWhite;
-      } else if (type < 0.85) {
-        starColor = Color.lerp(_starWhite, primaryColor, 0.3)!;
-      } else {
-        starColor = Color.lerp(_starWhite, accentColor, 0.2)!;
-      }
-
-      state.stars!.add(_Star(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height * 0.8, // Keep slightly above bottom
-        size: (0.5 + rng.nextDouble() * 2.0) * intensity,
-        twinklePhase: rng.nextDouble() * math.pi * 2,
-        twinkleSpeed: 1.0 + rng.nextDouble() * 3.0,
-        color: starColor,
-      ));
-    }
-  }
-
-  void _paintNightSky(Canvas canvas, Size size) {
+  void _paintNightSkyAndMilkyWay(Canvas canvas, Size size, double scale) {
     final rect = Offset.zero & size;
+    final skyPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF040712),
+          Color(0xFF081024),
+          Color(0xFF0F1B3A),
+          Color(0xFF15254A),
+        ],
+        stops: [0.0, 0.36, 0.72, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, skyPaint);
 
-    // Sky shader is cached; rebuilt only when size changes (see paint())
-    state.cachedSkyShader ??= ui.Gradient.linear(
-      Offset(size.width * 0.5, 0),
-      Offset(size.width * 0.5, size.height),
-      [
-        const Color(0xFF050510),
-        const Color(0xFF101025),
-        _mysticalBlue.withValues(alpha: 0.6),
-        _deepPurple.withValues(alpha: 0.3),
-      ],
-      [0.0, 0.4, 0.8, 1.0],
-    );
-    canvas.drawRect(rect, Paint()..shader = state.cachedSkyShader);
-
-    // Nebula clouds – blur radius reduced from 60 → 30
-    final t = state.time * 0.1;
-
-    _nebulaPaint.color = primaryColor.withValues(alpha: 0.05 * intensity);
-    canvas.drawCircle(
-      Offset(size.width * 0.8 + math.sin(t) * 50, size.height * 0.2 + math.cos(t) * 30),
-      size.width * 0.4,
-      _nebulaPaint,
-    );
-
-    _nebulaPaint.color = accentColor.withValues(alpha: 0.03 * intensity);
-    canvas.drawCircle(
-      Offset(size.width * 0.2 - math.sin(t * 0.8) * 40, size.height * 0.4),
-      size.width * 0.5,
-      _nebulaPaint,
-    );
-  }
-
-  void _paintAurora(Canvas canvas, Size size) {
-    // Cache aurora shaders – rebuilt only when size changes (see paint())
-    state.cachedAuroraShaders ??= List.generate(3, (i) {
-      final auroraColor = i % 2 == 0 ? _auroraGreen : _auroraViolet;
-      return ui.Gradient.linear(
-        Offset.zero,
-        Offset(0, size.height * 0.6),
-        [
-          auroraColor.withValues(alpha: 0.0),
-          auroraColor.withValues(alpha: 0.15 * intensity),
+    // Subtle diagonal Milky Way starlight band (zero blur)
+    final bandCenter = Offset(size.width * 0.42, size.height * 0.28);
+    final bandRadius = size.longestSide * 0.56;
+    final milkyWay = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          primaryColor.withValues(alpha: (0.09 * scale).clamp(0.0, 0.16)),
+          accentColor.withValues(alpha: (0.04 * scale).clamp(0.0, 0.08)),
           Colors.transparent,
         ],
-        [0.0, 0.5, 1.0],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: bandCenter, radius: bandRadius));
+    canvas.drawCircle(bandCenter, bandRadius, milkyWay);
+  }
+
+  void _paintConstellationAndStars(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    // Whisper-subtle constellation lines in upper-left observatory vault
+    if (!compact) {
+      final linePulse = 0.65 + 0.35 * math.sin(theta + 0.5);
+      final linePaint = Paint()
+        ..strokeWidth = 0.75
+        ..color = primaryColor.withValues(alpha: (0.16 * linePulse * scale).clamp(0.0, 0.24));
+      const edges = [
+        (0, 1),
+        (1, 2),
+        (2, 3),
+        (3, 4),
+        (2, 5),
+      ];
+      for (final (a, b) in edges) {
+        final p1 = Offset(_constellation[a].dx * size.width, _constellation[a].dy * size.height);
+        final p2 = Offset(_constellation[b].dx * size.width, _constellation[b].dy * size.height);
+        canvas.drawLine(p1, p2, linePaint);
+      }
+    }
+
+    final list = compact ? _stars.take(14) : _stars;
+    for (final s in list) {
+      final pos = Offset(size.width * s.x, size.height * s.y);
+      final twinkle = 0.42 + 0.58 * (0.5 + 0.5 * math.sin(theta * s.cycles + s.phase));
+      final color = switch (s.tint) {
+        1 => primaryColor,
+        2 => accentColor,
+        _ => const Color(0xFFEEF3FF),
+      };
+      final alpha = (0.78 * twinkle * scale).clamp(0.0, 0.92);
+
+      canvas.drawCircle(pos, s.radius, Paint()..color = color.withValues(alpha: alpha));
+
+      if (s.glare && !compact) {
+        final rayLen = s.radius * 3.2;
+        final glarePaint = Paint()
+          ..strokeWidth = 0.7
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: alpha * 0.52);
+        canvas.drawLine(Offset(pos.dx - rayLen, pos.dy), Offset(pos.dx + rayLen, pos.dy), glarePaint);
+        canvas.drawLine(Offset(pos.dx, pos.dy - rayLen), Offset(pos.dx, pos.dy + rayLen), glarePaint);
+      }
+    }
+  }
+
+  void _paintDeterministicShootingStars(
+    Canvas canvas,
+    Size size,
+    double t,
+    double scale,
+  ) {
+    // 2 calm, deterministic shooting-star windows over the 76s cycle
+    const meteors = [
+      (0.12, 0.18, 0.34, 0.10, 0.54, 0.24),
+      (0.62, 0.68, 0.64, 0.08, 0.82, 0.20),
+    ];
+
+    for (final (startT, endT, x0, y0, x1, y1) in meteors) {
+      if (t < startT || t > endT) continue;
+      final progress = ((t - startT) / (endT - startT)).clamp(0.0, 1.0);
+      final alpha = math.sin(progress * math.pi) * 0.72 * scale;
+      if (alpha < 0.01) continue;
+
+      final head = Offset(
+        size.width * (x0 + (x1 - x0) * progress),
+        size.height * (y0 + (y1 - y0) * progress),
       );
-    });
+      final tailFrac = (progress - 0.26).clamp(0.0, 1.0);
+      final tail = Offset(
+        size.width * (x0 + (x1 - x0) * tailFrac),
+        size.height * (y0 + (y1 - y0) * tailFrac),
+      );
 
-    // Draw swaying aurora curtains – step increased 20 → 40 (half the vertices),
-    // blur reduced from 20 → 12
-    for (int i = 0; i < 3; i++) {
-      final t = state.time * 0.5 + i;
-      final path = Path();
-
-      final startY = size.height * (0.3 + i * 0.1);
-      path.moveTo(0, startY);
-
-      for (double x = 0; x <= size.width; x += 40) {
-        final y = startY + math.sin(x * 0.01 + t) * 30 + math.sin(x * 0.03 - t * 0.5) * 20;
-        path.lineTo(x, y);
-      }
-
-      path.lineTo(size.width, 0);
-      path.lineTo(0, 0);
-      path.close();
-
-      _auroraFillPaint.shader = state.cachedAuroraShaders![i];
-      canvas.drawPath(path, _auroraFillPaint);
-    }
-    _auroraFillPaint.shader = null;
-  }
-
-  void _paintStarField(Canvas canvas, Size size) {
-    if (state.stars == null) return;
-
-    for (var star in state.stars!) {
-      final twinkle = math.sin(state.time * star.twinkleSpeed + star.twinklePhase);
-      final alpha = 0.5 + 0.5 * twinkle;
-
-      if (alpha < 0.1) continue;
-
-      _starFillPaint.color = star.color.withValues(alpha: alpha * 0.8);
-      canvas.drawCircle(Offset(star.x, star.y), star.size, _starFillPaint);
-
-      // Major stars have cross-glare
-      if (star.size > 2.0 && alpha > 0.8) {
-        _starGlarePaint.color = star.color.withValues(alpha: alpha * 0.6);
-        canvas.drawLine(
-            Offset(star.x - star.size * 2, star.y), Offset(star.x + star.size * 2, star.y), _starGlarePaint);
-        canvas.drawLine(
-            Offset(star.x, star.y - star.size * 2), Offset(star.x, star.y + star.size * 2), _starGlarePaint);
-      }
+      final trailPaint = Paint()
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(
+          colors: [
+            Colors.transparent,
+            primaryColor.withValues(alpha: alpha * 0.55),
+            const Color(0xFFEEF3FF).withValues(alpha: alpha),
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromPoints(tail, head));
+      canvas.drawLine(tail, head, trailPaint);
+      canvas.drawCircle(
+        head,
+        1.7,
+        Paint()..color = const Color(0xFFEEF3FF).withValues(alpha: alpha),
+      );
     }
   }
 
-  void _updateAndPaintShootingStars(Canvas canvas, Size size, double dt) {
-    // Reuse state.rng – avoids creating a new Random() every frame
-    final rng = state.rng;
+  void _paintCrescentMoon(Canvas canvas, Size size, double scale) {
+    final center = Offset(size.width * 0.79, size.height * 0.20);
+    final moonR = (size.shortestSide * 0.068).clamp(12.0, 44.0);
 
-    // Spawn new shooting stars randomly
-    if (rng.nextDouble() < 0.02 * intensity) {
-      state.shootingStars.add(_ShootingStar(
-        x: rng.nextDouble() * size.width,
-        y: rng.nextDouble() * size.height * 0.5,
-        speedX: 300 + rng.nextDouble() * 200,
-        speedY: 100 + rng.nextDouble() * 100,
-        length: 50 + rng.nextDouble() * 50,
-        life: 1.0,
-      ));
-    }
+    // Zero-blur radial starlight halo
+    final haloR = moonR * 3.2;
+    canvas.drawCircle(
+      center,
+      haloR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            primaryColor.withValues(alpha: (0.20 * scale).clamp(0.0, 0.30)),
+            accentColor.withValues(alpha: (0.06 * scale).clamp(0.0, 0.12)),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.45, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: haloR)),
+    );
 
-    _shootingTrailPaint.strokeWidth = 1.5 * intensity;
+    // Faint earthshine inner disc
+    canvas.drawCircle(
+      center,
+      moonR * 0.96,
+      Paint()..color = const Color(0xFF1A2952).withValues(alpha: 0.45),
+    );
 
-    for (int i = state.shootingStars.length - 1; i >= 0; i--) {
-      final s = state.shootingStars[i];
+    // Sculpted silver crescent moon
+    final outer = Path()..addOval(Rect.fromCircle(center: center, radius: moonR));
+    final cutout = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(center.dx - moonR * 0.38, center.dy - moonR * 0.18),
+          radius: moonR * 0.88,
+        ),
+      );
+    final crescent = Path.combine(PathOperation.difference, outer, cutout);
+    canvas.drawPath(
+      crescent,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0.35, 0.15),
+          colors: [
+            Color(0xFFFFFFFF),
+            Color(0xFFDCE6FF),
+            Color(0xFFAABCF5),
+          ],
+          stops: [0.0, 0.65, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: moonR)),
+    );
+  }
 
-      s.x += s.speedX * dt;
-      s.y += s.speedY * dt;
-      s.life -= dt * 1.5;
+  void _paintAlpineRidgesAndObservatory(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    final lakeY = h * 0.80;
 
-      if (s.life <= 0 || s.x > size.width || s.y > size.height) {
-        state.shootingStars.removeAt(i);
-        continue;
-      }
+    // Distant moonlit alpine range
+    final farPeaks = Path()
+      ..moveTo(0, lakeY)
+      ..lineTo(0, h * 0.68)
+      ..lineTo(w * 0.12, h * 0.59)
+      ..lineTo(w * 0.26, h * 0.66)
+      ..lineTo(w * 0.42, h * 0.56)
+      ..lineTo(w * 0.57, h * 0.67)
+      ..lineTo(w * 0.72, h * 0.58)
+      ..lineTo(w * 0.86, h * 0.65)
+      ..lineTo(w, h * 0.60)
+      ..lineTo(w, lakeY)
+      ..close();
+    canvas.drawPath(farPeaks, Paint()..color = const Color(0xFF0D1834));
 
-      final tailX = s.x - s.speedX * 0.15;
-      final tailY = s.y - s.speedY * 0.15;
+    // Mid-plane observatory ridge
+    final midRidge = Path()
+      ..moveTo(0, lakeY)
+      ..lineTo(0, h * 0.72)
+      ..lineTo(w * 0.14, h * 0.67)
+      ..lineTo(w * 0.24, h * 0.655)
+      ..lineTo(w * 0.35, h * 0.72)
+      ..lineTo(w * 0.51, h * 0.75)
+      ..lineTo(w * 0.66, h * 0.69)
+      ..lineTo(w * 0.82, h * 0.74)
+      ..lineTo(w, h * 0.69)
+      ..lineTo(w, lakeY)
+      ..close();
+    canvas.drawPath(midRidge, Paint()..color = const Color(0xFF081024));
 
-      // Plain faded line avoids creating a ui.Gradient.linear shader every frame
-      _shootingTrailPaint.color = Colors.white.withValues(alpha: s.life * 0.6);
-      canvas.drawLine(Offset(tailX, tailY), Offset(s.x, s.y), _shootingTrailPaint);
+    // Silhouette astronomical observatory dome on the left-mid summit
+    if (!compact) {
+      final ox = w * 0.23;
+      final oy = h * 0.66;
+      final unit = (size.shortestSide * 0.015).clamp(4.5, 12.0);
+      final domePaint = Paint()..color = const Color(0xFF060C1C);
 
-      _shootingHeadPaint.color = Colors.white.withValues(alpha: s.life);
-      canvas.drawCircle(Offset(s.x, s.y), 1.5 * intensity, _shootingHeadPaint);
+      // Base cylinder & side wing
+      canvas.drawRect(
+        Rect.fromLTWH(ox - unit * 2.2, oy - unit * 1.4, unit * 4.4, unit * 2.2),
+        domePaint,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(ox + unit * 1.8, oy - unit * 0.8, unit * 2.4, unit * 1.6),
+        domePaint,
+      );
+
+      // Observatory hemisphere dome
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(ox, oy - unit * 1.3), radius: unit * 2.0),
+        math.pi,
+        math.pi,
+        true,
+        domePaint,
+      );
+
+      // Subtle moonstone observatory slit gleam
+      final slitPulse = 0.65 + 0.35 * math.sin(theta + 1.2);
+      canvas.drawLine(
+        Offset(ox + unit * 0.3, oy - unit * 3.1),
+        Offset(ox + unit * 0.85, oy - unit * 1.5),
+        Paint()
+          ..strokeWidth = 1.15
+          ..strokeCap = StrokeCap.round
+          ..color = accentColor.withValues(alpha: (0.55 * slitPulse * scale).clamp(0.0, 0.78)),
+      );
+      canvas.drawCircle(
+        Offset(ox + unit * 2.8, oy - unit * 0.2),
+        1.2,
+        Paint()..color = primaryColor.withValues(alpha: (0.65 * slitPulse * scale).clamp(0.0, 0.85)),
+      );
     }
   }
 
-  void _paintMoon(Canvas canvas, Size size) {
-    final moonCenter = Offset(size.width * 0.85, size.height * 0.2);
-    final moonRadius = 30 * intensity;
+  void _paintMirrorLakeAndShore(
+    Canvas canvas,
+    Size size,
+    double theta,
+    double scale,
+    bool compact,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    final lakeY = h * 0.80;
+    final lakeRect = Rect.fromLTWH(0, lakeY, w, h - lakeY);
 
-    // Outer glow – blur radius reduced from 30 → 20
-    _moonGlowPaint.color = _moonSilver.withValues(alpha: 0.2 * intensity);
-    canvas.drawCircle(moonCenter, moonRadius * 3, _moonGlowPaint);
+    // Still alpine mirror lake gradient
+    final lakePaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF0A1530),
+          Color(0xFF060D20),
+          Color(0xFF040814),
+        ],
+        stops: [0.0, 0.50, 1.0],
+      ).createShader(lakeRect);
+    canvas.drawRect(lakeRect, lakePaint);
 
-    _moonBodyPaint.color = _moonSilver.withValues(alpha: 0.95);
-    canvas.drawCircle(moonCenter, moonRadius, _moonBodyPaint);
+    // Delicate moonlit waterline edge
+    canvas.drawLine(
+      Offset(0, lakeY),
+      Offset(w, lakeY),
+      Paint()
+        ..strokeWidth = 0.9
+        ..shader = LinearGradient(
+          colors: [
+            Colors.transparent,
+            primaryColor.withValues(alpha: (0.20 * scale).clamp(0.0, 0.30)),
+            const Color(0xFFEEF3FF).withValues(alpha: (0.34 * scale).clamp(0.0, 0.45)),
+            primaryColor.withValues(alpha: (0.18 * scale).clamp(0.0, 0.28)),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.45, 0.79, 0.92, 1.0],
+        ).createShader(Rect.fromLTWH(0, lakeY - 1, w, 2)),
+    );
 
-    _moonBodyPaint.color = const Color(0xFFB0B0B0).withValues(alpha: 0.3);
-    canvas.drawCircle(moonCenter + Offset(-moonRadius * 0.3, moonRadius * 0.2), moonRadius * 0.15, _moonBodyPaint);
-    canvas.drawCircle(moonCenter + Offset(moonRadius * 0.4, -moonRadius * 0.1), moonRadius * 0.1, _moonBodyPaint);
-    canvas.drawCircle(moonCenter + Offset(moonRadius * 0.1, moonRadius * 0.5), moonRadius * 0.08, _moonBodyPaint);
+    // Shimmering vertical moonbeam reflection column across gentle water ripples
+    final beamX = w * 0.79;
+    final rippleCount = compact ? 5 : 9;
+    for (var i = 0; i < rippleCount; i++) {
+      final frac = (i + 0.5) / rippleCount;
+      final ry = lakeY + (h - lakeY) * frac;
+      final sway = math.sin(theta + i * 0.85) * 6.0;
+      final halfW = (w * 0.055 * (1.0 - frac * 0.55)).clamp(8.0, 48.0);
+      final rippleAlpha = ((0.30 - frac * 0.20) * scale).clamp(0.02, 0.40);
+
+      canvas.drawLine(
+        Offset(beamX - halfW + sway, ry),
+        Offset(beamX + halfW + sway, ry),
+        Paint()
+          ..strokeWidth = (1.5 - frac * 0.6).clamp(0.8, 1.5)
+          ..strokeCap = StrokeCap.round
+          ..color = Color.lerp(const Color(0xFFEEF3FF), primaryColor, frac * 0.55)!
+              .withValues(alpha: rippleAlpha),
+      );
+    }
+
+    // Flanking dark pine shoreline banks
+    final shorePaint = Paint()..color = const Color(0xFF03060F);
+    final leftBank = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.84)
+      ..quadraticBezierTo(w * 0.14, h * 0.88, w * 0.30, h)
+      ..close();
+    canvas.drawPath(leftBank, shorePaint);
+
+    final rightBank = Path()
+      ..moveTo(w, h)
+      ..lineTo(w, h * 0.86)
+      ..quadraticBezierTo(w * 0.88, h * 0.91, w * 0.74, h)
+      ..close();
+    canvas.drawPath(rightBank, shorePaint);
   }
 
-  void _paintDistantMountains(Canvas canvas, Size size) {
-    // Generate paths once to keep mountains static
-    if (state.mountainPaths == null || state.mountainPaths!.isEmpty) {
-      state.mountainPaths = [];
-
-      for (int layer = 0; layer < 3; layer++) {
-        final path = Path();
-        final mountainHeight = size.height * (0.15 + layer * 0.08);
-        final baseY = size.height;
-
-        path.moveTo(0, baseY);
-
-        // Generate jagged peaks based on x coordinate
-        for (double x = 0; x <= size.width; x += 5) {
-          // Perlin-like noise using sum of sines
-          final noise = math.sin(x * 0.01 + layer) * 20 + math.sin(x * 0.03 + layer * 2) * 10 + math.sin(x * 0.1) * 2;
-
-          // Layer 0 is furthest (smoother), Layer 2 is closest (more jagged)
-          final height = mountainHeight + noise * (1.0 + layer * 0.5);
-          path.lineTo(x, baseY - height);
-        }
-
-        path.lineTo(size.width, baseY);
-        path.close();
-        state.mountainPaths!.add(path);
-      }
-    }
-
-    // Draw cached mountain paths (back → front)
-    for (int i = 0; i < state.mountainPaths!.length; i++) {
-      final opacity = (0.3 + i * 0.2) * intensity;
-      _mountainPaint.color = Color.lerp(
-        const Color(0xFF0D1B2A),
-        _mysticalBlue,
-        0.5 - i * 0.15,
-      )!
-          .withValues(alpha: opacity);
-
-      canvas.drawPath(state.mountainPaths![i], _mountainPaint);
-    }
+  void _paintNocturnalVignette(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final vignette = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.0, -0.05),
+        radius: 1.06,
+        colors: [
+          Colors.transparent,
+          const Color(0xFF02040C).withValues(alpha: 0.42),
+        ],
+        stops: const [0.58, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, vignette);
   }
 
   @override
-  bool shouldRepaint(covariant _EnhancedMidnightPainter oldDelegate) {
-    return animationEnabled ||
-        oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.accentColor != accentColor ||
-        oldDelegate.intensity != intensity;
-  }
+  bool shouldRepaint(covariant _MidnightPainter oldDelegate) =>
+      oldDelegate.intensity != intensity ||
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.accentColor != accentColor;
 }

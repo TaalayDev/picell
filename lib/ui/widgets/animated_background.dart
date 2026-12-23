@@ -121,16 +121,16 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.iceCrystal:
-        return RadialGradient(
-          center: Alignment.topLeft,
-          radius: 1.2,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
-            theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.12)!,
+            theme.surface,
+            Color.lerp(theme.background, theme.primaryColor, 0.05)!,
             theme.background,
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.36, 0.72, 1.0],
         );
 
       case ThemeType.retroWave:
@@ -263,13 +263,15 @@ class AnimatedBackground extends HookConsumerWidget {
 
       case ThemeType.midnight:
         return LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
             theme.background,
-            Color.lerp(theme.background, theme.primaryColor, 0.05)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surface, 0.72)!,
+            Color.lerp(theme.surface, theme.primaryColor, 0.10)!,
+            Color.lerp(theme.background, theme.accentColor, 0.05)!,
           ],
+          stops: const [0.0, 0.40, 0.76, 1.0],
         );
 
       case ThemeType.ocean:
@@ -277,10 +279,12 @@ class AnimatedBackground extends HookConsumerWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.02)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.03)!,
+            theme.surface,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.12)!,
           ],
+          stops: const [0.0, 0.36, 0.70, 1.0],
         );
 
       case ThemeType.forest:
@@ -310,13 +314,15 @@ class AnimatedBackground extends HookConsumerWidget {
 
       case ThemeType.sunset:
         return LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.02)!,
+            Color.lerp(theme.surfaceVariant, theme.accentColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.01)!,
+            theme.surface,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.09)!,
           ],
+          stops: const [0.0, 0.36, 0.70, 1.0],
         );
 
       case ThemeType.neon:
@@ -332,16 +338,16 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.arcticAurora:
-        return RadialGradient(
-          center: Alignment.topCenter,
-          radius: 1.5,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.05)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.03)!,
-            theme.background,
+            theme.surface,
+            Color.lerp(theme.surfaceVariant, theme.accentColor, 0.08)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.72, 1.0],
         );
 
       case ThemeType.toxicWaste:
@@ -496,29 +502,29 @@ class AnimatedBackground extends HookConsumerWidget {
         );
 
       case ThemeType.emeraldForest:
-        return RadialGradient(
-          center: Alignment.topLeft,
-          radius: 1.8,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.08)!,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            theme.surface,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.10)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.72, 1.0],
         );
 
       case ThemeType.roseQuartzGarden:
-        return RadialGradient(
-          center: Alignment.topCenter,
-          radius: 1.5,
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(theme.background, theme.primaryColor, 0.04)!,
+            theme.surface,
             theme.background,
-            Color.lerp(theme.background, theme.accentColor, 0.02)!,
-            theme.background,
+            Color.lerp(theme.background, theme.surfaceVariant, 0.78)!,
+            Color.lerp(theme.surfaceVariant, theme.primaryColor, 0.07)!,
           ],
-          stops: const [0.0, 0.4, 0.8, 1.0],
+          stops: const [0.0, 0.36, 0.72, 1.0],
         );
 
       case ThemeType.winterWonderland:

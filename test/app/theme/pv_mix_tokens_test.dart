@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mix/mix.dart';
 import 'package:picell/app/theme/mix/pv_mix_tokens.dart';
 import 'package:picell/app/theme/theme.dart';
 
@@ -44,7 +43,7 @@ void main() {
     });
 
     test('a border-less theme still gets a 1 px card border', () {
-      final theme = buildTheme(ThemeType.midnight);
+      final theme = buildTheme(ThemeType.pastel);
       expect(theme.geometry.cardBorderWidth, 0);
       expect(pvMixTokens(theme)[PvMix.cardBorderWidth], 1);
     });

@@ -50,14 +50,9 @@ void main() {
 
   group('HomeProjectCard across non-flagship themes', () {
     for (final type in const [
-      ThemeType.midnight,
-      ThemeType.iceCrystal,
-      ThemeType.ocean,
-      ThemeType.sunset,
-      ThemeType.arcticAurora,
-      ThemeType.emeraldForest,
+      ThemeType.dataStream,
+      ThemeType.bioluminescentBrutalism,
       ThemeType.pastel,
-      ThemeType.roseQuartzGarden,
     ]) {
       testWidgets('${type.displayName} renders card shell, hover lift, tap-on-title, NF badge, and Duplicate menu',
           (tester) async {
@@ -126,7 +121,7 @@ void main() {
 
     testWidgets('non-flagship HomeProjectGrid staggers portrait, square, and landscape cards by aspect ratio',
         (tester) async {
-      final theme = _buildThemeOffline(ThemeType.ocean);
+      final theme = _buildThemeOffline(ThemeType.pastel);
       void noop(Project _) {}
       final actions = HomeProjectActions(
         open: noop,
@@ -177,7 +172,7 @@ void main() {
 
   group('ProjectCard & SidebarProjectListItem enhancements', () {
     testWidgets('ProjectCard renders theme-adaptive shell, SYNC pill, NF badge, hover, and tap', (tester) async {
-      final theme = _buildThemeOffline(ThemeType.ocean);
+      final theme = _buildThemeOffline(ThemeType.pastel);
       var tapped = 0;
 
       await tester.pumpWidget(
@@ -243,7 +238,7 @@ void main() {
     });
   });
 
-  group('Unified Duplicate menu parity across all 33 flagship cards', () {
+  group('Unified Duplicate menu parity across all 40 flagship cards', () {
     for (final type in const [
       ThemeType.retroWave,
       ThemeType.cherryBlossom,
@@ -278,6 +273,13 @@ void main() {
       ThemeType.goldenHour,
       ThemeType.deepSea,
       ThemeType.halloween,
+      ThemeType.midnight,
+      ThemeType.arcticAurora,
+      ThemeType.ocean,
+      ThemeType.sunset,
+      ThemeType.roseQuartzGarden,
+      ThemeType.emeraldForest,
+      ThemeType.iceCrystal,
     ]) {
       testWidgets('${type.displayName} flagship card exposes Duplicate via ProjectMenuButton', (tester) async {
         final theme = _buildThemeOffline(type);
