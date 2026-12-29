@@ -9,6 +9,7 @@ import 'package:picell/l10n/strings.dart';
 import 'package:picell/data/models/layer.dart';
 import 'package:picell/data/models/rig/rig.dart';
 import 'package:picell/pixel/rig/presets/bone_presets.dart';
+import 'package:picell/pixel/rig/presets/motion_catalog.dart';
 import 'package:picell/pixel/rig/rig_editor_controller.dart';
 import 'package:picell/ui/screens/rig_editor/rig_canvas.dart';
 import 'package:picell/ui/screens/rig_editor/rig_panels.dart';
@@ -1400,6 +1401,14 @@ void main() {
   });
 
   group('ready-made animations', () {
+    // The picker's previews loop for as long as it is open, so pumpAndSettle
+    // would never return. Reduced motion holds them still.
+    setUp(() {
+      final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+      dispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
+    });
+
     Rig humanoidRig() {
       var n = 0;
       final built = BonePresetBuilder.build(
@@ -1444,46 +1453,48 @@ void main() {
       expect(find.text('Select a bone first'), findsWidgets);
     });
 
-    for (final action in [
-      ('front_idle', 'Front Idle', 16, 8, true),
-      ('front_jump', 'Front Jump', 16, 16, false),
-      ('front_attack', 'Front Attack Swing', 14, 20, false),
-      ('front_hurt', 'Front Hurt', 10, 18, false),
-      ('front_crouch', 'Front Crouch', 12, 14, false),
-      ('front_land', 'Front Land', 10, 18, false),
-      ('front_interact', 'Front Interact', 16, 12, false),
-      ('front_celebrate', 'Front Celebrate', 20, 12, true),
-      ('dash', 'Dash', 10, 24, false),
-      ('fall', 'Fall', 12, 12, true),
+    for (final id in [
+      'front_idle',
+      'front_jump',
+      'front_attack',
+      'front_hurt',
+      'front_crouch',
+      'front_land',
+      'front_interact',
+      'front_celebrate',
+      'dash',
+      'fall',
     ]) {
-      testWidgets('${action.$2} can be chosen from the animation picker', (tester) async {
+      final preset = MotionPresets.byId(id)!;
+      testWidgets('${preset.name} can be chosen from the animation picker', (tester) async {
         await openPicker(tester);
-        await pick(tester, action.$1);
-        expect(find.textContaining('"${action.$2}" applied to 11 bones'), findsOneWidget);
-        expect(find.text('1 / ${action.$3}'), findsOneWidget);
+        await pick(tester, id);
+        expect(find.textContaining('"${preset.name}" applied to 11 bones'), findsOneWidget);
+        expect(find.text('1 / ${preset.frames}'), findsOneWidget);
         await tapDone(tester);
         await tester.pumpAndSettle();
         final clip = results.single!.clips.single;
-        expect(clip.length, action.$3);
-        expect(clip.fps, action.$4);
-        expect(clip.loop, action.$5);
+        expect(clip.length, preset.frames);
+        expect(clip.fps, preset.fps);
+        expect(clip.loop, preset.loop);
         expect(clip.keyframes.map((k) => k.boneId).toSet(), hasLength(11));
         expect(tester.takeException(), isNull);
       });
     }
 
     testWidgets('choosing a walk keys the bones, sets the clip, and says so', (tester) async {
+      final walk = MotionPresets.byId('walk')!;
       await openPicker(tester);
       await pick(tester, 'walk');
 
       expect(find.textContaining('"Walk" applied to 11 bones'), findsOneWidget);
-      expect(find.text('1 / 8'), findsOneWidget);
+      expect(find.text('1 / ${walk.frames}'), findsOneWidget);
 
       await tapDone(tester);
       await tester.pumpAndSettle();
       final clip = results.single!.clips.single;
-      expect(clip.length, 8);
-      expect(clip.fps, 10);
+      expect(clip.length, walk.frames);
+      expect(clip.fps, walk.fps);
       expect(clip.keyframes.map((k) => k.boneId).toSet().length, 11);
     });
 
