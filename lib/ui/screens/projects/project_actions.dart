@@ -352,22 +352,6 @@ mixin _ProjectsScreenActions {
     return ref.read(projectsProvider.notifier).getProject(project.id);
   }
 
-  Future<void> checkAndShowReviewDialog(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final reviewService = ref.read(inAppReviewProvider);
-    final shouldRequest = await reviewService.shouldRequestReview();
-
-    if (shouldRequest && context.mounted) {
-      Future.delayed(const Duration(seconds: 1), () {
-        if (context.mounted) {
-          reviewService.requestReview();
-        }
-      });
-    }
-  }
-
   Future<void> _onUploadProject(
     BuildContext context,
     WidgetRef ref,

@@ -76,10 +76,6 @@ class ProjectsScreen extends HookConsumerWidget with _ProjectsScreenActions {
     final authState = ref.watch(authProvider);
 
     useEffect(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        checkAndShowReviewDialog(context, ref);
-      });
-
       return () {
         if (overlayLoader.value?.mounted == true) {
           overlayLoader.value?.remove();

@@ -12,16 +12,18 @@ class InAppReviewService {
   static const _hasRatedKey = 'user_has_rated_app';
 
   // Configuration settings
-  // Ask after 5 sessions
+  // Repeat requests need at least 5 sessions
   static const int _sessionsBeforeFirstRequest = 5;
   // Ask again after 20 more sessions
   static const int _sessionsBeforeReminder = 20;
   // Don't ask more than once every 60 days
   static const Duration _minIntervalBetweenRequests = Duration(days: 60);
-  // Ask after first project is created
+  // Never ask before a project exists
   static const int _projectsBeforeFirstRequest = 1;
 
-  final InAppReview _inAppReview = InAppReview.instance;
+  InAppReviewService({InAppReview? inAppReview}) : _inAppReview = inAppReview ?? InAppReview.instance;
+
+  final InAppReview _inAppReview;
 
   /// Increment session count when the app is opened
   Future<void> incrementSessionCount() async {
@@ -40,7 +42,8 @@ class InAppReviewService {
     await prefs.setInt(_projectsCountKey, currentCount + 1);
   }
 
-  /// Check if we should request a review based on sessions and time since last request
+  /// Whether to ask for a review now. Call only after a successful export: the
+  /// first one asks right away, later ones depend on sessions and elapsed time.
   Future<bool> shouldRequestReview() async {
     if (kIsWeb) return false; // Not available on web
 
@@ -93,8 +96,8 @@ class InAppReviewService {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // If on Android or iOS, use the platform-specific review flow
-      if (Platform.isAndroid || Platform.isIOS) {
+      // Use the native review sheet wherever the platform has one
+      if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
         await _inAppReview.requestReview();
       } else {
         // For other platforms, open the store page directly

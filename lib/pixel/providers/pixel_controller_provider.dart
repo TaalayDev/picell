@@ -3132,13 +3132,14 @@ class PixelDrawController extends _$PixelDrawController {
     _logExport('pxv');
   }
 
-  Future<void> exportImage({
+  /// Returns whether a file was actually saved.
+  Future<bool> exportImage({
     required BuildContext context,
     bool withBackground = false,
     double? exportWidth,
     double? exportHeight,
   }) async {
-    await _importExportService.exportImage(
+    final saved = await _importExportService.exportImage(
       context: context,
       project: project,
       layers: currentFrame.layers,
@@ -3148,6 +3149,7 @@ class PixelDrawController extends _$PixelDrawController {
     );
     _recordProgress(ProgressionEvent.imageExported);
     _logExport('png');
+    return saved;
   }
 
   void _logExport(String format) {
@@ -3166,14 +3168,15 @@ class PixelDrawController extends _$PixelDrawController {
     );
   }
 
-  Future<void> exportAnimation({
+  /// Returns whether a file was actually saved.
+  Future<bool> exportAnimation({
     required BuildContext context,
     required List<AnimationFrame> frames,
     bool withBackground = false,
     double? exportWidth,
     double? exportHeight,
   }) async {
-    await _importExportService.exportAnimation(
+    final saved = await _importExportService.exportAnimation(
       context: context,
       project: project,
       frames: frames,
@@ -3183,9 +3186,11 @@ class PixelDrawController extends _$PixelDrawController {
     );
     _recordProgress(ProgressionEvent.animationExported);
     _logExport('gif');
+    return saved;
   }
 
-  Future<void> exportSpriteSheet({
+  /// Returns whether a file was actually saved.
+  Future<bool> exportSpriteSheet({
     required BuildContext context,
     required int columns,
     required int spacing,
@@ -3197,7 +3202,7 @@ class PixelDrawController extends _$PixelDrawController {
   }) async {
     final frames = includeAllFrames ? state.currentFrames : [state.currentFrame];
 
-    await _importExportService.exportSpriteSheet(
+    final saved = await _importExportService.exportSpriteSheet(
       context: context,
       project: project,
       frames: frames,
@@ -3211,6 +3216,7 @@ class PixelDrawController extends _$PixelDrawController {
     );
     _recordProgress(ProgressionEvent.imageExported);
     _logExport('spritesheet');
+    return saved;
   }
 
   /// Counts an action toward quests. In-memory only, safe on hot paths.

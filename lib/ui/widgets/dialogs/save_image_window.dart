@@ -16,6 +16,7 @@ Future<void> showSaveImageWindow(
   required PixelCanvasState state,
   required final UserSubscription subscription,
   required Function(Map<String, dynamic>) onSave,
+  VoidCallback? onSpriteSheetSaved,
 }) {
   final size = MediaQuery.sizeOf(context);
   final isTablet = size.width >= 600 && size.width < 1200;
@@ -30,6 +31,7 @@ Future<void> showSaveImageWindow(
           state: state,
           subscription: subscription,
           onSave: onSave,
+          onSpriteSheetSaved: onSpriteSheetSaved,
         ),
       ),
     );
@@ -44,6 +46,7 @@ Future<void> showSaveImageWindow(
           state: state,
           subscription: subscription,
           onSave: onSave,
+          onSpriteSheetSaved: onSpriteSheetSaved,
         ),
       ),
     );
@@ -64,6 +67,7 @@ Future<void> showSaveImageWindow(
         state: state,
         subscription: subscription,
         onSave: onSave,
+        onSpriteSheetSaved: onSpriteSheetSaved,
       ),
     ),
   );
@@ -76,12 +80,16 @@ class SaveImageBottomSheet extends StatefulWidget {
     required this.state,
     required this.subscription,
     required this.onSave,
+    this.onSpriteSheetSaved,
   });
 
   final String? format;
   final PixelCanvasState state;
   final UserSubscription subscription;
   final Function(Map<String, dynamic>) onSave;
+
+  /// Sprite sheets are saved by this dialog itself, not through [onSave].
+  final VoidCallback? onSpriteSheetSaved;
 
   @override
   State<SaveImageBottomSheet> createState() => _SaveImageBottomSheetState();
@@ -141,12 +149,14 @@ class _SaveImageBottomSheetState extends State<SaveImageBottomSheet> {
       image = await ImageHelper.scaleUiImageSync(image, scale);
     }
 
-    await FileUtils(context).saveUIImage(
+    final onSaved = widget.onSpriteSheetSaved;
+    final saving = FileUtils(context).saveUIImage(
       image,
       'pixelverse_${DateTime.now().microsecondsSinceEpoch}.png',
     );
 
     Navigator.of(context).pop();
+    if (await saving) onSaved?.call();
   }
 
   @override
@@ -515,12 +525,16 @@ class SaveImageDesktop extends StatefulWidget {
     required this.state,
     required this.subscription,
     required this.onSave,
+    this.onSpriteSheetSaved,
   });
 
   final String? format;
   final PixelCanvasState state;
   final UserSubscription subscription;
   final Function(Map<String, dynamic>) onSave;
+
+  /// Sprite sheets are saved by this dialog itself, not through [onSave].
+  final VoidCallback? onSpriteSheetSaved;
 
   @override
   State<SaveImageDesktop> createState() => _SaveImageDesktopState();
@@ -580,12 +594,14 @@ class _SaveImageDesktopState extends State<SaveImageDesktop> {
       image = await ImageHelper.scaleUiImageSync(image, scale);
     }
 
-    await FileUtils(context).saveUIImage(
+    final onSaved = widget.onSpriteSheetSaved;
+    final saving = FileUtils(context).saveUIImage(
       image,
       'pixelverse_${DateTime.now().microsecondsSinceEpoch}.png',
     );
 
     Navigator.of(context).pop();
+    if (await saving) onSaved?.call();
   }
 
   @override
@@ -955,12 +971,16 @@ class SaveImageTablet extends StatefulWidget {
     required this.state,
     required this.subscription,
     required this.onSave,
+    this.onSpriteSheetSaved,
   });
 
   final String? format;
   final PixelCanvasState state;
   final UserSubscription subscription;
   final Function(Map<String, dynamic>) onSave;
+
+  /// Sprite sheets are saved by this dialog itself, not through [onSave].
+  final VoidCallback? onSpriteSheetSaved;
 
   @override
   State<SaveImageTablet> createState() => _SaveImageTabletState();
@@ -1020,12 +1040,14 @@ class _SaveImageTabletState extends State<SaveImageTablet> {
       image = await ImageHelper.scaleUiImageSync(image, scale);
     }
 
-    await FileUtils(context).saveUIImage(
+    final onSaved = widget.onSpriteSheetSaved;
+    final saving = FileUtils(context).saveUIImage(
       image,
       'pixelverse_${DateTime.now().microsecondsSinceEpoch}.png',
     );
 
     Navigator.of(context).pop();
+    if (await saving) onSaved?.call();
   }
 
   @override

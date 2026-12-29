@@ -56,7 +56,8 @@ class FileUtils {
     );
   }
 
-  Future<void> save32Bit(
+  /// Returns false when nothing was written (cancelled dialog, failed save).
+  Future<bool> save32Bit(
     Uint32List pixels,
     int width,
     int height, {
@@ -73,12 +74,13 @@ class FileUtils {
 
     final fileName = 'pixelart_${DateTime.now().millisecondsSinceEpoch}.png';
 
-    await saveImage(png, fileName);
+    final saved = await saveImage(png, fileName);
 
     AppNotification.success(
       context,
       'Image saved as $fileName',
     );
+    return saved;
   }
 
   Future<bool> save(String name, String contents) async {
@@ -198,18 +200,21 @@ class FileUtils {
     return completer.future;
   }
 
-  Future<void> saveImage(Uint8List imageData, String fileName) async {
+  /// Returns false when nothing was written (cancelled dialog, failed save).
+  Future<bool> saveImage(Uint8List imageData, String fileName) async {
     if (kIsWeb) {
       _downloadFileWeb(imageData, fileName);
+      return true;
     } else {
       const platform = LocalPlatform();
 
       if (platform.isMacOS || platform.isWindows || platform.isLinux) {
-        await _saveWithFilePicker(imageData, fileName);
+        return _saveWithFilePicker(imageData, fileName);
       } else if (platform.isIOS || platform.isAndroid) {
-        await _saveToGallery(imageData, fileName);
+        return _saveToGallery(imageData, fileName);
       } else {
         await _saveToDocuments(imageData, fileName);
+        return true;
       }
     }
   }
@@ -232,11 +237,11 @@ class FileUtils {
     }
   }
 
-  Future<void> saveUIImage(ui.Image image, String fileName) async {
+  Future<bool> saveUIImage(ui.Image image, String fileName) async {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     final pngBytes = byteData!.buffer.asUint8List();
 
-    saveImage(pngBytes, fileName);
+    return saveImage(pngBytes, fileName);
   }
 
   Future<bool> _saveWithFilePicker(Uint8List jpg, String fileName) async {
@@ -267,12 +272,13 @@ class FileUtils {
     html.Url.revokeObjectUrl(url);
   }
 
-  Future<void> _saveToGallery(Uint8List jpg, String fileName) async {
-    await ImageGallerySaverPlus.saveImage(
+  Future<bool> _saveToGallery(Uint8List jpg, String fileName) async {
+    final result = await ImageGallerySaverPlus.saveImage(
       jpg,
       name: fileName,
       quality: 100,
     );
+    return result is Map && result['isSuccess'] == true;
   }
 
   Future<void> _saveToDocuments(Uint8List jpg, String fileName) async {

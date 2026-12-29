@@ -300,7 +300,7 @@ class PixelCanvasNotifier extends _$PixelCanvasNotifier {
 
   // Import/Export operations
   Future<void> exportJson(BuildContext context) => _controller.exportProjectAsJson(context);
-  Future<void> exportImage(
+  Future<bool> exportImage(
     BuildContext context, {
     bool background = false,
     double? exportWidth,
@@ -325,7 +325,7 @@ class PixelCanvasNotifier extends _$PixelCanvasNotifier {
     }
   }
 
-  Future<void> exportAnimation(
+  Future<bool> exportAnimation(
     BuildContext context, {
     bool background = false,
     double? exportWidth,
@@ -339,7 +339,7 @@ class PixelCanvasNotifier extends _$PixelCanvasNotifier {
         exportHeight: exportHeight,
       );
 
-  Future<void> exportSpriteSheet(
+  Future<bool> exportSpriteSheet(
     BuildContext context, {
     required int columns,
     required int spacing,

@@ -121,7 +121,7 @@ class ImportExportService {
     await exportProject(context: context, project: project);
   }
 
-  Future<void> exportImage({
+  Future<bool> exportImage({
     required BuildContext context,
     required Project project,
     required List<Layer> layers,
@@ -143,7 +143,7 @@ class ImportExportService {
       }
     }
 
-    await FileUtils(context).save32Bit(
+    return FileUtils(context).save32Bit(
       pixels,
       project.width,
       project.height,
@@ -152,7 +152,7 @@ class ImportExportService {
     );
   }
 
-  Future<void> exportAnimation({
+  Future<bool> exportAnimation({
     required BuildContext context,
     required Project project,
     required List<AnimationFrame> frames,
@@ -177,8 +177,8 @@ class ImportExportService {
       fps: _kGifFps,
     ));
 
-    if (!context.mounted) return;
-    await FileUtils(context).saveImage(data, '${project.name}.gif');
+    if (!context.mounted) return false;
+    return FileUtils(context).saveImage(data, '${project.name}.gif');
   }
 
   Future<void> shareProject({
@@ -316,7 +316,7 @@ class ImportExportService {
     };
   }
 
-  Future<void> exportSpriteSheet({
+  Future<bool> exportSpriteSheet({
     required BuildContext context,
     required Project project,
     required List<AnimationFrame> frames,
@@ -419,7 +419,7 @@ class ImportExportService {
 
     // Save sprite sheet image
     final pngData = img.encodePng(spriteSheet);
-    await FileUtils(context).saveImage(
+    return FileUtils(context).saveImage(
       pngData,
       '${project.name}_sprite_sheet.png',
     );

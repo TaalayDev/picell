@@ -174,6 +174,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
         context,
         state: state,
         subscription: ref.read(subscriptionStateProvider),
+        onSpriteSheetSaved: _requestReviewAfterExport,
         onSave: (options) async {
           final format = options['format'] as String;
           final transparent = options['transparent'] as bool;
@@ -184,20 +185,22 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
               ? OverlayEntry(builder: (_) => const IgnorePointer(child: Center(child: WorkshopLoader())))
               : null;
           if (gauge != null) Overlay.of(context).insert(gauge);
+          var saved = false;
           try {
             switch (format) {
               case 'png':
-                await notifier.exportImage(context, background: !transparent, exportWidth: width, exportHeight: height);
+                saved = await notifier.exportImage(context,
+                    background: !transparent, exportWidth: width, exportHeight: height);
                 break;
 
               case 'gif':
-                await notifier.exportAnimation(context,
+                saved = await notifier.exportAnimation(context,
                     background: !transparent, exportWidth: width, exportHeight: height);
                 break;
 
               case 'sprite-sheet':
                 final spriteOptions = options['spriteSheetOptions'] as Map<String, dynamic>;
-                await notifier.exportSpriteSheet(
+                saved = await notifier.exportSpriteSheet(
                   context,
                   columns: spriteOptions['columns'] as int,
                   spacing: spriteOptions['spacing'] as int,
@@ -212,6 +215,7 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
             gauge?.remove();
             gauge?.dispose();
           }
+          if (saved) await _requestReviewAfterExport();
         },
       );
     } finally {
@@ -220,6 +224,17 @@ class _PixelCanvasScreenState extends ConsumerState<PixelCanvasScreen> with Tick
         _shortcutsFocusNode.requestFocus();
       }
     }
+  }
+
+  /// A finished export is the moment the app has proven useful, so it is the
+  /// only place that asks for a store rating.
+  Future<void> _requestReviewAfterExport() async {
+    if (!mounted) return; // the editor may close while an export runs
+    final reviewService = ref.read(inAppReviewProvider);
+    if (!await reviewService.shouldRequestReview()) return;
+    // Let the "saved" notification show first.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (mounted) await reviewService.requestReview();
   }
 
   void _toggleUI() {
