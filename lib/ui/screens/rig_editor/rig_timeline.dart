@@ -455,26 +455,32 @@ class _UnifiedHeader extends StatelessWidget {
             // Clip selector + actions
             Icon(Icons.video_library_outlined, size: 15, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 108),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  key: const ValueKey('rig-clip-picker'),
-                  value: clip.id,
-                  isDense: true,
-                  dropdownColor: theme.colorScheme.surface,
-                  style: theme.textTheme.bodySmall,
-                  items: [
-                    for (final c in clips)
-                      DropdownMenuItem(value: c.id, child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (id) {
-                    if (id != null) {
-                      onBeforeEdit?.call();
-                      controller.selectClip(id);
-                    }
-                  },
-                ),
+            DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                key: const ValueKey('rig-clip-picker'),
+                value: clip.id,
+                isDense: true,
+                dropdownColor: theme.colorScheme.surface,
+                style: theme.textTheme.bodySmall,
+                // The button does not pass a width limit on to its label, so
+                // the label is capped here to let long names ellipsize.
+                selectedItemBuilder: (_) => [
+                  for (final c in clips)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 100),
+                      child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                items: [
+                  for (final c in clips)
+                    DropdownMenuItem(value: c.id, child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (id) {
+                  if (id != null) {
+                    onBeforeEdit?.call();
+                    controller.selectClip(id);
+                  }
+                },
               ),
             ),
             IconButton(

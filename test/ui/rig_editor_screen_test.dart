@@ -153,6 +153,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('long clip names are shortened instead of overflowing the timeline', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Animate'));
+    await tester.pump();
+
+    for (final name in ['Friendly Robot', 'A very long animation name that never fits']) {
+      await tester.tap(find.byKey(const ValueKey('rig-new-clip')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('rig-clip-name')), name);
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: name);
+      expect(tester.getSize(find.byKey(const ValueKey('rig-clip-picker'))).width, lessThanOrEqualTo(124));
+    }
+  });
+
   testWidgets('dark theme uses readable rig text and matching mode tabs', (tester) async {
     final dark = ThemeData.dark();
     // Reproduce a custom dark theme carrying an unsuitable inherited text color.
