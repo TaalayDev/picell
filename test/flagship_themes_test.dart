@@ -84,7 +84,21 @@ void main() {
 
   test('every ThemeType in Picell (43/43) is registered as a flagship theme', () {
     expect(_allFlagships.toSet(), equals(ThemeType.values.toSet()));
-    expect(ThemeType.lockedThemeTypes, isEmpty);
+  });
+
+  test('the selector keeps the eight original flagship themes free', () {
+    expect(ThemeType.flagshipThemeTypes, unorderedEquals([
+      ThemeType.retroWave,
+      ThemeType.cherryBlossom,
+      ThemeType.candyCarnival,
+      ThemeType.crystalline,
+      ThemeType.origami,
+      ThemeType.steampunk,
+      ThemeType.cosmic,
+      ThemeType.studioDark,
+    ]));
+    expect(ThemeType.flagshipThemeTypes.where((type) => type.isLocked), isEmpty);
+    expect(ThemeType.lockedThemeTypes, hasLength(22));
   });
 
   for (final type in _allFlagships) {

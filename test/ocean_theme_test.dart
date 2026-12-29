@@ -31,8 +31,7 @@ void main() {
 
       expect(ThemeType.ocean.isDark, isFalse);
       expect(theme.isDark, isFalse);
-      expect(ThemeType.ocean.isLocked, isFalse);
-      expect(ThemeType.lockedThemeTypes, isEmpty);
+      expect(ThemeType.ocean.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));

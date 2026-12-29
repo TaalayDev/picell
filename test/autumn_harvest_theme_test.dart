@@ -31,7 +31,7 @@ void main() {
 
       expect(ThemeType.autumnHarvest.isDark, isFalse);
       expect(theme.isDark, isFalse);
-      expect(ThemeType.autumnHarvest.isLocked, isFalse);
+      expect(ThemeType.autumnHarvest.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));

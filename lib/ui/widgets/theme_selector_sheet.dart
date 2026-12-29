@@ -13,9 +13,6 @@ import '../screens/subscription_screen.dart';
 import 'animated_background.dart';
 import 'theme_selector.dart';
 
-// Flagship theme types — lazily computed once.
-final _flagshipTypes = ThemeType.values.where((t) => AppTheme.fromType(t).flagship != null).toList();
-
 class ThemeSelectorBottomSheet extends HookConsumerWidget {
   const ThemeSelectorBottomSheet({super.key});
 
@@ -93,20 +90,10 @@ class _ThemeSelectorContent extends HookConsumerWidget {
     final currentTheme = themeManager.theme;
     final subscription = ref.watch(subscriptionStateProvider);
 
-    final unlockedThemeTypes = useState(
-      ThemeType.values.where((type) => !type.isLocked || subscription.isPro).toList(),
-    );
-
     final selectedTheme = useState<ThemeType?>(null);
     final previewTheme = selectedTheme.value != null ? AppTheme.fromType(selectedTheme.value!) : currentTheme;
 
     final isSmallScreen = MediaQuery.sizeOf(context).width < 600;
-
-    // Flagship themes are always treated as unlocked.
-    final effectiveUnlocked = [
-      ...unlockedThemeTypes.value,
-      ..._flagshipTypes,
-    ];
 
     return AnimatedBackground(
       intensity: 0.3,
@@ -318,36 +305,35 @@ class _ThemeSelectorContent extends HookConsumerWidget {
                           ),
                         ],
                       ),
-                      themes: _flagshipTypes,
+                      themes: ThemeType.flagshipThemeTypes,
                       currentTheme: currentTheme,
                       selectedTheme: selectedTheme,
-                      unlockedThemes: effectiveUnlocked,
                       subscription: subscription,
                       previewTheme: previewTheme,
                     ),
 
                     const SizedBox(height: 8),
 
-                    // Free themes (non-flagship)
+                    // Free themes
                     _ThemeList(
                       title: Text(s.freeThemes,
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: previewTheme.textPrimary)),
-                      themes: ThemeType.values.where((t) => !t.isLocked && !_flagshipTypes.contains(t)).toList(),
+                      themes: ThemeType.values
+                          .where((t) => !t.isLocked && !ThemeType.flagshipThemeTypes.contains(t))
+                          .toList(),
                       currentTheme: currentTheme,
                       selectedTheme: selectedTheme,
-                      unlockedThemes: unlockedThemeTypes.value,
                       subscription: subscription,
                       previewTheme: previewTheme,
                     ),
 
-                    // Premium themes (non-flagship)
+                    // Premium themes
                     _ThemeList(
                       title: Text(s.premiumThemes,
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: previewTheme.textPrimary)),
-                      themes: ThemeType.values.where((t) => t.isLocked && !_flagshipTypes.contains(t)).toList(),
+                      themes: ThemeType.lockedThemeTypes,
                       currentTheme: currentTheme,
                       selectedTheme: selectedTheme,
-                      unlockedThemes: unlockedThemeTypes.value,
                       subscription: subscription,
                       previewTheme: previewTheme,
                     ),
@@ -369,7 +355,6 @@ class _ThemeList extends ConsumerWidget {
   final List<ThemeType> themes;
   final AppTheme currentTheme;
   final ValueNotifier<ThemeType?> selectedTheme;
-  final List<ThemeType> unlockedThemes;
   final UserSubscription subscription;
   final AppTheme previewTheme;
 
@@ -378,7 +363,6 @@ class _ThemeList extends ConsumerWidget {
     required this.themes,
     required this.currentTheme,
     required this.selectedTheme,
-    required this.unlockedThemes,
     required this.subscription,
     required this.previewTheme,
   });
@@ -407,7 +391,7 @@ class _ThemeList extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final themeType = themes[index];
                 final theme = AppTheme.fromType(themeType);
-                final isLocked = !unlockedThemes.contains(themeType) && !subscription.isPro;
+                final isLocked = themeType.isLocked && !subscription.isPro;
                 final isSelected = selectedTheme.value == themeType;
                 final isCurrent = currentTheme.type == themeType && selectedTheme.value == null;
 
@@ -545,31 +529,31 @@ class ThemePreviewCard extends HookWidget {
                             ),
                           ),
                         // Flagship badge
-                        Builder(builder: (context) {
-                          final flagship = theme.flagship;
-                          if (flagship == null || !flagship.isFlagship) {
-                            return const SizedBox.shrink();
-                          }
-                          return Container(
-                            margin: EdgeInsets.only(left: isLocked ? 4 : 0),
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: themeType == ThemeType.steampunk
-                                ? Atelier.plate(gold: true, radius: 3)
-                                : BoxDecoration(
-                                    color: flagship.badgeColor.withValues(alpha: 0.85),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                            child: Text(
-                              flagship.badgeLabel,
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                color: flagship.badgeTextColor,
-                                letterSpacing: 0.3,
+                        if (ThemeType.flagshipThemeTypes.contains(themeType))
+                          Builder(builder: (context) {
+                            final flagship = theme.flagship;
+                            if (flagship == null || !flagship.isFlagship) {
+                              return const SizedBox.shrink();
+                            }
+                            return Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                              decoration: themeType == ThemeType.steampunk
+                                  ? Atelier.plate(gold: true, radius: 3)
+                                  : BoxDecoration(
+                                      color: flagship.badgeColor.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                              child: Text(
+                                flagship.badgeLabel,
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w700,
+                                  color: flagship.badgeTextColor,
+                                  letterSpacing: 0.3,
+                                ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          }),
                         const Spacer(),
                         if (isCurrent)
                           Container(

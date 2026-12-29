@@ -30,7 +30,7 @@ void main() {
       final flagship = theme.flagship!;
 
       expect(theme.isDark, isTrue);
-      expect(ThemeType.artDeco.isLocked, isFalse);
+      expect(ThemeType.artDeco.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));

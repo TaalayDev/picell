@@ -43,8 +43,42 @@ enum ThemeType {
   bioluminescentBrutalism,
   studioDark;
 
-  // All 43 themes are flagship themes and intentionally unlocked (always free).
-  static List<ThemeType> lockedThemeTypes = [];
+  // Selector category is independent of the visual FlagshipConfig.
+  static const flagshipThemeTypes = [
+    ThemeType.cosmic,
+    ThemeType.cherryBlossom,
+    ThemeType.retroWave,
+    ThemeType.steampunk,
+    ThemeType.crystalline,
+    ThemeType.origami,
+    ThemeType.candyCarnival,
+    ThemeType.studioDark,
+  ];
+
+  static const List<ThemeType> lockedThemeTypes = [
+    ThemeType.ocean,
+    ThemeType.monochrome,
+    ThemeType.neon,
+    ThemeType.purpleRain,
+    ThemeType.goldenHour,
+    ThemeType.cyberpunk,
+    ThemeType.volcanic,
+    ThemeType.arcticAurora,
+    ThemeType.toxicWaste,
+    ThemeType.dreamscape,
+    ThemeType.deepSea,
+    ThemeType.copperSteampunk,
+    ThemeType.prismatic,
+    ThemeType.autumnHarvest,
+    ThemeType.gothic,
+    ThemeType.artDeco,
+    ThemeType.enchantedForest,
+    ThemeType.coralReef,
+    ThemeType.stainedGlass,
+    ThemeType.lofiNight,
+    ThemeType.artNouveau,
+    ThemeType.pointillism,
+  ];
 
   bool get isDark => [
         ThemeType.darkMode,

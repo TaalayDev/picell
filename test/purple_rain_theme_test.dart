@@ -31,7 +31,7 @@ void main() {
 
       expect(ThemeType.purpleRain.isDark, isTrue);
       expect(theme.isDark, isTrue);
-      expect(ThemeType.purpleRain.isLocked, isFalse);
+      expect(ThemeType.purpleRain.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));

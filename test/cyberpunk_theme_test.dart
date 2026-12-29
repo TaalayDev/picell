@@ -31,7 +31,7 @@ void main() {
 
       expect(ThemeType.cyberpunk.isDark, isTrue);
       expect(theme.isDark, isTrue);
-      expect(ThemeType.cyberpunk.isLocked, isFalse);
+      expect(ThemeType.cyberpunk.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));

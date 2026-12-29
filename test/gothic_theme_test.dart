@@ -31,7 +31,7 @@ void main() {
 
       expect(ThemeType.gothic.isDark, isTrue);
       expect(theme.isDark, isTrue);
-      expect(ThemeType.gothic.isLocked, isFalse);
+      expect(ThemeType.gothic.isLocked, isTrue);
       expect(_contrastRatio(theme.textPrimary, theme.background), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(theme.textPrimary, theme.surfaceVariant), greaterThanOrEqualTo(4.5));
