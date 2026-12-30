@@ -48,7 +48,8 @@
 | Место | Размер | Безопасная зона | Файл |
 | --- | --- | --- | --- |
 | Поиск, 3:2 | 3840 × 2560 | 2168 × 1030 от (836, 765) | [search-result](picell-showcase/ios-preview/search-result-en-3840x2560.png) |
-| Шапка страницы, 21:9 | 3840 × 1646 | 1646 × 661 от (1097, 493) | [product-header](picell-showcase/ios-preview/product-header-en-3840x1646.png) |
+| Поиск, видео 3:2 | 3840 × 2560, 8 с, 30 fps | 2168 × 1030 от (836, 765) | [search-result-video](picell-showcase/ios-preview/search-result-video-en-3840x2560.mp4), запасной размер: [1920 × 1280](picell-showcase/ios-preview/search-result-video-en-1920x1280.mp4) |
+| Шапка страницы, 21:9 | 3840 × 1646 | 1646 × 661 от (1097, 493) | [product-header-v2](picell-showcase/ios-preview/product-header-v2-en-3840x1646.png), прежний: [v1](picell-showcase/ios-preview/product-header-en-3840x1646.png) |
 
 Универсальный баннер студии (5244 × 2950) не соответствует зоне Apple: она всего 1402 × 962 от (1921, 660), а `layouts/banner.ts` раскладывает текст и телефон примерно на 85 % ширины. Его нужно сузить или заменить двумя отдельными форматами.
 
