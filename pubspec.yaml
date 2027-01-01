@@ -131,6 +131,7 @@ dev_dependencies:
   drift_dev: ^2.20.3
 
   flutter_lints: ^3.0.0
+  msix: ^3.18.0
 
 flutter:
   # Flutter 3.50+ enables Swift Package Manager by default. Several plugins
@@ -170,3 +171,13 @@ flutter:
 assets_dir: "assets"
 assets_output_file: "lib/config/assets.dart"
 assets_class_name: "Assets"
+
+msix_config:
+  display_name: Picell - Pixel Art Editor
+  publisher_display_name: Taalay
+  identity_name: Taalay.39974063093D7
+  publisher: CN=6B494678-1FF7-4B16-98D8-576BE63FEFD6
+  logo_path: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png
+  trim_logo: false
+  store: true
+  capabilities: internetClient

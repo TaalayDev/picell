@@ -1,0 +1,143 @@
+name: Build Windows MSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      msix_version:
+        description: 'Override MSIX version (a.b.c.d). Defaults to pubspec.yaml major.minor.patch.0'
+        required: false
+        type: string
+      create_draft_release:
+        description: 'Publish the MSIX to a draft GitHub release'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  # Creates a draft GitHub Release with the MSIX when create_draft_release is enabled.
+  contents: write
+
+concurrency:
+  group: windows-msix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows MSIX (Microsoft Store)
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+
+      - name: Configure environment and Firebase
+        env:
+          ENV_FILE_BASE64: ${{ secrets.ENV_FILE_BASE64 }}
+          FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.FIREBASE_OPTIONS_DART_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ENV_FILE_BASE64"
+          test -n "$FIREBASE_OPTIONS_DART_BASE64"
+          umask 077
+          printf '%s' "$ENV_FILE_BASE64" | base64 --decode > .env
+          printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > lib/firebase_options.dart
+          test -s .env
+          test -s lib/firebase_options.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Resolve MSIX version
+        id: version
+        env:
+          OVERRIDE_MSIX_VERSION: ${{ inputs.msix_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw=$(sed -nE 's/^version:[[:space:]]*([^[:space:]#]+).*/\1/p' pubspec.yaml | tr -d '\r')
+          test -n "$raw"
+          [[ "$raw" =~ ^[0-9]+(\.[0-9]+){2}(\+[0-9]+)?$ ]]
+
+          name="${raw%%+*}"
+          number="${raw#*+}"
+          if [[ "$number" == "$raw" ]]; then
+            number="0"
+          fi
+
+          if [[ -n "$OVERRIDE_MSIX_VERSION" ]]; then
+            [[ "$OVERRIDE_MSIX_VERSION" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+              echo "Invalid msix_version '$OVERRIDE_MSIX_VERSION' (expected a.b.c.d)" >&2
+              exit 1
+            }
+            msix_version="$OVERRIDE_MSIX_VERSION"
+          else
+            msix_version="${name}.0"
+          fi
+
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+          echo "msix_version=${msix_version}" >> "$GITHUB_OUTPUT"
+          echo "output_name=picell-${msix_version}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Create Microsoft Store MSIX
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          dart run msix:create \
+            --store \
+            --build-windows false \
+            --version "${{ steps.version.outputs.msix_version }}" \
+            --output-path release \
+            --output-name "${{ steps.version.outputs.output_name }}"
+          test -s "release/${{ steps.version.outputs.output_name }}.msix"
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.output_name }}-msix
+          path: release/${{ steps.version.outputs.output_name }}.msix
+          retention-days: 30
+
+      - name: Publish GitHub release (draft)
+        if: ${{ inputs.create_draft_release != false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSIX_VERSION: ${{ steps.version.outputs.msix_version }}
+          OUTPUT_NAME: ${{ steps.version.outputs.output_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="windows-msix-v${MSIX_VERSION}"
+          title="Windows MSIX ${MSIX_VERSION}"
+
+          taken() {
+            git ls-remote --exit-code --tags origin "refs/tags/$1" >/dev/null 2>&1 ||
+              gh release view "$1" >/dev/null 2>&1
+          }
+
+          tag="$base"
+          if taken "$tag"; then
+            stamp=$(date -u +%Y%m%d-%H%M%S)
+            tag="${base}-${stamp}"
+            title="${title} · $(date -u '+%Y-%m-%d %H:%M') UTC"
+          fi
+
+          gh release create "$tag" "release/${OUTPUT_NAME}.msix" \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "$title" \
+            --generate-notes
+          echo "Draft release ${tag}: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases" >> "$GITHUB_STEP_SUMMARY"
