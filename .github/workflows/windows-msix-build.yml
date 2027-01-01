@@ -7,14 +7,9 @@ on:
         description: 'Override MSIX version (a.b.c.d). Defaults to pubspec.yaml major.minor.patch.0'
         required: false
         type: string
-      create_draft_release:
-        description: 'Publish the MSIX to a draft GitHub release'
-        required: false
-        default: true
-        type: boolean
 
 permissions:
-  # Creates a draft GitHub Release with the MSIX when create_draft_release is enabled.
+  # Creates a draft GitHub Release with the MSIX.
   contents: write
 
 concurrency:
@@ -104,15 +99,7 @@ jobs:
             --output-name "${{ steps.version.outputs.output_name }}"
           test -s "release/${{ steps.version.outputs.output_name }}.msix"
 
-      - name: Upload MSIX artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.version.outputs.output_name }}-msix
-          path: release/${{ steps.version.outputs.output_name }}.msix
-          retention-days: 30
-
       - name: Publish GitHub release (draft)
-        if: ${{ inputs.create_draft_release != false }}
         env:
           GH_TOKEN: ${{ github.token }}
           MSIX_VERSION: ${{ steps.version.outputs.msix_version }}
