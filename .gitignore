@@ -71,7 +71,8 @@ lib/firebase_options.dart
 
 .env
 backend/
-studio/
+studio/*
+!studio/copy/
 
 # Claude Design prototypes (reference only)
 design_prototype/

@@ -1,0 +1,37 @@
+{
+  "scenes": {
+    "drawing": {
+      "headline": "Pixel art,\nfacile.",
+      "subtitle": "Matita, forme, selezioni, livelli e palette personalizzate: strumenti pro pensati per la pixel art."
+    },
+    "rig": {
+      "headline": "Aggiungi ossa.\nDai vita.",
+      "subtitle": "Aggiungi ossa, crea pose con IK e applica camminata, corsa o salto con un tocco, con pixel puliti in ogni fotogramma."
+    },
+    "effects": {
+      "headline": "Oltre 190 effetti.\nUn solo tocco.",
+      "subtitle": "Bagliore, fuoco, pioggia, fulmini e altro, animati in tempo reale sulla tua pixel art."
+    },
+    "animation": {
+      "headline": "Dai vita\nai tuoi sprite.",
+      "subtitle": "Oltre 80 animazioni pronte: respiro, fluttuazione, scossa, impulso luminoso, più una timeline fotogramma per fotogramma."
+    },
+    "filters": {
+      "headline": "Filtri pro\nper la pixel art.",
+      "subtitle": "Oltre 60 filtri: dithering, riduzione della palette, CRT, contorni e cel shading."
+    },
+    "materials": {
+      "headline": "Texture reali,\nfatte di pixel.",
+      "subtitle": "Trasforma sprite piatti in legno, metallo, pietra, ghiaccio e cristallo con un tocco."
+    },
+    "export": {
+      "headline": "Pronto per\nil tuo gioco.",
+      "subtitle": "Esporta PNG, GIF animate e sprite sheet."
+    }
+  },
+  "feature": [
+    "Crea,",
+    "Anima",
+    "Effetti e filtri pro"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "scenes": {
+    "drawing": {
+      "headline": "Pixel Art\nleicht gemacht.",
+      "subtitle": "Stift, Formen, Auswahlen, Ebenen und eigene Paletten – Profi-Werkzeuge für Pixel Art."
+    },
+    "rig": {
+      "headline": "Knochen rein.\nLeben rein.",
+      "subtitle": "Füge Knochen hinzu, pose mit IK und wende Gehen, Laufen oder Springen per Tipp an – saubere Pixel in jedem Bild."
+    },
+    "effects": {
+      "headline": "Über 190 Effekte.\nEin Tipp.",
+      "subtitle": "Leuchten, Feuer, Regen, Blitze und mehr – live animiert auf deiner Pixel Art."
+    },
+    "animation": {
+      "headline": "Erwecke deine\nSprites zum Leben.",
+      "subtitle": "Über 80 fertige Animationen – Atmen, Schweben, Wackeln, Leuchtpuls – plus Einzelbild-Zeitleiste."
+    },
+    "filters": {
+      "headline": "Profi-Filter\nfür Pixel Art.",
+      "subtitle": "Über 60 Filter: Dithering, Palettenreduktion, CRT, Konturen und Cel Shading."
+    },
+    "materials": {
+      "headline": "Echte Texturen,\naus Pixeln.",
+      "subtitle": "Verwandle flache Sprites mit einem Tipp in Holz, Metall, Stein, Eis und Kristall."
+    },
+    "export": {
+      "headline": "Bereit für\ndein Spiel.",
+      "subtitle": "Exportiere PNG, animierte GIFs und Spritesheets."
+    }
+  },
+  "feature": [
+    "Erstellen,",
+    "Animieren",
+    "Profi-Effekte & Filter"
+  ]
+}

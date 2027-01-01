@@ -1,0 +1,37 @@
+{
+  "scenes": {
+    "drawing": {
+      "headline": "Pixel art,\nmade easy.",
+      "subtitle": "Pencil, shapes, selections, layers and custom palettes — pro tools built for pixel art."
+    },
+    "rig": {
+      "headline": "Rig it.\nAnimate it.",
+      "subtitle": "Add bones, pose with IK and apply walk, run or jump in one tap — with clean pixels in every frame."
+    },
+    "effects": {
+      "headline": "190+ effects.\nOne tap.",
+      "subtitle": "Glow, fire, rain, lightning and more — animated live on your pixel art."
+    },
+    "animation": {
+      "headline": "Bring sprites\nto life.",
+      "subtitle": "80+ ready-made animations — breathing, float, shake, glow pulse — plus a frame-by-frame timeline."
+    },
+    "filters": {
+      "headline": "Pro filters\nfor pixel art.",
+      "subtitle": "60+ filters: dithering, palette reduction, CRT, outlines and cel shading."
+    },
+    "materials": {
+      "headline": "Real textures,\nmade of pixels.",
+      "subtitle": "Turn flat sprites into wood, metal, stone, ice and crystal in one tap."
+    },
+    "export": {
+      "headline": "Ready for\nyour game.",
+      "subtitle": "Export PNG, animated GIF and sprite sheets."
+    }
+  },
+  "feature": [
+    "Create,",
+    "Animate",
+    "Pro effects & filters"
+  ]
+}
